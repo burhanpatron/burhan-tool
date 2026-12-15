@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BURHAN TOOL</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BURHAN TOOL" />
+  <meta name="theme-color" content="#09050f" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Custom scrollbar for log area */
+    .log-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .log-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .log-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-black via-[#0c0617] to-[#160b29] text-slate-100 min-h-screen antialiased selection:bg-purple-500/30 selection:text-purple-200">
+    <!-- Access Key Gate -->
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-black via-[#0c0617] to-[#160b29] px-4">
+    <div class="w-full max-w-md bg-[#0b0714]/95 border border-purple-900/50 rounded-2xl shadow-2xl shadow-purple-950/50 p-6 sm:p-7 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 shadow-lg shadow-purple-900/30">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold tracking-wide text-white">BURHAN TOOL</h2>
+          <p class="text-xs text-slate-400">Devam etmek için size verilen erişim anahtarını girin.</p>
+        </div>
+      </div>
+
+      <div>
+        <label for="accessKeyInput" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+          Erişim Anahtarı (Key)
+        </label>
+        <input
+          id="accessKeyInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Örn: BT-vN8rK3tY6pM2cX9q"
+          class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+        />
+      </div>
+
+      <div id="authError" class="hidden rounded-xl px-3.5 py-2.5 text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300"></div>
+
+      <button
+        id="unlockBtn"
+        type="button"
+        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-sm px-5 py-3 transition shadow-lg shadow-purple-600/30"
+      >
+        Giriş Yap
+      </button>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden max-w-3xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 shadow-lg shadow-purple-900/30">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 2-7 20-4-9-9-4Z" />
+            <path d="M22 2 11 13" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-wide text-white">BURHAN TOOL</h1>
+          <p class="text-xs sm:text-sm text-purple-300/80">İYİ İNAT BİLEK VS LER ( ARAMIZDA KALSIN BEN SENİ TUTUYORUM XD &lt;3 )</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#130d21] text-purple-200 border border-purple-800/50">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="statusText">Hazır</span>
+        </span>
+        <button
+          id="logoutBtn"
+          type="button"
+          title="Key Çıkışı Yap"
+          class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#130d21] hover:bg-purple-900/40 text-slate-300 border border-purple-800/50 transition"
+        >
+          Çıkış
+        </button>
+      </div>
+    </header>
+
+    <!-- Platform Switcher Tabs -->
+    <div id="platformTabsGrid" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0714]/90 border border-purple-900/40 mb-4">
+      <button
+        id="tabTelegram"
+        type="button"
+        class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition bg-purple-600 text-white shadow-lg shadow-purple-600/30"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 2-7 20-4-9-9-4Z" />
+          <path d="M22 2 11 13" />
+        </svg>
+        Telegram
+      </button>
+      <button
+        id="tabDiscord"
+        type="button"
+        class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z" />
+        </svg>
+        Discord
+      </button>
+      <button
+        id="tabAdmin"
+        type="button"
+        class="hidden flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
+        </svg>
+        Key Yönetimi
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <main id="telegramPanel" class="bg-[#0b0714]/90 border border-purple-900/40 rounded-2xl shadow-2xl shadow-purple-950/40 backdrop-blur p-5 sm:p-6 space-y-5">
+      <!-- Bot Token & Chat ID -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="botToken" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+            Bot Token
+          </label>
+          <div class="relative">
+            <input
+              id="botToken"
+              type="password"
+              autocomplete="off"
+              placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
+              class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+            />
+            <button
+              id="toggleTokenBtn"
+              type="button"
+              title="Tokeni Göster / Gizle"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-300 transition"
+            >
+              <svg id="eyeIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="chatId" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+            Chat ID
+          </label>
+          <input
+            id="chatId"
+            type="text"
+            placeholder="-1001234567890 veya 123456789"
+            class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+          />
+        </div>
+      </div>
+
+      <!-- Delay (1 - 1000 seconds) -->
+      <div class="bg-[#06040b]/80 border border-purple-900/40 rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+          <div>
+            <label for="delayInput" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Bekleme Süresi (1 – 1000 Saniye)
+            </label>
+            <p class="text-xs text-slate-500 mt-0.5">Her mesaj gönderildikten sonra bir sonraki mesaj için beklenecek süre.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              id="delayInput"
+              type="number"
+              min="1"
+              max="1000"
+              value="5"
+              class="w-24 rounded-lg bg-[#120b20] border border-purple-800/50 px-3 py-1.5 text-sm font-semibold text-center text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500"
+            />
+            <span class="text-xs font-medium text-slate-400">sn</span>
+          </div>
+        </div>
+        <input
+          id="delaySlider"
+          type="range"
+          min="1"
+          max="1000"
+          value="5"
+          class="w-full h-2 bg-purple-950/80 rounded-lg appearance-none cursor-pointer accent-purple-500"
+        />
+        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+          <span>1 sn</span>
+          <span>250 sn</span>
+          <span>500 sn</span>
+          <span>750 sn</span>
+          <span>1000 sn</span>
+        </div>
+      </div>
+
+      <!-- Messages Textarea -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label for="messagesBox" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+            Gidecek Mesajlar (Her satır 1 mesaj)
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300/60 border border-purple-500/20">
+              SINIR : 50000
+            </span>
+            <span id="messageCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#130d21] text-purple-300 border border-purple-800/50">
+              0 / 50.000 mesaj
+            </span>
+          </div>
+        </div>
+        <textarea
+          id="messagesBox"
+          rows="7"
+          placeholder="Birinci mesaj&#10;İkinci mesaj&#10;Üçüncü mesaj..."
+          class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-600 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition resize-y"
+        ></textarea>
+        <p class="text-xs text-slate-500 mt-1.5">
+          Alt satıra geçtiğiniz her satır ayrı bir mesaj olarak sırayla gönderilir. Boş satırlar otomatik atlanır.
+        </p>
+      </div>
+
+      <!-- Inline Alert Banner -->
+      <div id="alertBanner" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
+
+      <!-- Action Buttons & Progress -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+        <button
+          id="startBtn"
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-sm px-5 py-3 transition shadow-lg shadow-purple-600/30 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          Gönderimi Başlat
+        </button>
+
+        <button
+          id="stopBtn"
+          type="button"
+          disabled
+          class="sm:w-40 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-sm px-4 py-3 transition disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+          Durdur
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="progressSection" class="hidden space-y-2 pt-1">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="progressLabel">0 / 0 mesaj gönderildi</span>
+          <span id="countdownLabel" class="text-purple-400 font-medium"></span>
+        </div>
+        <div class="w-full h-2 bg-purple-950/60 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-purple-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Live Log -->
+      <section class="pt-2 border-t border-purple-900/40">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-medium uppercase tracking-wider text-slate-400">İşlem Kaydı</h2>
+          <button
+            id="clearLogBtn"
+            type="button"
+            class="text-xs text-slate-500 hover:text-slate-300 transition"
+          >
+            Kaydı Temizle
+          </button>
+        </div>
+        <div
+          id="logContainer"
+          class="log-scroll h-44 overflow-y-auto rounded-xl bg-[#06040b] border border-purple-900/40 p-3 space-y-1.5 text-xs font-mono"
+        >
+          <div class="text-slate-500">Henüz işlem başlatılmadı.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Discord Panel -->
+    <main id="discordPanel" class="hidden bg-[#0b0714]/90 border border-purple-900/40 rounded-2xl shadow-2xl shadow-purple-950/40 backdrop-blur p-5 sm:p-6 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="dcToken" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+            Discord Bot Token (veya Webhook URL)
+          </label>
+          <div class="relative">
+            <input
+              id="dcToken"
+              type="password"
+              autocomplete="off"
+              placeholder="Bot Token veya https://discord.com/api/webhooks/..."
+              class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+            />
+            <button
+              id="dcToggleTokenBtn"
+              type="button"
+              title="Tokeni Göster / Gizle"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-300 transition"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="dcChatId" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+            Chat / Kanal ID
+          </label>
+          <input
+            id="dcChatId"
+            type="text"
+            placeholder="123456789012345678"
+            class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+          />
+        </div>
+      </div>
+
+      <!-- Discord Delay (1 - 1000 seconds) -->
+      <div class="bg-[#06040b]/80 border border-purple-900/40 rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+          <div>
+            <label for="dcDelayInput" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Bekleme Süresi (1 – 1000 Saniye)
+            </label>
+            <p class="text-xs text-slate-500 mt-0.5">Her mesaj gönderildikten sonra bir sonraki mesaj için beklenecek süre.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              id="dcDelayInput"
+              type="number"
+              min="1"
+              max="1000"
+              value="5"
+              class="w-24 rounded-lg bg-[#120b20] border border-purple-800/50 px-3 py-1.5 text-sm font-semibold text-center text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500"
+            />
+            <span class="text-xs font-medium text-slate-400">sn</span>
+          </div>
+        </div>
+        <input
+          id="dcDelaySlider"
+          type="range"
+          min="1"
+          max="1000"
+          value="5"
+          class="w-full h-2 bg-purple-950/80 rounded-lg appearance-none cursor-pointer accent-purple-500"
+        />
+        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+          <span>1 sn</span>
+          <span>250 sn</span>
+          <span>500 sn</span>
+          <span>750 sn</span>
+          <span>1000 sn</span>
+        </div>
+      </div>
+
+      <!-- Discord Messages -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label for="dcMessagesBox" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+            Gidecek Mesajlar (Her satır 1 mesaj)
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300/60 border border-purple-500/20">
+              SINIR : 50000
+            </span>
+            <span id="dcMessageCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#130d21] text-purple-300 border border-purple-800/50">
+              0 / 50.000 mesaj
+            </span>
+          </div>
+        </div>
+        <textarea
+          id="dcMessagesBox"
+          rows="7"
+          placeholder="Birinci mesaj&#10;İkinci mesaj&#10;Üçüncü mesaj..."
+          class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-600 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition resize-y"
+        ></textarea>
+        <p class="text-xs text-slate-500 mt-1.5">
+          Alt satıra geçtiğiniz her satır ayrı bir mesaj olarak sırayla gönderilir. Not: Tarayıcıdan doğrudan gönderimde Discord Webhook URL'si sorunsuz çalışır; Bot Token istekleri Discord güvenlik politikası nedeniyle engellenebilir.
+        </p>
+      </div>
+
+      <div id="dcAlertBanner" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+        <button
+          id="dcStartBtn"
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-sm px-5 py-3 transition shadow-lg shadow-purple-600/30 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          Gönderimi Başlat
+        </button>
+
+        <button
+          id="dcStopBtn"
+          type="button"
+          disabled
+          class="sm:w-40 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-sm px-4 py-3 transition disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+          Durdur
+        </button>
+      </div>
+
+      <div id="dcProgressSection" class="hidden space-y-2 pt-1">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="dcProgressLabel">0 / 0 mesaj gönderildi</span>
+          <span id="dcCountdownLabel" class="text-purple-400 font-medium"></span>
+        </div>
+        <div class="w-full h-2 bg-purple-950/60 rounded-full overflow-hidden">
+          <div id="dcProgressBar" class="h-full bg-purple-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <section class="pt-2 border-t border-purple-900/40">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-medium uppercase tracking-wider text-slate-400">İşlem Kaydı</h2>
+          <button
+            id="dcClearLogBtn"
+            type="button"
+            class="text-xs text-slate-500 hover:text-slate-300 transition"
+          >
+            Kaydı Temizle
+          </button>
+        </div>
+        <div
+          id="dcLogContainer"
+          class="log-scroll h-44 overflow-y-auto rounded-xl bg-[#06040b] border border-purple-900/40 p-3 space-y-1.5 text-xs font-mono"
+        >
+          <div class="text-slate-500">Henüz işlem başlatılmadı.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Admin Key Management Panel -->
+    <main id="adminPanel" class="hidden bg-[#0b0714]/90 border border-purple-900/40 rounded-2xl shadow-2xl shadow-purple-950/40 backdrop-blur p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Key Yönetimi (Admin)</h2>
+          <p class="text-xs text-slate-400">Yeni tek cihazlık rastgele key üretin veya mevcut keyleri yönetin.</p>
+        </div>
+        <button
+          id="refreshKeysBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-[#130d21] hover:bg-purple-900/40 text-purple-200 border border-purple-800/50 text-xs font-medium transition"
+        >
+          Listeyi Yenile
+        </button>
+      </div>
+
+      <div class="bg-[#06040b]/80 border border-purple-900/40 rounded-xl p-4 space-y-3">
+        <label for="newKeyNote" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+          Kime Verilecek? (İsteğe Bağlı Not)
+        </label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="newKeyNote"
+            type="text"
+            placeholder="Örn: Ahmet, Müşteri 1..."
+            class="flex-1 rounded-xl bg-[#0b0714] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+          />
+          <button
+            id="createKeyBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-sm px-5 py-2.5 transition shadow-lg shadow-purple-600/30 disabled:opacity-50"
+          >
+            Rastgele Key Üret &amp; Kaydet
+          </button>
+        </div>
+        <div id="createdKeyBox" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-emerald-300/80">Yeni Key Hazır:</div>
+            <div id="createdKeyValue" class="text-sm font-mono font-bold text-emerald-300 select-all"></div>
+          </div>
+          <button
+            id="copyCreatedKeyBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-semibold transition"
+          >
+            Kopyala
+          </button>
+        </div>
+        <div id="adminAlertBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs border"></div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-xs font-medium uppercase tracking-wider text-slate-400">Kayıtlı Keyler</h3>
+        <div id="adminKeysList" class="space-y-2 max-h-80 overflow-y-auto log-scroll pr-1">
+          <div class="text-xs text-slate-500">Yükleniyor...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://umbdtlrknqqxcqmzdjv.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
+
+    const authGate = document.getElementById('authGate');
+    const appShell = document.getElementById('appShell');
+    const accessKeyInput = document.getElementById('accessKeyInput');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const authError = document.getElementById('authError');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const platformTabsGrid = document.getElementById('platformTabsGrid');
+    const tabAdmin = document.getElementById('tabAdmin');
+    const adminPanel = document.getElementById('adminPanel');
+
+    let currentActiveKey = '';
+    let isCurrentAdmin = false;
+
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem('burhan_tool_device_id');
+        if (!id) {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            id = window.crypto.randomUUID();
+          } else {
+            id = 'dev-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+          }
+          localStorage.setItem('burhan_tool_device_id', id);
+        }
+        return id;
+      } catch (_) {
+        return 'dev-session-' + Date.now().toString(36);
+      }
+    }
+
+    async function callSupabaseRpc(fnName, payload) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        throw new Error(`Sunucu hatası (${res.status})`);
+      }
+      return await res.json();
+    }
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove('hidden');
+    }
+
+    function unlockApp(key, isAdmin) {
+      currentActiveKey = key;
+      isCurrentAdmin = !!isAdmin;
+      try {
+        localStorage.setItem('burhan_tool_key', key);
+      } catch (_) {}
+      authGate.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      authError.classList.add('hidden');
+
+      if (isCurrentAdmin) {
+        tabAdmin.classList.remove('hidden');
+        platformTabsGrid.classList.remove('grid-cols-2');
+        platformTabsGrid.classList.add('grid-cols-3');
+      } else {
+        tabAdmin.classList.add('hidden');
+        platformTabsGrid.classList.remove('grid-cols-3');
+        platformTabsGrid.classList.add('grid-cols-2');
+      }
+    }
+
+    async function verifyKeyWithServer(key, isAutoCheck = false) {
+      if (!isAutoCheck) {
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Kontrol ediliyor...';
+        authError.classList.add('hidden');
+      }
+      try {
+        const data = await callSupabaseRpc('verify_and_lock_key', {
+          p_key: key,
+          p_device_id: getDeviceId()
+        });
+        if (data && data.ok) {
+          unlockApp(key, data.is_admin);
+        } else {
+          try { localStorage.removeItem('burhan_tool_key'); } catch (_) {}
+          appShell.classList.add('hidden');
+          authGate.classList.remove('hidden');
+          if (data && data.reason === 'other_device') {
+            showAuthError('seni gidi kurnaz seni xd');
+          } else if (data && data.reason === 'disabled') {
+            showAuthError('Bu erişim anahtarı yönetici tarafından devre dışı bırakılmış.');
+          } else {
+            showAuthError('Geçersiz erişim anahtarı. Lütfen doğru key girin.');
+          }
+        }
+      } catch (err) {
+        if (!isAutoCheck) {
+          showAuthError('Bağlantı hatası: ' + err.message);
+        }
+      } finally {
+        if (!isAutoCheck) {
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = 'Giriş Yap';
+        }
+      }
+    }
+
+    function tryUnlock() {
+      const entered = accessKeyInput.value.trim();
+      if (!entered) {
+        showAuthError('Lütfen bir erişim anahtarı (key) girin.');
+        return;
+      }
+      verifyKeyWithServer(entered, false);
+    }
+
+    try {
+      const savedKey = localStorage.getItem('burhan_tool_key');
+      if (savedKey) {
+        accessKeyInput.value = savedKey;
+        verifyKeyWithServer(savedKey, true);
+      }
+    } catch (_) {}
+
+    unlockBtn.addEventListener('click', tryUnlock);
+    accessKeyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlock();
+    });
+    logoutBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('burhan_tool_key');
+      } catch (_) {}
+      currentActiveKey = '';
+      isCurrentAdmin = false;
+      accessKeyInput.value = '';
+      switchPlatform('telegram');
+      appShell.classList.add('hidden');
+      authGate.classList.remove('hidden');
+    });
+
+    const botTokenEl = document.getElementById('botToken');
+    const toggleTokenBtn = document.getElementById('toggleTokenBtn');
+    const chatIdEl = document.getElementById('chatId');
+    const delayInputEl = document.getElementById('delayInput');
+    const delaySliderEl = document.getElementById('delaySlider');
+    const messagesBoxEl = document.getElementById('messagesBox');
+    const messageCountBadge = document.getElementById('messageCountBadge');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const alertBanner = document.getElementById('alertBanner');
+    const progressSection = document.getElementById('progressSection');
+    const progressLabel = document.getElementById('progressLabel');
+    const countdownLabel = document.getElementById('countdownLabel');
+    const progressBar = document.getElementById('progressBar');
+    const logContainer = document.getElementById('logContainer');
+    const clearLogBtn = document.getElementById('clearLogBtn');
+
+    let isRunning = false;
+    let shouldStop = false;
+    let countdownTimer = null;
+    let sleepResolve = null;
+
+    // Load saved settings safely
+    try {
+      const savedToken = localStorage.getItem('tg_sender_token');
+      const savedChatId = localStorage.getItem('tg_sender_chat_id');
+      const savedDelay = localStorage.getItem('tg_sender_delay');
+      if (savedToken) botTokenEl.value = savedToken;
+      if (savedChatId) chatIdEl.value = savedChatId;
+      if (savedDelay) {
+        const clamped = clampDelay(parseInt(savedDelay, 10));
+        delayInputEl.value = clamped;
+        delaySliderEl.value = clamped;
+      }
+    } catch (_) {}
+
+    function clampDelay(val) {
+      if (Number.isNaN(val)) return 1;
+      return Math.min(1000, Math.max(1, val));
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem('tg_sender_token', botTokenEl.value.trim());
+        localStorage.setItem('tg_sender_chat_id', chatIdEl.value.trim());
+        localStorage.setItem('tg_sender_delay', delayInputEl.value);
+      } catch (_) {}
+    }
+
+    function getParsedMessages() {
+      return messagesBoxEl.value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0)
+        .slice(0, 50000);
+    }
+
+    function updateMessageCount() {
+      const count = getParsedMessages().length;
+      messageCountBadge.textContent = `${count.toLocaleString("tr-TR")} / 50.000 mesaj`;
+    }
+
+    function showAlert(message, type = 'error') {
+      alertBanner.textContent = message;
+      alertBanner.className = 'rounded-xl px-4 py-3 text-sm border ';
+      if (type === 'error') {
+        alertBanner.className += 'bg-rose-500/10 border-rose-500/30 text-rose-300';
+      } else if (type === 'success') {
+        alertBanner.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+      } else {
+        alertBanner.className += 'bg-purple-500/10 border-purple-500/30 text-purple-300';
+      }
+      alertBanner.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      alertBanner.classList.add('hidden');
+    }
+
+    function setStatus(state, label) {
+      statusText.textContent = label;
+      statusDot.className = 'w-2 h-2 rounded-full ';
+      if (state === 'running') {
+        statusDot.className += 'bg-purple-400 animate-pulse';
+      } else if (state === 'done') {
+        statusDot.className += 'bg-emerald-400';
+      } else if (state === 'stopped') {
+        statusDot.className += 'bg-amber-400';
+      } else {
+        statusDot.className += 'bg-slate-400';
+      }
+    }
+
+    function addLog(text, type = 'info') {
+      if (logContainer.children.length === 1 && logContainer.firstElementChild.textContent === 'Henüz işlem başlatılmadı.') {
+        logContainer.innerHTML = '';
+      }
+      const time = new Date().toLocaleTimeString('tr-TR');
+      const row = document.createElement('div');
+      let colorClass = 'text-slate-300';
+      if (type === 'success') colorClass = 'text-emerald-400';
+      if (type === 'error') colorClass = 'text-rose-400';
+      if (type === 'warn') colorClass = 'text-amber-400';
+      row.className = `${colorClass} break-words`;
+      row.textContent = `[${time}] ${text}`;
+      logContainer.appendChild(row);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    function waitWithCountdown(seconds) {
+      return new Promise((resolve) => {
+        sleepResolve = resolve;
+        let remaining = seconds;
+        countdownLabel.textContent = `Sonraki mesaj: ${remaining} sn`;
+
+        clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+          if (shouldStop) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            countdownLabel.textContent = '';
+            resolve();
+            return;
+          }
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            countdownLabel.textContent = '';
+            resolve();
+          } else {
+            countdownLabel.textContent = `Sonraki mesaj: ${remaining} sn`;
+          }
+        }, 1000);
+      });
+    }
+
+    function setControlsLocked(locked) {
+      botTokenEl.disabled = locked;
+      chatIdEl.disabled = locked;
+      delayInputEl.disabled = locked;
+      delaySliderEl.disabled = locked;
+      messagesBoxEl.disabled = locked;
+      startBtn.disabled = locked;
+      stopBtn.disabled = !locked;
+    }
+
+    function splitMessageChunks(text, maxLen) {
+      const capped = text.slice(0, 50000);
+      if (capped.length <= maxLen) return [capped];
+      const chunks = [];
+      for (let i = 0; i < capped.length; i += maxLen) {
+        chunks.push(capped.slice(i, i + maxLen));
+      }
+      return chunks;
+    }
+
+    async function sendTelegramMessage(token, chatId, text) {
+      const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
+      const chunks = splitMessageChunks(text, 4096);
+      let lastData = null;
+      for (const chunk of chunks) {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: chunk
+          })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          throw new Error(data.description || `HTTP ${response.status}`);
+        }
+        lastData = data;
+      }
+      return lastData;
+    }
+
+    async function startSending() {
+      hideAlert();
+      const token = botTokenEl.value.trim();
+      const chatId = chatIdEl.value.trim();
+      const delaySec = clampDelay(parseInt(delayInputEl.value, 10));
+      delayInputEl.value = delaySec;
+      delaySliderEl.value = delaySec;
+
+      const messages = getParsedMessages();
+
+      if (!token) {
+        showAlert('Lütfen geçerli bir Bot Token girin.');
+        botTokenEl.focus();
+        return;
+      }
+      if (!chatId) {
+        showAlert('Lütfen bir Chat ID girin.');
+        chatIdEl.focus();
+        return;
+      }
+      if (messages.length === 0) {
+        showAlert('Lütfen gönderilecek en az bir mesaj yazın.');
+        messagesBoxEl.focus();
+        return;
+      }
+
+      saveSettings();
+      isRunning = true;
+      shouldStop = false;
+      setControlsLocked(true);
+      setStatus('running', 'Gönderiliyor...');
+      progressSection.classList.remove('hidden');
+      progressBar.style.width = '0%';
+      progressLabel.textContent = `0 / ${messages.length} mesaj işlendi`;
+      countdownLabel.textContent = '';
+
+      addLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla gönderilecek.`, 'info');
+
+      let successCount = 0;
+
+      for (let i = 0; i < messages.length; i++) {
+        if (shouldStop) break;
+
+        const msg = messages[i];
+        const preview = msg.length > 45 ? `${msg.slice(0, 45)}...` : msg;
+
+        try {
+          await sendTelegramMessage(token, chatId, msg);
+          successCount += 1;
+          addLog(`[${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
+        } catch (err) {
+          addLog(`[${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+        }
+
+        const pct = Math.round(((i + 1) / messages.length) * 100);
+        progressBar.style.width = `${pct}%`;
+        progressLabel.textContent = `${i + 1} / ${messages.length} mesaj işlendi (${successCount} başarılı)`;
+
+        if (i < messages.length - 1 && !shouldStop) {
+          await waitWithCountdown(delaySec);
+        }
+      }
+
+      isRunning = false;
+      setControlsLocked(false);
+      countdownLabel.textContent = '';
+
+      if (shouldStop) {
+        setStatus('stopped', 'Durduruldu');
+        addLog('Gönderim kullanıcı tarafından durduruldu.', 'warn');
+        showAlert(`İşlem durduruldu. ${successCount} / ${messages.length} mesaj gönderildi.`, 'info');
+      } else {
+        setStatus('done', 'Tamamlandı');
+        addLog(`Tamamlandı: ${successCount} / ${messages.length} mesaj başarıyla gönderildi.`, 'success');
+        showAlert(`Tüm işlem tamamlandı! ${successCount} / ${messages.length} mesaj gönderildi.`, 'success');
+      }
+    }
+
+    // Event Listeners
+    toggleTokenBtn.addEventListener('click', () => {
+      const isPassword = botTokenEl.type === 'password';
+      botTokenEl.type = isPassword ? 'text' : 'password';
+    });
+
+    delaySliderEl.addEventListener('input', () => {
+      delayInputEl.value = delaySliderEl.value;
+    });
+
+    delayInputEl.addEventListener('input', () => {
+      const val = parseInt(delayInputEl.value, 10);
+      if (!Number.isNaN(val)) {
+        delaySliderEl.value = clampDelay(val);
+      }
+    });
+
+    delayInputEl.addEventListener('blur', () => {
+      const clamped = clampDelay(parseInt(delayInputEl.value, 10));
+      delayInputEl.value = clamped;
+      delaySliderEl.value = clamped;
+    });
+
+    messagesBoxEl.addEventListener('input', updateMessageCount);
+
+    startBtn.addEventListener('click', () => {
+      if (!isRunning) startSending();
+    });
+
+    stopBtn.addEventListener('click', () => {
+      if (!isRunning) return;
+      shouldStop = true;
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      if (sleepResolve) {
+        sleepResolve();
+        sleepResolve = null;
+      }
+    });
+
+    clearLogBtn.addEventListener('click', () => {
+      logContainer.innerHTML = '<div class="text-slate-500">Kayıt temizlendi.</div>';
+    });
+
+    updateMessageCount();
+
+    // Platform Tabs
+    const tabTelegram = document.getElementById('tabTelegram');
+    const tabDiscord = document.getElementById('tabDiscord');
+    const telegramPanel = document.getElementById('telegramPanel');
+    const discordPanel = document.getElementById('discordPanel');
+
+    function switchPlatform(platform) {
+      const activeClasses = 'bg-purple-600 text-white shadow-lg shadow-purple-600/30';
+      const inactiveClasses = 'text-slate-400 hover:text-purple-200 hover:bg-purple-950/40';
+      const baseTab = 'flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition';
+
+      telegramPanel.classList.add('hidden');
+      discordPanel.classList.add('hidden');
+      adminPanel.classList.add('hidden');
+
+      tabTelegram.className = `${baseTab} ${platform === 'telegram' ? activeClasses : inactiveClasses}`;
+      tabDiscord.className = `${baseTab} ${platform === 'discord' ? activeClasses : inactiveClasses}`;
+      if (isCurrentAdmin) {
+        tabAdmin.className = `${baseTab} ${platform === 'admin' ? activeClasses : inactiveClasses}`;
+      }
+
+      if (platform === 'telegram') {
+        telegramPanel.classList.remove('hidden');
+      } else if (platform === 'discord') {
+        discordPanel.classList.remove('hidden');
+      } else if (platform === 'admin' && isCurrentAdmin) {
+        adminPanel.classList.remove('hidden');
+        loadAdminKeys();
+      }
+    }
+
+    tabTelegram.addEventListener('click', () => switchPlatform('telegram'));
+    tabDiscord.addEventListener('click', () => switchPlatform('discord'));
+    tabAdmin.addEventListener('click', () => switchPlatform('admin'));
+
+    // Admin Key Management Logic
+    const newKeyNoteEl = document.getElementById('newKeyNote');
+    const createKeyBtn = document.getElementById('createKeyBtn');
+    const createdKeyBox = document.getElementById('createdKeyBox');
+    const createdKeyValue = document.getElementById('createdKeyValue');
+    const copyCreatedKeyBtn = document.getElementById('copyCreatedKeyBtn');
+    const adminAlertBanner = document.getElementById('adminAlertBanner');
+    const refreshKeysBtn = document.getElementById('refreshKeysBtn');
+    const adminKeysList = document.getElementById('adminKeysList');
+
+    function copyToClipboardSafe(text, btnEl) {
+      const orig = btnEl ? btnEl.textContent : '';
+      const done = () => {
+        if (btnEl) {
+          btnEl.textContent = 'Kopyalandı!';
+          setTimeout(() => { btnEl.textContent = orig; }, 1500);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function generateRandomKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let out = 'BT-';
+      const arr = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      for (let i = 0; i < arr.length; i++) {
+        out += chars[arr[i] % chars.length];
+      }
+      return out;
+    }
+
+    async function loadAdminKeys() {
+      if (!isCurrentAdmin || !currentActiveKey) return;
+      adminKeysList.innerHTML = '<div class="text-xs text-slate-500">Yükleniyor...</div>';
+      try {
+        const res = await callSupabaseRpc('admin_list_keys', { p_admin_key: currentActiveKey });
+        if (!res || !res.ok) {
+          adminKeysList.innerHTML = '<div class="text-xs text-rose-400">Anahtarlar yüklenemedi.</div>';
+          return;
+        }
+        const keys = res.keys || [];
+        if (keys.length === 0) {
+          adminKeysList.innerHTML = '<div class="text-xs text-slate-500">Henüz kayıtlı key yok.</div>';
+          return;
+        }
+        adminKeysList.innerHTML = '';
+        keys.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-[#06040b] border border-purple-900/40 p-3 flex flex-wrap items-center justify-between gap-2';
+
+          const left = document.createElement('div');
+          left.className = 'space-y-1 min-w-0';
+
+          const codeRow = document.createElement('div');
+          codeRow.className = 'text-xs font-mono font-semibold text-purple-200 break-all';
+          codeRow.textContent = item.key_code;
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'flex flex-wrap items-center gap-1.5 text-[11px]';
+
+          if (item.note) {
+            const noteBadge = document.createElement('span');
+            noteBadge.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-300';
+            noteBadge.textContent = item.note;
+            metaRow.appendChild(noteBadge);
+          }
+
+          if (item.is_admin) {
+            const adm = document.createElement('span');
+            adm.className = 'px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300';
+            adm.textContent = 'Yönetici';
+            metaRow.appendChild(adm);
+          } else {
+            const lockBadge = document.createElement('span');
+            if (item.device_id) {
+              lockBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300';
+              lockBadge.textContent = 'Cihaza Kilitli';
+            } else {
+              lockBadge.className = 'px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300';
+              lockBadge.textContent = 'Henüz Kullanılmadı';
+            }
+            metaRow.appendChild(lockBadge);
+
+            const activeBadge = document.createElement('span');
+            activeBadge.className = item.is_active
+              ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300'
+              : 'px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300';
+            activeBadge.textContent = item.is_active ? 'Aktif' : 'Devre Dışı';
+            metaRow.appendChild(activeBadge);
+          }
+
+          left.appendChild(codeRow);
+          left.appendChild(metaRow);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-2 shrink-0';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'px-2.5 py-1 rounded-lg bg-[#130d21] hover:bg-purple-900/40 text-purple-200 border border-purple-800/50 text-xs transition';
+          copyBtn.textContent = 'Kopyala';
+          copyBtn.addEventListener('click', () => copyToClipboardSafe(item.key_code, copyBtn));
+          actions.appendChild(copyBtn);
+
+          if (!item.is_admin) {
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = item.is_active
+              ? 'px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs transition'
+              : 'px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs transition';
+            toggleBtn.textContent = item.is_active ? 'Kapat' : 'Aç';
+            toggleBtn.addEventListener('click', async () => {
+              toggleBtn.disabled = true;
+              try {
+                await callSupabaseRpc('admin_toggle_key', {
+                  p_admin_key: currentActiveKey,
+                  p_target_id: item.id,
+                  p_active: !item.is_active
+                });
+                loadAdminKeys();
+              } catch (_) {
+                toggleBtn.disabled = false;
+              }
+            });
+            actions.appendChild(toggleBtn);
+          }
+
+          card.appendChild(left);
+          card.appendChild(actions);
+          adminKeysList.appendChild(card);
+        });
+      } catch (err) {
+        adminKeysList.innerHTML = `<div class="text-xs text-rose-400">Hata: ${err.message}</div>`;
+      }
+    }
+
+    createKeyBtn.addEventListener('click', async () => {
+      if (!isCurrentAdmin || !currentActiveKey) return;
+      adminAlertBanner.classList.add('hidden');
+      createdKeyBox.classList.add('hidden');
+      createKeyBtn.disabled = true;
+      createKeyBtn.textContent = 'Üretiliyor...';
+
+      const newKey = generateRandomKey();
+      const note = newKeyNoteEl.value.trim();
+
+      try {
+        const res = await callSupabaseRpc('admin_create_key', {
+          p_admin_key: currentActiveKey,
+          p_new_key: newKey,
+          p_note: note
+        });
+        if (res && res.ok) {
+          createdKeyValue.textContent = newKey;
+          createdKeyBox.classList.remove('hidden');
+          newKeyNoteEl.value = '';
+          loadAdminKeys();
+        } else {
+          adminAlertBanner.textContent = 'Key oluşturulamadı.';
+          adminAlertBanner.className = 'rounded-xl px-3.5 py-2.5 text-xs border bg-rose-500/10 border-rose-500/30 text-rose-300';
+          adminAlertBanner.classList.remove('hidden');
+        }
+      } catch (err) {
+        adminAlertBanner.textContent = 'Hata: ' + err.message;
+        adminAlertBanner.className = 'rounded-xl px-3.5 py-2.5 text-xs border bg-rose-500/10 border-rose-500/30 text-rose-300';
+        adminAlertBanner.classList.remove('hidden');
+      } finally {
+        createKeyBtn.disabled = false;
+        createKeyBtn.textContent = 'Rastgele Key Üret & Kaydet';
+      }
+    });
+
+    copyCreatedKeyBtn.addEventListener('click', () => {
+      copyToClipboardSafe(createdKeyValue.textContent, copyCreatedKeyBtn);
+    });
+
+    refreshKeysBtn.addEventListener('click', loadAdminKeys);
+
+    // Discord Sender Logic
+    const dcTokenEl = document.getElementById('dcToken');
+    const dcToggleTokenBtn = document.getElementById('dcToggleTokenBtn');
+    const dcChatIdEl = document.getElementById('dcChatId');
+    const dcDelayInputEl = document.getElementById('dcDelayInput');
+    const dcDelaySliderEl = document.getElementById('dcDelaySlider');
+    const dcMessagesBoxEl = document.getElementById('dcMessagesBox');
+    const dcMessageCountBadge = document.getElementById('dcMessageCountBadge');
+    const dcStartBtn = document.getElementById('dcStartBtn');
+    const dcStopBtn = document.getElementById('dcStopBtn');
+    const dcAlertBanner = document.getElementById('dcAlertBanner');
+    const dcProgressSection = document.getElementById('dcProgressSection');
+    const dcProgressLabel = document.getElementById('dcProgressLabel');
+    const dcCountdownLabel = document.getElementById('dcCountdownLabel');
+    const dcProgressBar = document.getElementById('dcProgressBar');
+    const dcLogContainer = document.getElementById('dcLogContainer');
+    const dcClearLogBtn = document.getElementById('dcClearLogBtn');
+
+    let dcIsRunning = false;
+    let dcShouldStop = false;
+    let dcCountdownTimer = null;
+    let dcSleepResolve = null;
+
+    try {
+      const savedDcToken = localStorage.getItem('dc_sender_token');
+      const savedDcChatId = localStorage.getItem('dc_sender_chat_id');
+      const savedDcDelay = localStorage.getItem('dc_sender_delay');
+      if (savedDcToken) dcTokenEl.value = savedDcToken;
+      if (savedDcChatId) dcChatIdEl.value = savedDcChatId;
+      if (savedDcDelay) {
+        const clamped = clampDelay(parseInt(savedDcDelay, 10));
+        dcDelayInputEl.value = clamped;
+        dcDelaySliderEl.value = clamped;
+      }
+    } catch (_) {}
+
+    function getDcParsedMessages() {
+      return dcMessagesBoxEl.value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0)
+        .slice(0, 50000);
+    }
+
+    function updateDcMessageCount() {
+      dcMessageCountBadge.textContent = `${getDcParsedMessages().length.toLocaleString("tr-TR")} / 50.000 mesaj`;
+    }
+
+    function showDcAlert(message, type = 'error') {
+      dcAlertBanner.textContent = message;
+      dcAlertBanner.className = 'rounded-xl px-4 py-3 text-sm border ';
+      if (type === 'error') {
+        dcAlertBanner.className += 'bg-rose-500/10 border-rose-500/30 text-rose-300';
+      } else if (type === 'success') {
+        dcAlertBanner.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+      } else {
+        dcAlertBanner.className += 'bg-purple-500/10 border-purple-500/30 text-purple-300';
+      }
+      dcAlertBanner.classList.remove('hidden');
+    }
+
+    function addDcLog(text, type = 'info') {
+      if (dcLogContainer.children.length === 1 && dcLogContainer.firstElementChild.textContent === 'Henüz işlem başlatılmadı.') {
+        dcLogContainer.innerHTML = '';
+      }
+      const time = new Date().toLocaleTimeString('tr-TR');
+      const row = document.createElement('div');
+      let colorClass = 'text-slate-300';
+      if (type === 'success') colorClass = 'text-emerald-400';
+      if (type === 'error') colorClass = 'text-rose-400';
+      if (type === 'warn') colorClass = 'text-amber-400';
+      row.className = `${colorClass} break-words`;
+      row.textContent = `[${time}] ${text}`;
+      dcLogContainer.appendChild(row);
+      dcLogContainer.scrollTop = dcLogContainer.scrollHeight;
+    }
+
+    function dcWaitWithCountdown(seconds) {
+      return new Promise((resolve) => {
+        dcSleepResolve = resolve;
+        let remaining = seconds;
+        dcCountdownLabel.textContent = `Sonraki mesaj: ${remaining} sn`;
+        clearInterval(dcCountdownTimer);
+        dcCountdownTimer = setInterval(() => {
+          if (dcShouldStop) {
+            clearInterval(dcCountdownTimer);
+            dcCountdownTimer = null;
+            dcCountdownLabel.textContent = '';
+            resolve();
+            return;
+          }
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearInterval(dcCountdownTimer);
+            dcCountdownTimer = null;
+            dcCountdownLabel.textContent = '';
+            resolve();
+          } else {
+            dcCountdownLabel.textContent = `Sonraki mesaj: ${remaining} sn`;
+          }
+        }, 1000);
+      });
+    }
+
+    function setDcControlsLocked(locked) {
+      dcTokenEl.disabled = locked;
+      dcChatIdEl.disabled = locked;
+      dcDelayInputEl.disabled = locked;
+      dcDelaySliderEl.disabled = locked;
+      dcMessagesBoxEl.disabled = locked;
+      dcStartBtn.disabled = locked;
+      dcStopBtn.disabled = !locked;
+    }
+
+    async function sendDiscordMessage(tokenOrWebhook, channelId, text) {
+      const isWebhook = tokenOrWebhook.startsWith('https://discord.com/api/webhooks/') || tokenOrWebhook.startsWith('https://discordapp.com/api/webhooks/');
+      const chunks = splitMessageChunks(text, 2000);
+      for (const chunk of chunks) {
+        if (isWebhook) {
+          const res = await fetch(tokenOrWebhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: chunk })
+          });
+          if (!res.ok) {
+            throw new Error(`Webhook HTTP ${res.status}`);
+          }
+          continue;
+        }
+
+        const url = `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bot ${tokenOrWebhook}`
+          },
+          body: JSON.stringify({ content: chunk })
+        });
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const data = await res.json();
+            if (data && data.message) errMsg = data.message;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+      }
+    }
+
+    async function startDiscordSending() {
+      dcAlertBanner.classList.add('hidden');
+      const token = dcTokenEl.value.trim();
+      const chatId = dcChatIdEl.value.trim();
+      const isWebhook = token.startsWith('https://');
+      const delaySec = clampDelay(parseInt(dcDelayInputEl.value, 10));
+      dcDelayInputEl.value = delaySec;
+      dcDelaySliderEl.value = delaySec;
+
+      const messages = getDcParsedMessages();
+
+      if (!token) {
+        showDcAlert('Lütfen Discord Bot Token veya Webhook URL girin.');
+        dcTokenEl.focus();
+        return;
+      }
+      if (!isWebhook && !chatId) {
+        showDcAlert('Lütfen Discord Chat / Kanal ID girin.');
+        dcChatIdEl.focus();
+        return;
+      }
+      if (messages.length === 0) {
+        showDcAlert('Lütfen gönderilecek en az bir mesaj yazın.');
+        dcMessagesBoxEl.focus();
+        return;
+      }
+
+      try {
+        localStorage.setItem('dc_sender_token', token);
+        localStorage.setItem('dc_sender_chat_id', chatId);
+        localStorage.setItem('dc_sender_delay', delaySec);
+      } catch (_) {}
+
+      dcIsRunning = true;
+      dcShouldStop = false;
+      setDcControlsLocked(true);
+      setStatus('running', 'Discord Gönderiyor...');
+      dcProgressSection.classList.remove('hidden');
+      dcProgressBar.style.width = '0%';
+      dcProgressLabel.textContent = `0 / ${messages.length} mesaj işlendi`;
+      dcCountdownLabel.textContent = '';
+
+      addDcLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla gönderilecek.`, 'info');
+
+      let successCount = 0;
+
+      for (let i = 0; i < messages.length; i++) {
+        if (dcShouldStop) break;
+        const msg = messages[i];
+        const preview = msg.length > 45 ? `${msg.slice(0, 45)}...` : msg;
+
+        try {
+          await sendDiscordMessage(token, chatId, msg);
+          successCount += 1;
+          addDcLog(`[${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
+        } catch (err) {
+          addDcLog(`[${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+        }
+
+        const pct = Math.round(((i + 1) / messages.length) * 100);
+        dcProgressBar.style.width = `${pct}%`;
+        dcProgressLabel.textContent = `${i + 1} / ${messages.length} mesaj işlendi (${successCount} başarılı)`;
+
+        if (i < messages.length - 1 && !dcShouldStop) {
+          await dcWaitWithCountdown(delaySec);
+        }
+      }
+
+      dcIsRunning = false;
+      setDcControlsLocked(false);
+      dcCountdownLabel.textContent = '';
+
+      if (dcShouldStop) {
+        setStatus('stopped', 'Durduruldu');
+        addDcLog('Gönderim kullanıcı tarafından durduruldu.', 'warn');
+        showDcAlert(`İşlem durduruldu. ${successCount} / ${messages.length} mesaj gönderildi.`, 'info');
+      } else {
+        setStatus('done', 'Tamamlandı');
+        addDcLog(`Tamamlandı: ${successCount} / ${messages.length} mesaj başarıyla gönderildi.`, 'success');
+        showDcAlert(`Tüm işlem tamamlandı! ${successCount} / ${messages.length} mesaj gönderildi.`, 'success');
+      }
+    }
+
+    dcToggleTokenBtn.addEventListener('click', () => {
+      dcTokenEl.type = dcTokenEl.type === 'password' ? 'text' : 'password';
+    });
+
+    dcDelaySliderEl.addEventListener('input', () => {
+      dcDelayInputEl.value = dcDelaySliderEl.value;
+    });
+
+    dcDelayInputEl.addEventListener('input', () => {
+      const val = parseInt(dcDelayInputEl.value, 10);
+      if (!Number.isNaN(val)) dcDelaySliderEl.value = clampDelay(val);
+    });
+
+    dcDelayInputEl.addEventListener('blur', () => {
+      const clamped = clampDelay(parseInt(dcDelayInputEl.value, 10));
+      dcDelayInputEl.value = clamped;
+      dcDelaySliderEl.value = clamped;
+    });
+
+    dcMessagesBoxEl.addEventListener('input', updateDcMessageCount);
+
+    dcStartBtn.addEventListener('click', () => {
+      if (!dcIsRunning) startDiscordSending();
+    });
+
+    dcStopBtn.addEventListener('click', () => {
+      if (!dcIsRunning) return;
+      dcShouldStop = true;
+      if (dcCountdownTimer) {
+        clearInterval(dcCountdownTimer);
+        dcCountdownTimer = null;
+      }
+      if (dcSleepResolve) {
+        dcSleepResolve();
+        dcSleepResolve = null;
+      }
+    });
+
+    dcClearLogBtn.addEventListener('click', () => {
+      dcLogContainer.innerHTML = '<div class="text-slate-500">Kayıt temizlendi.</div>';
+    });
+
+    updateDcMessageCount();
+  </script>
+</body>
+</html>
