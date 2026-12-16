@@ -8,6 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BURHAN TOOL" />
   <meta name="theme-color" content="#09050f" />
+  <link rel="icon" type="image/png" href="IMG_2559.png" />
+  <link rel="apple-touch-icon" href="IMG_2559.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://burhanpatron.github.io/burhan-tool/" />
+  <meta property="og:title" content="BURHAN TOOL" />
+  <meta property="og:description" content="Telegram &amp; Discord Sıralı Mesaj Gönderici • İYİ İNAT BİLEK VS LER" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="BURHAN TOOL" />
+  <meta name="twitter:description" content="Telegram &amp; Discord Sıralı Mesaj Gönderici" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +25,6 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    /* Custom scrollbar for log area */
     .log-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -24,16 +32,42 @@
       background: transparent;
     }
     .log-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: rgba(168, 85, 247, 0.35);
       border-radius: 9999px;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(19, 12, 34, 0.88) 0%, rgba(10, 6, 19, 0.94) 100%);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-card-yellow {
+      background: linear-gradient(180deg, rgba(48, 38, 6, 0.78) 0%, rgba(18, 14, 4, 0.94) 100%);
+      box-shadow: 0 24px 60px -15px rgba(250, 204, 21, 0.18), inset 0 1px 0 0 rgba(250, 204, 21, 0.25);
+    }
+    .glass-input {
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
     }
   </style>
 </head>
-<body class="bg-gradient-to-br from-black via-[#0c0617] to-[#160b29] text-slate-100 min-h-screen antialiased selection:bg-purple-500/30 selection:text-purple-200">
-    <!-- Access Key Gate -->
-  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-black via-[#0c0617] to-[#160b29] px-4">
-    <div class="w-full max-w-md bg-[#0b0714]/95 border border-purple-900/50 rounded-2xl shadow-2xl shadow-purple-950/50 p-6 sm:p-7 space-y-5">
-      <div class="flex items-center gap-3">
+<body class="relative bg-[#05030a] text-slate-100 min-h-screen antialiased selection:bg-purple-500/30 selection:text-purple-200 overflow-x-hidden">
+  <!-- Ambient Background Glow -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[36rem] h-[22rem] rounded-full bg-purple-700/20 blur-[120px]"></div>
+    <div class="absolute bottom-0 right-0 w-[26rem] h-[20rem] rounded-full bg-fuchsia-900/15 blur-[120px]"></div>
+  </div>
+
+  <!-- Access Key Gate -->
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-[#05030a] px-4 overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[34rem] h-[24rem] rounded-full bg-purple-700/25 blur-[130px]"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-[24rem] h-[20rem] rounded-full bg-fuchsia-800/20 blur-[120px]"></div>
+    </div>
+    <div class="relative z-10 w-full max-w-md glass-card backdrop-blur-xl border border-purple-500/30 rounded-3xl p-6 sm:p-8 space-y-6">
+      <img
+        src="IMG_2580.png"
+        alt=""
+        class="pointer-events-none select-none absolute -top-11 -left-8 sm:-top-12 sm:-left-10 w-24 sm:w-28 h-auto -rotate-12 drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)] z-20"
+      />
+      <div class="flex items-center gap-3 pt-1">
         <div class="w-11 h-11 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 shadow-lg shadow-purple-900/30">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
@@ -55,7 +89,7 @@
           type="text"
           autocomplete="off"
           placeholder="Örn: BT-vN8rK3tY6pM2cX9q"
-          class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+          class="w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
         />
       </div>
 
@@ -75,10 +109,15 @@
     <!-- Header -->
     <header class="flex items-center justify-between gap-4 mb-6">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 shadow-lg shadow-purple-900/30">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m22 2-7 20-4-9-9-4Z" />
-            <path d="M22 2 11 13" />
+        <img
+          src="IMG_2559.png"
+          alt="BURHAN TOOL"
+          onerror="this.style.display='none'; document.getElementById('fallbackLogo').classList.remove('hidden');"
+          class="w-12 h-12 rounded-2xl object-cover border border-purple-400/40 shadow-lg shadow-purple-900/40 shrink-0"
+        />
+        <div id="fallbackLogo" class="hidden w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-400/40 flex items-center justify-center text-purple-300 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14" />
           </svg>
         </div>
         <div>
@@ -103,43 +142,42 @@
     </header>
 
     <!-- Platform Switcher Tabs -->
-    <div id="platformTabsGrid" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0714]/90 border border-purple-900/40 mb-4">
+    <div id="platformTabsGrid" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl glass-card backdrop-blur-xl border border-purple-500/20 mb-5">
       <button
         id="tabTelegram"
         type="button"
-        class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition bg-purple-600 text-white shadow-lg shadow-purple-600/30"
+        class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition bg-purple-600 text-white shadow-lg shadow-purple-600/30"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m22 2-7 20-4-9-9-4Z" />
-          <path d="M22 2 11 13" />
+          <path d="M22 2L11 13" />
+          <path d="M22 2L15 22L11 13L2 9L22 2Z" />
         </svg>
         Telegram
       </button>
       <button
         id="tabDiscord"
         type="button"
-        class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40"
+        class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z" />
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z" />
         </svg>
         Discord
       </button>
       <button
         id="tabAdmin"
         type="button"
-        class="hidden flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40"
+        class="hidden flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
         </svg>
         Key Yönetimi
       </button>
     </div>
 
-    <!-- Main Card -->
-    <main id="telegramPanel" class="bg-[#0b0714]/90 border border-purple-900/40 rounded-2xl shadow-2xl shadow-purple-950/40 backdrop-blur p-5 sm:p-6 space-y-5">
-      <!-- Bot Token & Chat ID -->
+    <!-- Telegram Panel -->
+    <main id="telegramPanel" class="glass-card backdrop-blur-xl border border-purple-500/25 rounded-3xl p-5 sm:p-7 space-y-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label for="botToken" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
@@ -150,8 +188,8 @@
               id="botToken"
               type="password"
               autocomplete="off"
-              placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
-              class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+              placeholder="123456789:ABCdefGHIjklMNOpqrs..."
+              class="w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
             />
             <button
               id="toggleTokenBtn"
@@ -159,7 +197,7 @@
               title="Tokeni Göster / Gizle"
               class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-300 transition"
             >
-              <svg id="eyeIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
@@ -174,8 +212,8 @@
           <input
             id="chatId"
             type="text"
-            placeholder="-1001234567890 veya 123456789"
-            class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+            placeholder="Örn: 123456789 veya -1001234567890"
+            class="w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
           />
         </div>
       </div>
@@ -196,7 +234,7 @@
               min="1"
               max="1000"
               value="5"
-              class="w-24 rounded-lg bg-[#120b20] border border-purple-800/50 px-3 py-1.5 text-sm font-semibold text-center text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500"
+              class="w-24 rounded-lg bg-[#0b0714] border border-purple-900/40 px-3 py-1.5 text-sm font-semibold text-center text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500"
             />
             <span class="text-xs font-medium text-slate-400">sn</span>
           </div>
@@ -207,7 +245,7 @@
           min="1"
           max="1000"
           value="5"
-          class="w-full h-2 bg-purple-950/80 rounded-lg appearance-none cursor-pointer accent-purple-500"
+          class="w-full h-2 bg-purple-950/60 rounded-lg appearance-none cursor-pointer accent-purple-500"
         />
         <div class="flex justify-between text-[11px] text-slate-500 mt-1">
           <span>1 sn</span>
@@ -218,18 +256,18 @@
         </div>
       </div>
 
-      <!-- Messages Textarea -->
+      <!-- Messages -->
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
           <label for="messagesBox" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
             Gidecek Mesajlar (Her satır 1 mesaj)
           </label>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300/60 border border-purple-500/20">
-              SINIR : 50000
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/25">
+              SINIR : 95000
             </span>
             <span id="messageCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#130d21] text-purple-300 border border-purple-800/50">
-              0 / 50.000 mesaj
+              0 / 95.000 mesaj
             </span>
           </div>
         </div>
@@ -237,7 +275,7 @@
           id="messagesBox"
           rows="7"
           placeholder="Birinci mesaj&#10;İkinci mesaj&#10;Üçüncü mesaj..."
-          class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-600 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition resize-y"
+          class="w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-600 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition resize-y"
         ></textarea>
         <p class="text-xs text-slate-500 mt-1.5">
           Alt satıra geçtiğiniz her satır ayrı bir mesaj olarak sırayla gönderilir. Boş satırlar otomatik atlanır.
@@ -251,6 +289,32 @@
             <input id="tgRandomTagCheck" type="checkbox" class="w-4 h-4 rounded accent-purple-500 cursor-pointer" />
             <span>Mesaj sonuna rastgele kod ekle (Örn: #82901)</span>
           </label>
+        </div>
+
+        <!-- Telegram Görselle Yanıt -->
+        <div class="mt-2.5">
+          <label class="inline-flex items-center gap-2 text-xs text-purple-200 cursor-pointer select-none">
+            <input id="tgImageReplyCheck" type="checkbox" class="w-4 h-4 rounded accent-purple-500 cursor-pointer" />
+            <span>Görselle yanıt</span>
+          </label>
+          <div id="tgImageReplyBox" class="hidden mt-2.5 rounded-2xl bg-[#07040e]/80 border border-purple-500/25 p-3.5 space-y-2.5">
+            <p class="text-xs text-slate-300/60 select-none">
+              Cihazdan / Dosyalardan görsel seçin (PNG, JPG, WEBP...)
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600/25 hover:bg-purple-600/35 text-purple-200 border border-purple-500/35 text-xs font-semibold cursor-pointer transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span>Dosyalardan Görsel Ekle</span>
+                <input id="tgImageFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="tgImageClearBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700/70 text-slate-300 text-xs transition">Temizle</button>
+              <span id="tgImageFileName" class="text-xs text-purple-300/90 truncate max-w-[15rem]"></span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -294,29 +358,27 @@
         </div>
       </div>
 
-      <!-- Live Log -->
+      <!-- Live Log (Bot Kontrol Paneli) -->
       <section class="pt-2 border-t border-purple-900/40">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-medium uppercase tracking-wider text-slate-400">İşlem Kaydı</h2>
-          <button
-            id="clearLogBtn"
-            type="button"
-            class="text-xs text-slate-500 hover:text-slate-300 transition"
-          >
-            Kaydı Temizle
-          </button>
+          <button id="clearLogBtn" type="button" class="text-xs text-slate-500 hover:text-slate-300 transition">Kaydı Temizle</button>
         </div>
-        <div
-          id="logContainer"
-          class="log-scroll h-44 overflow-y-auto rounded-xl bg-[#06040b] border border-purple-900/40 p-3 space-y-1.5 text-xs font-mono"
-        >
-          <div class="text-slate-500">Henüz işlem başlatılmadı.</div>
+        <div class="relative rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 overflow-hidden">
+          <div id="logContainer" class="log-scroll h-44 overflow-y-auto p-3 pr-24 sm:pr-28 space-y-1.5 text-xs font-mono relative z-10">
+            <div class="text-slate-500">Henüz işlem başlatılmadı.</div>
+          </div>
+          <img
+            src="IMG_2581.png"
+            alt=""
+            class="pointer-events-none select-none absolute right-0 bottom-0 h-40 sm:h-44 w-auto object-contain -scale-x-100 opacity-90 drop-shadow-[0_0_12px_rgba(0,0,0,0.85)] z-0"
+          />
         </div>
       </section>
     </main>
 
     <!-- Discord Panel -->
-    <main id="discordPanel" class="hidden bg-[#0b0714]/90 border border-yellow-300/40 rounded-2xl shadow-2xl shadow-yellow-500/10 backdrop-blur p-5 sm:p-6 space-y-5">
+    <main id="discordPanel" class="hidden glass-card-yellow backdrop-blur-xl border border-yellow-400/70 rounded-3xl p-5 sm:p-7 space-y-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label for="dcToken" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
@@ -328,7 +390,7 @@
               type="password"
               autocomplete="off"
               placeholder="Bot Token veya https://discord.com/api/webhooks/..."
-              class="w-full rounded-xl bg-yellow-300/[0.08] border border-yellow-300/35 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300 transition"
+              class="w-full rounded-2xl glass-input bg-yellow-400/[0.12] border border-yellow-400/50 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-yellow-400 transition"
             />
             <button
               id="dcToggleTokenBtn"
@@ -352,13 +414,13 @@
             id="dcChatId"
             type="text"
             placeholder="123456789012345678"
-            class="w-full rounded-xl bg-yellow-300/[0.08] border border-yellow-300/35 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300 transition"
+            class="w-full rounded-2xl glass-input bg-yellow-400/[0.12] border border-yellow-400/50 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-yellow-400 transition"
           />
         </div>
       </div>
 
       <!-- Discord Delay (1 - 1000 seconds) -->
-      <div class="bg-yellow-300/[0.08] border border-yellow-300/35 rounded-xl p-4">
+      <div class="bg-yellow-400/[0.12] border border-yellow-400/50 rounded-xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
           <div>
             <label for="dcDelayInput" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
@@ -373,7 +435,7 @@
               min="1"
               max="1000"
               value="5"
-              class="w-24 rounded-lg bg-yellow-300/15 border border-yellow-300/40 px-3 py-1.5 text-sm font-semibold text-center text-yellow-200 focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300"
+              class="w-24 rounded-lg bg-yellow-400/20 border border-yellow-400/60 px-3 py-1.5 text-sm font-semibold text-center text-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-yellow-400"
             />
             <span class="text-xs font-medium text-slate-400">sn</span>
           </div>
@@ -384,7 +446,7 @@
           min="1"
           max="1000"
           value="5"
-          class="w-full h-2 bg-yellow-300/20 rounded-lg appearance-none cursor-pointer accent-yellow-300"
+          class="w-full h-2 bg-yellow-400/25 rounded-lg appearance-none cursor-pointer accent-yellow-400"
         />
         <div class="flex justify-between text-[11px] text-slate-500 mt-1">
           <span>1 sn</span>
@@ -402,11 +464,11 @@
             Gidecek Mesajlar (Her satır 1 mesaj)
           </label>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-yellow-300/15 text-yellow-200/80 border border-yellow-300/35">
-              SINIR : 50000
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-yellow-400/20 text-yellow-300 border border-yellow-400/50">
+              SINIR : 95000
             </span>
-            <span id="dcMessageCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-yellow-300/15 text-yellow-200 border border-yellow-300/40">
-              0 / 50.000 mesaj
+            <span id="dcMessageCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-yellow-400/20 text-yellow-300 border border-yellow-400/60">
+              0 / 95.000 mesaj
             </span>
           </div>
         </div>
@@ -414,20 +476,46 @@
           id="dcMessagesBox"
           rows="7"
           placeholder="Birinci mesaj&#10;İkinci mesaj&#10;Üçüncü mesaj..."
-          class="w-full rounded-xl bg-yellow-300/[0.08] border border-yellow-300/35 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-500 leading-relaxed focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300 transition resize-y"
+          class="w-full rounded-2xl glass-input bg-yellow-400/[0.12] border border-yellow-400/50 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-500 leading-relaxed focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-yellow-400 transition resize-y"
         ></textarea>
         <p class="text-xs text-slate-500 mt-1.5">
           Alt satıra geçtiğiniz her satır ayrı bir mesaj olarak sırayla gönderilir. Not: Tarayıcıdan doğrudan gönderimde Discord Webhook URL'si sorunsuz çalışır; Bot Token istekleri Discord güvenlik politikası nedeniyle engellenebilir.
         </p>
         <div class="mt-3 flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
-          <label class="inline-flex items-center gap-2 text-xs text-yellow-100 cursor-pointer select-none">
-            <input id="dcLoopCheck" type="checkbox" checked class="w-4 h-4 rounded accent-yellow-300 cursor-pointer" />
+          <label class="inline-flex items-center gap-2 text-xs text-yellow-300 cursor-pointer select-none">
+            <input id="dcLoopCheck" type="checkbox" checked class="w-4 h-4 rounded accent-yellow-400 cursor-pointer" />
             <span>Döngüye al (bitince başa dön)</span>
           </label>
-          <label class="inline-flex items-center gap-2 text-xs text-yellow-100 cursor-pointer select-none">
-            <input id="dcRandomTagCheck" type="checkbox" class="w-4 h-4 rounded accent-yellow-300 cursor-pointer" />
+          <label class="inline-flex items-center gap-2 text-xs text-yellow-300 cursor-pointer select-none">
+            <input id="dcRandomTagCheck" type="checkbox" class="w-4 h-4 rounded accent-yellow-400 cursor-pointer" />
             <span>Mesaj sonuna rastgele kod ekle (Örn: #82901)</span>
           </label>
+        </div>
+
+        <!-- Discord Görselle Yanıt -->
+        <div class="mt-2.5">
+          <label class="inline-flex items-center gap-2 text-xs text-yellow-300 cursor-pointer select-none">
+            <input id="dcImageReplyCheck" type="checkbox" class="w-4 h-4 rounded accent-yellow-400 cursor-pointer" />
+            <span>Görselle yanıt</span>
+          </label>
+          <div id="dcImageReplyBox" class="hidden mt-2.5 rounded-2xl bg-yellow-400/[0.08] border border-yellow-400/40 p-3.5 space-y-2.5">
+            <p class="text-xs text-yellow-100/55 select-none">
+              Cihazdan / Dosyalardan görsel seçin (PNG, JPG, WEBP...)
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-yellow-400/20 hover:bg-yellow-400/30 text-yellow-200 border border-yellow-400/45 text-xs font-semibold cursor-pointer transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span>Dosyalardan Görsel Ekle</span>
+                <input id="dcImageFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="dcImageClearBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700/70 text-slate-300 text-xs transition">Temizle</button>
+              <span id="dcImageFileName" class="text-xs text-yellow-300/90 truncate max-w-[15rem]"></span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -437,7 +525,7 @@
         <button
           id="dcStartBtn"
           type="button"
-          class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-300/90 hover:bg-yellow-200 active:bg-yellow-400 text-slate-950 font-semibold text-sm px-5 py-3 transition shadow-lg shadow-yellow-400/25 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 font-bold text-sm px-5 py-3 transition shadow-lg shadow-yellow-400/35 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
@@ -461,35 +549,33 @@
       <div id="dcProgressSection" class="hidden space-y-2 pt-1">
         <div class="flex items-center justify-between text-xs text-slate-400">
           <span id="dcProgressLabel">0 / 0 mesaj gönderildi</span>
-          <span id="dcCountdownLabel" class="text-yellow-200 font-medium"></span>
+          <span id="dcCountdownLabel" class="text-yellow-300 font-medium"></span>
         </div>
-        <div class="w-full h-2 bg-yellow-300/20 rounded-full overflow-hidden">
-          <div id="dcProgressBar" class="h-full bg-yellow-300 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        <div class="w-full h-2 bg-yellow-400/25 rounded-full overflow-hidden">
+          <div id="dcProgressBar" class="h-full bg-yellow-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
         </div>
       </div>
 
-      <section class="pt-2 border-t border-yellow-300/30">
+      <section class="pt-2 border-t border-yellow-400/40">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-medium uppercase tracking-wider text-slate-400">İşlem Kaydı</h2>
-          <button
-            id="dcClearLogBtn"
-            type="button"
-            class="text-xs text-slate-500 hover:text-slate-300 transition"
-          >
-            Kaydı Temizle
-          </button>
+          <button id="dcClearLogBtn" type="button" class="text-xs text-slate-500 hover:text-slate-300 transition">Kaydı Temizle</button>
         </div>
-        <div
-          id="dcLogContainer"
-          class="log-scroll h-44 overflow-y-auto rounded-xl bg-yellow-300/[0.07] border border-yellow-300/35 p-3 space-y-1.5 text-xs font-mono"
-        >
-          <div class="text-slate-500">Henüz işlem başlatılmadı.</div>
+        <div class="relative rounded-2xl glass-input bg-yellow-400/[0.10] border border-yellow-400/50 overflow-hidden">
+          <div id="dcLogContainer" class="log-scroll h-44 overflow-y-auto p-3 pr-24 sm:pr-28 space-y-1.5 text-xs font-mono relative z-10">
+            <div class="text-slate-500">Henüz işlem başlatılmadı.</div>
+          </div>
+          <img
+            src="IMG_2581.png"
+            alt=""
+            class="pointer-events-none select-none absolute right-0 bottom-0 h-40 sm:h-44 w-auto object-contain -scale-x-100 opacity-90 drop-shadow-[0_0_12px_rgba(0,0,0,0.85)] z-0"
+          />
         </div>
       </section>
     </main>
 
     <!-- Admin Key Management Panel -->
-    <main id="adminPanel" class="hidden bg-[#0b0714]/90 border border-purple-900/40 rounded-2xl shadow-2xl shadow-purple-950/40 backdrop-blur p-5 sm:p-6 space-y-5">
+    <main id="adminPanel" class="hidden glass-card backdrop-blur-xl border border-purple-500/25 rounded-3xl p-5 sm:p-7 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Key Yönetimi (Admin)</h2>
@@ -702,7 +788,6 @@
     const messageCountBadge = document.getElementById('messageCountBadge');
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
-    const statusBadge = document.getElementById('statusBadge');
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
     const alertBanner = document.getElementById('alertBanner');
@@ -714,13 +799,29 @@
     const clearLogBtn = document.getElementById('clearLogBtn');
     const tgLoopCheck = document.getElementById('tgLoopCheck');
     const tgRandomTagCheck = document.getElementById('tgRandomTagCheck');
+    const tgImageReplyCheck = document.getElementById('tgImageReplyCheck');
+    const tgImageReplyBox = document.getElementById('tgImageReplyBox');
+    const tgImageFileInput = document.getElementById('tgImageFileInput');
+    const tgImageClearBtn = document.getElementById('tgImageClearBtn');
+    const tgImageFileName = document.getElementById('tgImageFileName');
 
     let isRunning = false;
     let shouldStop = false;
     let countdownTimer = null;
     let sleepResolve = null;
 
-    // Load saved settings safely
+    tgImageReplyCheck.addEventListener('change', () => {
+      tgImageReplyBox.classList.toggle('hidden', !tgImageReplyCheck.checked);
+    });
+    tgImageFileInput.addEventListener('change', () => {
+      const f = tgImageFileInput.files && tgImageFileInput.files[0];
+      tgImageFileName.textContent = f ? `Seçildi: ${f.name}` : '';
+    });
+    tgImageClearBtn.addEventListener('click', () => {
+      tgImageFileInput.value = '';
+      tgImageFileName.textContent = '';
+    });
+
     try {
       const savedToken = localStorage.getItem('tg_sender_token');
       const savedChatId = localStorage.getItem('tg_sender_chat_id');
@@ -752,12 +853,12 @@
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter((line) => line.length > 0)
-        .slice(0, 50000);
+        .slice(0, 95000);
     }
 
     function updateMessageCount() {
       const count = getParsedMessages().length;
-      messageCountBadge.textContent = `${count.toLocaleString("tr-TR")} / 50.000 mesaj`;
+      messageCountBadge.textContent = `${count.toLocaleString('tr-TR')} / 95.000 mesaj`;
     }
 
     function showAlert(message, type = 'error') {
@@ -841,6 +942,8 @@
       delayInputEl.disabled = locked;
       delaySliderEl.disabled = locked;
       messagesBoxEl.disabled = locked;
+      tgImageReplyCheck.disabled = locked;
+      tgImageFileInput.disabled = locked;
       startBtn.disabled = locked;
       stopBtn.disabled = !locked;
     }
@@ -851,7 +954,7 @@
     }
 
     function splitMessageChunks(text, maxLen) {
-      const capped = text.slice(0, 50000);
+      const capped = text.slice(0, 95000);
       if (capped.length <= maxLen) return [capped];
       const chunks = [];
       for (let i = 0; i < capped.length; i += maxLen) {
@@ -860,7 +963,44 @@
       return chunks;
     }
 
-    async function sendTelegramMessage(token, chatId, text) {
+    function checkTelegramError(response, data) {
+      if (!response.ok || !data.ok) {
+        const desc = (data.description || '').toLowerCase();
+        if (response.status === 429 || desc.includes('too many requests') || desc.includes('slowmode')) {
+          const waitSec = data.parameters && data.parameters.retry_after ? data.parameters.retry_after : '?';
+          throw new Error(`MUTE_RATE_LIMIT: Bota süre sınırı / slowmode (mute) atıldı (${waitSec} sn bekleme).`);
+        }
+        if (
+          response.status === 403 ||
+          desc.includes('no rights') ||
+          desc.includes('write_forbidden') ||
+          desc.includes('restricted') ||
+          desc.includes('kicked') ||
+          desc.includes('blocked') ||
+          desc.includes('not enough rights')
+        ) {
+          throw new Error(`MUTE_PERM: Bota bu sohbette MUTE atılmış veya mesaj gönderme izni kapatılmış!`);
+        }
+        throw new Error(data.description || `HTTP ${response.status}`);
+      }
+    }
+
+    async function sendTelegramMessage(token, chatId, text, imageFile = null) {
+      if (imageFile) {
+        const photoApi = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendPhoto`;
+        const caption = text.slice(0, 1024);
+        const overflow = text.slice(1024);
+        const fd = new FormData();
+        fd.append('chat_id', chatId);
+        fd.append('photo', imageFile);
+        fd.append('caption', caption);
+        const photoRes = await fetch(photoApi, { method: 'POST', body: fd });
+        const photoData = await photoRes.json();
+        checkTelegramError(photoRes, photoData);
+        if (!overflow) return photoData;
+        text = overflow;
+      }
+
       const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
       const chunks = splitMessageChunks(text, 4096);
       let lastData = null;
@@ -868,15 +1008,10 @@
         const response = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: chunk
-          })
+          body: JSON.stringify({ chat_id: chatId, text: chunk })
         });
         const data = await response.json();
-        if (!response.ok || !data.ok) {
-          throw new Error(data.description || `HTTP ${response.status}`);
-        }
+        checkTelegramError(response, data);
         lastData = data;
       }
       return lastData;
@@ -908,6 +1043,12 @@
         return;
       }
 
+      const tgImgFile = tgImageReplyCheck.checked && tgImageFileInput.files ? tgImageFileInput.files[0] || null : null;
+      if (tgImageReplyCheck.checked && !tgImgFile) {
+        showAlert('Görselle yanıt açıkken Dosyalardan bir görsel seçmelisiniz.');
+        return;
+      }
+
       saveSettings();
       isRunning = true;
       shouldStop = false;
@@ -919,7 +1060,7 @@
       countdownLabel.textContent = '';
 
       const loopMode = tgLoopCheck.checked;
-      addLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''} gönderilecek.`, 'info');
+      addLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''}${tgImgFile ? ' (görselli)' : ''} gönderilecek.`, 'info');
 
       let successCount = 0;
       let round = 1;
@@ -933,11 +1074,18 @@
           const preview = finalMsg.length > 45 ? `${finalMsg.slice(0, 45)}...` : finalMsg;
 
           try {
-            await sendTelegramMessage(token, chatId, finalMsg);
+            await sendTelegramMessage(token, chatId, finalMsg, tgImgFile);
             successCount += 1;
             addLog(`[Tur ${round} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
           } catch (err) {
-            addLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+            if (err.message.startsWith('MUTE_')) {
+              const cleanMsg = err.message.replace(/^MUTE_[A-Z_]+:\s*/, '');
+              setStatus('stopped', 'MUTE / Yetki Yok');
+              showAlert(`⚠️ ${cleanMsg}`, 'error');
+              addLog(`[MUTE TESPİTİ] ${cleanMsg}`, 'warn');
+            } else {
+              addLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+            }
           }
 
           const pct = Math.round(((i + 1) / messages.length) * 100);
@@ -969,10 +1117,8 @@
       }
     }
 
-    // Event Listeners
     toggleTokenBtn.addEventListener('click', () => {
-      const isPassword = botTokenEl.type === 'password';
-      botTokenEl.type = isPassword ? 'text' : 'password';
+      botTokenEl.type = botTokenEl.type === 'password' ? 'text' : 'password';
     });
 
     delaySliderEl.addEventListener('input', () => {
@@ -981,9 +1127,7 @@
 
     delayInputEl.addEventListener('input', () => {
       const val = parseInt(delayInputEl.value, 10);
-      if (!Number.isNaN(val)) {
-        delaySliderEl.value = clampDelay(val);
-      }
+      if (!Number.isNaN(val)) delaySliderEl.value = clampDelay(val);
     });
 
     delayInputEl.addEventListener('blur', () => {
@@ -1032,7 +1176,7 @@
       discordPanel.classList.add('hidden');
       adminPanel.classList.add('hidden');
 
-      const discordActiveClasses = 'bg-yellow-300/25 text-yellow-100 border border-yellow-300/50 shadow-lg shadow-yellow-400/20';
+      const discordActiveClasses = 'bg-yellow-400 text-slate-950 font-bold shadow-lg shadow-yellow-400/35';
       tabTelegram.className = `${baseTab} ${platform === 'telegram' ? activeClasses : inactiveClasses}`;
       tabDiscord.className = `${baseTab} ${platform === 'discord' ? discordActiveClasses : inactiveClasses}`;
       if (isCurrentAdmin) {
@@ -1125,7 +1269,7 @@
         adminKeysList.innerHTML = '';
         keys.forEach((item) => {
           const card = document.createElement('div');
-          card.className = 'rounded-xl bg-[#06040b] border border-purple-900/40 p-3 flex flex-wrap items-center justify-between gap-2';
+          card.className = 'rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 p-3 flex flex-wrap items-center justify-between gap-2';
 
           const left = document.createElement('div');
           left.className = 'space-y-1 min-w-0';
@@ -1274,11 +1418,28 @@
     const dcClearLogBtn = document.getElementById('dcClearLogBtn');
     const dcLoopCheck = document.getElementById('dcLoopCheck');
     const dcRandomTagCheck = document.getElementById('dcRandomTagCheck');
+    const dcImageReplyCheck = document.getElementById('dcImageReplyCheck');
+    const dcImageReplyBox = document.getElementById('dcImageReplyBox');
+    const dcImageFileInput = document.getElementById('dcImageFileInput');
+    const dcImageClearBtn = document.getElementById('dcImageClearBtn');
+    const dcImageFileName = document.getElementById('dcImageFileName');
 
     let dcIsRunning = false;
     let dcShouldStop = false;
     let dcCountdownTimer = null;
     let dcSleepResolve = null;
+
+    dcImageReplyCheck.addEventListener('change', () => {
+      dcImageReplyBox.classList.toggle('hidden', !dcImageReplyCheck.checked);
+    });
+    dcImageFileInput.addEventListener('change', () => {
+      const f = dcImageFileInput.files && dcImageFileInput.files[0];
+      dcImageFileName.textContent = f ? `Seçildi: ${f.name}` : '';
+    });
+    dcImageClearBtn.addEventListener('click', () => {
+      dcImageFileInput.value = '';
+      dcImageFileName.textContent = '';
+    });
 
     try {
       const savedDcToken = localStorage.getItem('dc_sender_token');
@@ -1298,11 +1459,11 @@
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter((line) => line.length > 0)
-        .slice(0, 50000);
+        .slice(0, 95000);
     }
 
     function updateDcMessageCount() {
-      dcMessageCountBadge.textContent = `${getDcParsedMessages().length.toLocaleString("tr-TR")} / 50.000 mesaj`;
+      dcMessageCountBadge.textContent = `${getDcParsedMessages().length.toLocaleString('tr-TR')} / 95.000 mesaj`;
     }
 
     function showDcAlert(message, type = 'error') {
@@ -1367,41 +1528,58 @@
       dcDelayInputEl.disabled = locked;
       dcDelaySliderEl.disabled = locked;
       dcMessagesBoxEl.disabled = locked;
+      dcImageReplyCheck.disabled = locked;
+      dcImageFileInput.disabled = locked;
       dcStartBtn.disabled = locked;
       dcStopBtn.disabled = !locked;
     }
 
-    async function sendDiscordMessage(tokenOrWebhook, channelId, text) {
+    async function sendDiscordMessage(tokenOrWebhook, channelId, text, imageFile = null) {
       const isWebhook = tokenOrWebhook.startsWith('https://discord.com/api/webhooks/') || tokenOrWebhook.startsWith('https://discordapp.com/api/webhooks/');
       const chunks = splitMessageChunks(text, 2000);
-      for (const chunk of chunks) {
-        if (isWebhook) {
-          const res = await fetch(tokenOrWebhook, {
+      const targetUrl = isWebhook
+        ? tokenOrWebhook
+        : `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
+
+      for (let idx = 0; idx < chunks.length; idx++) {
+        const chunk = chunks[idx];
+        const withImage = idx === 0 && imageFile;
+        let fetchOpts;
+
+        if (withImage) {
+          const fd = new FormData();
+          fd.append('payload_json', JSON.stringify({ content: chunk }));
+          fd.append('files[0]', imageFile);
+          fetchOpts = {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: isWebhook ? {} : { 'Authorization': `Bot ${tokenOrWebhook}` },
+            body: fd
+          };
+        } else {
+          fetchOpts = {
+            method: 'POST',
+            headers: isWebhook
+              ? { 'Content-Type': 'application/json' }
+              : { 'Content-Type': 'application/json', 'Authorization': `Bot ${tokenOrWebhook}` },
             body: JSON.stringify({ content: chunk })
-          });
-          if (!res.ok) {
-            throw new Error(`Webhook HTTP ${res.status}`);
-          }
-          continue;
+          };
         }
 
-        const url = `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bot ${tokenOrWebhook}`
-          },
-          body: JSON.stringify({ content: chunk })
-        });
+        const res = await fetch(targetUrl, fetchOpts);
         if (!res.ok) {
+          if (isWebhook) throw new Error(`Webhook HTTP ${res.status}`);
           let errMsg = `HTTP ${res.status}`;
           try {
             const data = await res.json();
             if (data && data.message) errMsg = data.message;
           } catch (_) {}
+          const lower = errMsg.toLowerCase();
+          if (res.status === 429 || lower.includes('rate limit')) {
+            throw new Error('MUTE_RATE_LIMIT: Discord botuna hız sınırı / slowmode (mute) uygulandı!');
+          }
+          if (res.status === 403 || lower.includes('missing permissions') || lower.includes('cannot send messages') || lower.includes('timed out') || lower.includes('disabled')) {
+            throw new Error('MUTE_PERM: Discord botuna MUTE (timeout) atılmış veya kanala yazma yetkisi yok!');
+          }
           throw new Error(errMsg);
         }
       }
@@ -1434,6 +1612,12 @@
         return;
       }
 
+      const dcImgFile = dcImageReplyCheck.checked && dcImageFileInput.files ? dcImageFileInput.files[0] || null : null;
+      if (dcImageReplyCheck.checked && !dcImgFile) {
+        showDcAlert('Görselle yanıt açıkken Dosyalardan bir görsel seçmelisiniz.');
+        return;
+      }
+
       try {
         localStorage.setItem('dc_sender_token', token);
         localStorage.setItem('dc_sender_chat_id', chatId);
@@ -1450,7 +1634,7 @@
       dcCountdownLabel.textContent = '';
 
       const loopMode = dcLoopCheck.checked;
-      addDcLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''} gönderilecek.`, 'info');
+      addDcLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''}${dcImgFile ? ' (görselli)' : ''} gönderilecek.`, 'info');
 
       let successCount = 0;
       let round = 1;
@@ -1463,11 +1647,18 @@
           const preview = finalMsg.length > 45 ? `${finalMsg.slice(0, 45)}...` : finalMsg;
 
           try {
-            await sendDiscordMessage(token, chatId, finalMsg);
+            await sendDiscordMessage(token, chatId, finalMsg, dcImgFile);
             successCount += 1;
             addDcLog(`[Tur ${round} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
           } catch (err) {
-            addDcLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+            if (err.message.startsWith('MUTE_')) {
+              const cleanMsg = err.message.replace(/^MUTE_[A-Z_]+:\s*/, '');
+              setStatus('stopped', 'MUTE / Yetki Yok');
+              showDcAlert(`⚠️ ${cleanMsg}`, 'error');
+              addDcLog(`[MUTE TESPİTİ] ${cleanMsg}`, 'warn');
+            } else {
+              addDcLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+            }
           }
 
           const pct = Math.round(((i + 1) / messages.length) * 100);
