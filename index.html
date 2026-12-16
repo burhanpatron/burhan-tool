@@ -942,6 +942,7 @@
       const legacyToken = localStorage.getItem('tg_sender_token');
       const legacyChat = localStorage.getItem('tg_sender_chat_id');
       const savedDelay = localStorage.getItem('tg_sender_delay');
+      const savedMessages = localStorage.getItem('tg_sender_messages');
 
       let initTokens = savedTokensRaw ? JSON.parse(savedTokensRaw) : (legacyToken ? [legacyToken] : ['']);
       let initChats = savedChatsRaw ? JSON.parse(savedChatsRaw) : (legacyChat ? [legacyChat] : ['']);
@@ -952,6 +953,9 @@
         const clamped = clampDelay(parseInt(savedDelay, 10));
         delayInputEl.value = clamped;
         delaySliderEl.value = clamped;
+      }
+      if (savedMessages !== null) {
+        messagesBoxEl.value = savedMessages;
       }
     } catch (_) {
       tgTokenManager.init(['']);
@@ -968,6 +972,7 @@
         localStorage.setItem('tg_sender_tokens', JSON.stringify(tgTokenManager.getAllRawValues()));
         localStorage.setItem('tg_sender_chat_ids', JSON.stringify(tgChatManager.getAllRawValues()));
         localStorage.setItem('tg_sender_delay', delayInputEl.value);
+        localStorage.setItem('tg_sender_messages', messagesBoxEl.value);
       } catch (_) {}
     }
 
@@ -1261,7 +1266,10 @@
       delaySliderEl.value = clamped;
     });
 
-    messagesBoxEl.addEventListener('input', updateMessageCount);
+    messagesBoxEl.addEventListener('input', () => {
+      updateMessageCount();
+      try { localStorage.setItem('tg_sender_messages', messagesBoxEl.value); } catch (_) {}
+    });
 
     startBtn.addEventListener('click', () => {
       if (!isRunning) startSending();
@@ -1593,6 +1601,7 @@
       const legacyDcToken = localStorage.getItem('dc_sender_token');
       const legacyDcChat = localStorage.getItem('dc_sender_chat_id');
       const savedDcDelay = localStorage.getItem('dc_sender_delay');
+      const savedDcMessages = localStorage.getItem('dc_sender_messages');
 
       let initDcTokens = savedDcTokensRaw ? JSON.parse(savedDcTokensRaw) : (legacyDcToken ? [legacyDcToken] : ['']);
       let initDcChats = savedDcChatsRaw ? JSON.parse(savedDcChatsRaw) : (legacyDcChat ? [legacyDcChat] : ['']);
@@ -1603,6 +1612,9 @@
         const clamped = clampDelay(parseInt(savedDcDelay, 10));
         dcDelayInputEl.value = clamped;
         dcDelaySliderEl.value = clamped;
+      }
+      if (savedDcMessages !== null) {
+        dcMessagesBoxEl.value = savedDcMessages;
       }
     } catch (_) {
       dcTokenManager.init(['']);
@@ -1777,6 +1789,7 @@
         localStorage.setItem('dc_sender_tokens', JSON.stringify(dcTokenManager.getAllRawValues()));
         localStorage.setItem('dc_sender_chat_ids', JSON.stringify(dcChatManager.getAllRawValues()));
         localStorage.setItem('dc_sender_delay', delaySec);
+        localStorage.setItem('dc_sender_messages', dcMessagesBoxEl.value);
       } catch (_) {}
 
       dcIsRunning = true;
@@ -1870,7 +1883,10 @@
       dcDelaySliderEl.value = clamped;
     });
 
-    dcMessagesBoxEl.addEventListener('input', updateDcMessageCount);
+    dcMessagesBoxEl.addEventListener('input', () => {
+      updateDcMessageCount();
+      try { localStorage.setItem('dc_sender_messages', dcMessagesBoxEl.value); } catch (_) {}
+    });
 
     dcStartBtn.addEventListener('click', () => {
       if (!dcIsRunning) startDiscordSending();
