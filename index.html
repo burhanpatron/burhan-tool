@@ -242,6 +242,16 @@
         <p class="text-xs text-slate-500 mt-1.5">
           Alt satıra geçtiğiniz her satır ayrı bir mesaj olarak sırayla gönderilir. Boş satırlar otomatik atlanır.
         </p>
+        <div class="mt-3 flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs text-purple-200 cursor-pointer select-none">
+            <input id="tgLoopCheck" type="checkbox" checked class="w-4 h-4 rounded accent-purple-500 cursor-pointer" />
+            <span>Döngüye al (bitince başa dön)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs text-purple-200 cursor-pointer select-none">
+            <input id="tgRandomTagCheck" type="checkbox" class="w-4 h-4 rounded accent-purple-500 cursor-pointer" />
+            <span>Mesaj sonuna rastgele kod ekle (Örn: #82901)</span>
+          </label>
+        </div>
       </div>
 
       <!-- Inline Alert Banner -->
@@ -306,7 +316,7 @@
     </main>
 
     <!-- Discord Panel -->
-    <main id="discordPanel" class="hidden bg-[#0b0714]/90 border border-purple-900/40 rounded-2xl shadow-2xl shadow-purple-950/40 backdrop-blur p-5 sm:p-6 space-y-5">
+    <main id="discordPanel" class="hidden bg-[#0b0714]/90 border border-yellow-300/40 rounded-2xl shadow-2xl shadow-yellow-500/10 backdrop-blur p-5 sm:p-6 space-y-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label for="dcToken" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
@@ -318,7 +328,7 @@
               type="password"
               autocomplete="off"
               placeholder="Bot Token veya https://discord.com/api/webhooks/..."
-              class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+              class="w-full rounded-xl bg-yellow-300/[0.08] border border-yellow-300/35 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300 transition"
             />
             <button
               id="dcToggleTokenBtn"
@@ -342,13 +352,13 @@
             id="dcChatId"
             type="text"
             placeholder="123456789012345678"
-            class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
+            class="w-full rounded-xl bg-yellow-300/[0.08] border border-yellow-300/35 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300 transition"
           />
         </div>
       </div>
 
       <!-- Discord Delay (1 - 1000 seconds) -->
-      <div class="bg-[#06040b]/80 border border-purple-900/40 rounded-xl p-4">
+      <div class="bg-yellow-300/[0.08] border border-yellow-300/35 rounded-xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
           <div>
             <label for="dcDelayInput" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
@@ -363,7 +373,7 @@
               min="1"
               max="1000"
               value="5"
-              class="w-24 rounded-lg bg-[#120b20] border border-purple-800/50 px-3 py-1.5 text-sm font-semibold text-center text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500"
+              class="w-24 rounded-lg bg-yellow-300/15 border border-yellow-300/40 px-3 py-1.5 text-sm font-semibold text-center text-yellow-200 focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300"
             />
             <span class="text-xs font-medium text-slate-400">sn</span>
           </div>
@@ -374,7 +384,7 @@
           min="1"
           max="1000"
           value="5"
-          class="w-full h-2 bg-purple-950/80 rounded-lg appearance-none cursor-pointer accent-purple-500"
+          class="w-full h-2 bg-yellow-300/20 rounded-lg appearance-none cursor-pointer accent-yellow-300"
         />
         <div class="flex justify-between text-[11px] text-slate-500 mt-1">
           <span>1 sn</span>
@@ -392,10 +402,10 @@
             Gidecek Mesajlar (Her satır 1 mesaj)
           </label>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300/60 border border-purple-500/20">
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-yellow-300/15 text-yellow-200/80 border border-yellow-300/35">
               SINIR : 50000
             </span>
-            <span id="dcMessageCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#130d21] text-purple-300 border border-purple-800/50">
+            <span id="dcMessageCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-yellow-300/15 text-yellow-200 border border-yellow-300/40">
               0 / 50.000 mesaj
             </span>
           </div>
@@ -404,11 +414,21 @@
           id="dcMessagesBox"
           rows="7"
           placeholder="Birinci mesaj&#10;İkinci mesaj&#10;Üçüncü mesaj..."
-          class="w-full rounded-xl bg-[#06040b] border border-purple-900/40 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-600 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition resize-y"
+          class="w-full rounded-xl bg-yellow-300/[0.08] border border-yellow-300/35 px-3.5 py-3 text-sm text-slate-100 placeholder-slate-500 leading-relaxed focus:outline-none focus:ring-2 focus:ring-yellow-300/60 focus:border-yellow-300 transition resize-y"
         ></textarea>
         <p class="text-xs text-slate-500 mt-1.5">
           Alt satıra geçtiğiniz her satır ayrı bir mesaj olarak sırayla gönderilir. Not: Tarayıcıdan doğrudan gönderimde Discord Webhook URL'si sorunsuz çalışır; Bot Token istekleri Discord güvenlik politikası nedeniyle engellenebilir.
         </p>
+        <div class="mt-3 flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs text-yellow-100 cursor-pointer select-none">
+            <input id="dcLoopCheck" type="checkbox" checked class="w-4 h-4 rounded accent-yellow-300 cursor-pointer" />
+            <span>Döngüye al (bitince başa dön)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs text-yellow-100 cursor-pointer select-none">
+            <input id="dcRandomTagCheck" type="checkbox" class="w-4 h-4 rounded accent-yellow-300 cursor-pointer" />
+            <span>Mesaj sonuna rastgele kod ekle (Örn: #82901)</span>
+          </label>
+        </div>
       </div>
 
       <div id="dcAlertBanner" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
@@ -417,7 +437,7 @@
         <button
           id="dcStartBtn"
           type="button"
-          class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-sm px-5 py-3 transition shadow-lg shadow-purple-600/30 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-300/90 hover:bg-yellow-200 active:bg-yellow-400 text-slate-950 font-semibold text-sm px-5 py-3 transition shadow-lg shadow-yellow-400/25 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
@@ -441,14 +461,14 @@
       <div id="dcProgressSection" class="hidden space-y-2 pt-1">
         <div class="flex items-center justify-between text-xs text-slate-400">
           <span id="dcProgressLabel">0 / 0 mesaj gönderildi</span>
-          <span id="dcCountdownLabel" class="text-purple-400 font-medium"></span>
+          <span id="dcCountdownLabel" class="text-yellow-200 font-medium"></span>
         </div>
-        <div class="w-full h-2 bg-purple-950/60 rounded-full overflow-hidden">
-          <div id="dcProgressBar" class="h-full bg-purple-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        <div class="w-full h-2 bg-yellow-300/20 rounded-full overflow-hidden">
+          <div id="dcProgressBar" class="h-full bg-yellow-300 transition-all duration-300 rounded-full" style="width: 0%"></div>
         </div>
       </div>
 
-      <section class="pt-2 border-t border-purple-900/40">
+      <section class="pt-2 border-t border-yellow-300/30">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-medium uppercase tracking-wider text-slate-400">İşlem Kaydı</h2>
           <button
@@ -461,7 +481,7 @@
         </div>
         <div
           id="dcLogContainer"
-          class="log-scroll h-44 overflow-y-auto rounded-xl bg-[#06040b] border border-purple-900/40 p-3 space-y-1.5 text-xs font-mono"
+          class="log-scroll h-44 overflow-y-auto rounded-xl bg-yellow-300/[0.07] border border-yellow-300/35 p-3 space-y-1.5 text-xs font-mono"
         >
           <div class="text-slate-500">Henüz işlem başlatılmadı.</div>
         </div>
@@ -529,7 +549,7 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://umbdtlrknqqxcqmzdjv.supabase.co';
+    const SUPABASE_URL = 'https://umbdtlrknqqxcxqmzdjv.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
 
     const authGate = document.getElementById('authGate');
@@ -692,6 +712,8 @@
     const progressBar = document.getElementById('progressBar');
     const logContainer = document.getElementById('logContainer');
     const clearLogBtn = document.getElementById('clearLogBtn');
+    const tgLoopCheck = document.getElementById('tgLoopCheck');
+    const tgRandomTagCheck = document.getElementById('tgRandomTagCheck');
 
     let isRunning = false;
     let shouldStop = false;
@@ -823,6 +845,11 @@
       stopBtn.disabled = !locked;
     }
 
+    function appendRandomSpamTag(text) {
+      const code = Math.floor(10000 + Math.random() * 90000);
+      return `${text} #${code}`;
+    }
+
     function splitMessageChunks(text, maxLen) {
       const capped = text.slice(0, 50000);
       if (capped.length <= maxLen) return [capped];
@@ -891,31 +918,40 @@
       progressLabel.textContent = `0 / ${messages.length} mesaj işlendi`;
       countdownLabel.textContent = '';
 
-      addLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla gönderilecek.`, 'info');
+      const loopMode = tgLoopCheck.checked;
+      addLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''} gönderilecek.`, 'info');
 
       let successCount = 0;
+      let round = 1;
 
-      for (let i = 0; i < messages.length; i++) {
-        if (shouldStop) break;
+      while (!shouldStop) {
+        for (let i = 0; i < messages.length; i++) {
+          if (shouldStop) break;
 
-        const msg = messages[i];
-        const preview = msg.length > 45 ? `${msg.slice(0, 45)}...` : msg;
+          const baseMsg = messages[i];
+          const finalMsg = tgRandomTagCheck.checked ? appendRandomSpamTag(baseMsg) : baseMsg;
+          const preview = finalMsg.length > 45 ? `${finalMsg.slice(0, 45)}...` : finalMsg;
 
-        try {
-          await sendTelegramMessage(token, chatId, msg);
-          successCount += 1;
-          addLog(`[${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
-        } catch (err) {
-          addLog(`[${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+          try {
+            await sendTelegramMessage(token, chatId, finalMsg);
+            successCount += 1;
+            addLog(`[Tur ${round} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
+          } catch (err) {
+            addLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+          }
+
+          const pct = Math.round(((i + 1) / messages.length) * 100);
+          progressBar.style.width = `${pct}%`;
+          progressLabel.textContent = `Tur ${round}: ${i + 1} / ${messages.length} mesaj (Toplam ${successCount} başarılı)`;
+
+          if ((i < messages.length - 1 || tgLoopCheck.checked) && !shouldStop) {
+            await waitWithCountdown(delaySec);
+          }
         }
 
-        const pct = Math.round(((i + 1) / messages.length) * 100);
-        progressBar.style.width = `${pct}%`;
-        progressLabel.textContent = `${i + 1} / ${messages.length} mesaj işlendi (${successCount} başarılı)`;
-
-        if (i < messages.length - 1 && !shouldStop) {
-          await waitWithCountdown(delaySec);
-        }
+        if (!tgLoopCheck.checked || shouldStop) break;
+        round += 1;
+        addLog(`Tur ${round - 1} bitti, başa dönülüyor (Tur ${round})...`, 'info');
       }
 
       isRunning = false;
@@ -925,7 +961,7 @@
       if (shouldStop) {
         setStatus('stopped', 'Durduruldu');
         addLog('Gönderim kullanıcı tarafından durduruldu.', 'warn');
-        showAlert(`İşlem durduruldu. ${successCount} / ${messages.length} mesaj gönderildi.`, 'info');
+        showAlert(`İşlem durduruldu. Toplam ${successCount} mesaj gönderildi.`, 'info');
       } else {
         setStatus('done', 'Tamamlandı');
         addLog(`Tamamlandı: ${successCount} / ${messages.length} mesaj başarıyla gönderildi.`, 'success');
@@ -996,8 +1032,9 @@
       discordPanel.classList.add('hidden');
       adminPanel.classList.add('hidden');
 
+      const discordActiveClasses = 'bg-yellow-300/25 text-yellow-100 border border-yellow-300/50 shadow-lg shadow-yellow-400/20';
       tabTelegram.className = `${baseTab} ${platform === 'telegram' ? activeClasses : inactiveClasses}`;
-      tabDiscord.className = `${baseTab} ${platform === 'discord' ? activeClasses : inactiveClasses}`;
+      tabDiscord.className = `${baseTab} ${platform === 'discord' ? discordActiveClasses : inactiveClasses}`;
       if (isCurrentAdmin) {
         tabAdmin.className = `${baseTab} ${platform === 'admin' ? activeClasses : inactiveClasses}`;
       }
@@ -1235,6 +1272,8 @@
     const dcProgressBar = document.getElementById('dcProgressBar');
     const dcLogContainer = document.getElementById('dcLogContainer');
     const dcClearLogBtn = document.getElementById('dcClearLogBtn');
+    const dcLoopCheck = document.getElementById('dcLoopCheck');
+    const dcRandomTagCheck = document.getElementById('dcRandomTagCheck');
 
     let dcIsRunning = false;
     let dcShouldStop = false;
@@ -1410,30 +1449,39 @@
       dcProgressLabel.textContent = `0 / ${messages.length} mesaj işlendi`;
       dcCountdownLabel.textContent = '';
 
-      addDcLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla gönderilecek.`, 'info');
+      const loopMode = dcLoopCheck.checked;
+      addDcLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''} gönderilecek.`, 'info');
 
       let successCount = 0;
+      let round = 1;
 
-      for (let i = 0; i < messages.length; i++) {
-        if (dcShouldStop) break;
-        const msg = messages[i];
-        const preview = msg.length > 45 ? `${msg.slice(0, 45)}...` : msg;
+      while (!dcShouldStop) {
+        for (let i = 0; i < messages.length; i++) {
+          if (dcShouldStop) break;
+          const baseMsg = messages[i];
+          const finalMsg = dcRandomTagCheck.checked ? appendRandomSpamTag(baseMsg) : baseMsg;
+          const preview = finalMsg.length > 45 ? `${finalMsg.slice(0, 45)}...` : finalMsg;
 
-        try {
-          await sendDiscordMessage(token, chatId, msg);
-          successCount += 1;
-          addDcLog(`[${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
-        } catch (err) {
-          addDcLog(`[${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+          try {
+            await sendDiscordMessage(token, chatId, finalMsg);
+            successCount += 1;
+            addDcLog(`[Tur ${round} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
+          } catch (err) {
+            addDcLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+          }
+
+          const pct = Math.round(((i + 1) / messages.length) * 100);
+          dcProgressBar.style.width = `${pct}%`;
+          dcProgressLabel.textContent = `Tur ${round}: ${i + 1} / ${messages.length} mesaj (Toplam ${successCount} başarılı)`;
+
+          if ((i < messages.length - 1 || dcLoopCheck.checked) && !dcShouldStop) {
+            await dcWaitWithCountdown(delaySec);
+          }
         }
 
-        const pct = Math.round(((i + 1) / messages.length) * 100);
-        dcProgressBar.style.width = `${pct}%`;
-        dcProgressLabel.textContent = `${i + 1} / ${messages.length} mesaj işlendi (${successCount} başarılı)`;
-
-        if (i < messages.length - 1 && !dcShouldStop) {
-          await dcWaitWithCountdown(delaySec);
-        }
+        if (!dcLoopCheck.checked || dcShouldStop) break;
+        round += 1;
+        addDcLog(`Tur ${round - 1} bitti, başa dönülüyor (Tur ${round})...`, 'info');
       }
 
       dcIsRunning = false;
@@ -1443,7 +1491,7 @@
       if (dcShouldStop) {
         setStatus('stopped', 'Durduruldu');
         addDcLog('Gönderim kullanıcı tarafından durduruldu.', 'warn');
-        showDcAlert(`İşlem durduruldu. ${successCount} / ${messages.length} mesaj gönderildi.`, 'info');
+        showDcAlert(`İşlem durduruldu. Toplam ${successCount} mesaj gönderildi.`, 'info');
       } else {
         setStatus('done', 'Tamamlandı');
         addDcLog(`Tamamlandı: ${successCount} / ${messages.length} mesaj başarıyla gönderildi.`, 'success');
