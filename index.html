@@ -173,43 +173,41 @@
 
     <!-- Telegram Panel -->
     <main id="telegramPanel" class="glass-card backdrop-blur-xl border border-purple-500/25 rounded-3xl p-5 sm:p-7 space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="botToken" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
-            Bot Token
-          </label>
-          <div class="relative">
-            <input
-              id="botToken"
-              type="password"
-              autocomplete="off"
-              placeholder="123456789:ABCdefGHIjklMNOpqrs..."
-              class="w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
-            />
-            <button
-              id="toggleTokenBtn"
-              type="button"
-              title="Tokeni Göster / Gizle"
-              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-300 transition"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Bot Token (Max 30)
+            </label>
+            <span id="tgTokenCountBadge" class="text-[11px] font-medium text-purple-300/80">1 / 30</span>
           </div>
+          <div id="tgTokenList" class="space-y-2"></div>
+          <button
+            id="tgAddTokenBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 text-purple-200 border border-purple-500/35 text-xs font-semibold transition disabled:opacity-40"
+          >
+            + Ekle
+          </button>
+          <div id="tgTokenLimitMsg" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
         </div>
 
-        <div>
-          <label for="chatId" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
-            Chat ID
-          </label>
-          <input
-            id="chatId"
-            type="text"
-            placeholder="Örn: 123456789 veya -1001234567890"
-            class="w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition"
-          />
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Chat ID (Max 10)
+            </label>
+            <span id="tgChatCountBadge" class="text-[11px] font-medium text-purple-300/80">1 / 10</span>
+          </div>
+          <div id="tgChatList" class="space-y-2"></div>
+          <button
+            id="tgAddChatBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 text-purple-200 border border-purple-500/35 text-xs font-semibold transition disabled:opacity-40"
+          >
+            + Ekle
+          </button>
+          <div id="tgChatLimitMsg" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
         </div>
       </div>
 
@@ -369,43 +367,41 @@
 
     <!-- Discord Panel -->
     <main id="discordPanel" class="hidden glass-card-yellow backdrop-blur-xl border border-yellow-400/70 rounded-3xl p-5 sm:p-7 space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="dcToken" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
-            Discord Bot Token (veya Webhook URL)
-          </label>
-          <div class="relative">
-            <input
-              id="dcToken"
-              type="password"
-              autocomplete="off"
-              placeholder="Bot Token veya https://discord.com/api/webhooks/..."
-              class="w-full rounded-2xl glass-input bg-yellow-400/[0.12] border border-yellow-400/50 px-3.5 py-2.5 pr-10 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-yellow-400 transition"
-            />
-            <button
-              id="dcToggleTokenBtn"
-              type="button"
-              title="Tokeni Göster / Gizle"
-              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-300 transition"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Bot Token / Webhook (Max 30)
+            </label>
+            <span id="dcTokenCountBadge" class="text-[11px] font-medium text-yellow-300/80">1 / 30</span>
           </div>
+          <div id="dcTokenList" class="space-y-2"></div>
+          <button
+            id="dcAddTokenBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yellow-400/20 hover:bg-yellow-400/30 text-yellow-200 border border-yellow-400/45 text-xs font-semibold transition disabled:opacity-40"
+          >
+            + Ekle
+          </button>
+          <div id="dcTokenLimitMsg" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/20 border border-yellow-400/60 text-yellow-200"></div>
         </div>
 
-        <div>
-          <label for="dcChatId" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
-            Chat / Kanal ID
-          </label>
-          <input
-            id="dcChatId"
-            type="text"
-            placeholder="123456789012345678"
-            class="w-full rounded-2xl glass-input bg-yellow-400/[0.12] border border-yellow-400/50 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-yellow-400 transition"
-          />
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Chat / Kanal ID (Max 10)
+            </label>
+            <span id="dcChatCountBadge" class="text-[11px] font-medium text-yellow-300/80">1 / 10</span>
+          </div>
+          <div id="dcChatList" class="space-y-2"></div>
+          <button
+            id="dcAddChatBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yellow-400/20 hover:bg-yellow-400/30 text-yellow-200 border border-yellow-400/45 text-xs font-semibold transition disabled:opacity-40"
+          >
+            + Ekle
+          </button>
+          <div id="dcChatLimitMsg" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/20 border border-yellow-400/60 text-yellow-200"></div>
         </div>
       </div>
 
@@ -622,6 +618,10 @@
   <script>
     const SUPABASE_URL = 'https://umbdtlrknqqxcxqmzdjv.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
+    const MAX_TOKENS = 30;
+    const MAX_CHATS = 10;
+    const TG_LIMIT_MSG = 'HOP BİRADER ! TELEGRAM CAMİASI İLEMİ VS DESİN ?';
+    const DC_LIMIT_MSG = 'HOP BİRADER ! DİSCORD CAMİASI İLEMİ VS DESİN ?';
 
     const authGate = document.getElementById('authGate');
     const appShell = document.getElementById('appShell');
@@ -764,9 +764,138 @@
       authGate.classList.remove('hidden');
     });
 
-    const botTokenEl = document.getElementById('botToken');
-    const toggleTokenBtn = document.getElementById('toggleTokenBtn');
-    const chatIdEl = document.getElementById('chatId');
+    // Dynamic Multi-Input Helper
+    function createDynamicListManager({
+      listEl,
+      addBtn,
+      countBadge,
+      limitMsgEl,
+      maxCount,
+      limitText,
+      isSecret,
+      placeholderPrefix,
+      theme
+    }) {
+      const inputClass = theme === 'yellow'
+        ? 'w-full rounded-2xl glass-input bg-yellow-400/[0.12] border border-yellow-400/50 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-yellow-400 transition'
+        : 'w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/20 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition';
+
+      function updateBadge() {
+        const count = listEl.children.length;
+        countBadge.textContent = `${count} / ${maxCount}`;
+      }
+
+      function addRow(initialValue = '') {
+        if (listEl.children.length >= maxCount) {
+          limitMsgEl.textContent = limitText;
+          limitMsgEl.classList.remove('hidden');
+          return false;
+        }
+        limitMsgEl.classList.add('hidden');
+        const idx = listEl.children.length + 1;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'relative flex-1';
+
+        const input = document.createElement('input');
+        input.type = isSecret ? 'password' : 'text';
+        input.autocomplete = 'off';
+        input.value = initialValue;
+        input.placeholder = `${placeholderPrefix} ${idx}`;
+        input.className = isSecret ? `${inputClass} pr-10` : inputClass;
+        inputWrap.appendChild(input);
+
+        if (isSecret) {
+          const eyeBtn = document.createElement('button');
+          eyeBtn.type = 'button';
+          eyeBtn.title = 'Tokeni Göster / Gizle';
+          eyeBtn.className = 'absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-300 transition';
+          eyeBtn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>';
+          eyeBtn.addEventListener('click', () => {
+            input.type = input.type === 'password' ? 'text' : 'password';
+          });
+          inputWrap.appendChild(eyeBtn);
+        }
+
+        row.appendChild(inputWrap);
+
+        if (listEl.children.length > 0) {
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.title = 'Kaldır';
+          removeBtn.textContent = '×';
+          removeBtn.className = 'w-8 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-sm font-bold shrink-0 transition';
+          removeBtn.addEventListener('click', () => {
+            row.remove();
+            limitMsgEl.classList.add('hidden');
+            Array.from(listEl.querySelectorAll('input')).forEach((inp, i) => {
+              inp.placeholder = `${placeholderPrefix} ${i + 1}`;
+            });
+            updateBadge();
+          });
+          row.appendChild(removeBtn);
+        }
+
+        listEl.appendChild(row);
+        updateBadge();
+        return true;
+      }
+
+      addBtn.addEventListener('click', () => addRow(''));
+
+      return {
+        init(values) {
+          listEl.innerHTML = '';
+          const items = Array.isArray(values) && values.length > 0 ? values.slice(0, maxCount) : [''];
+          items.forEach((v) => addRow(v));
+        },
+        getValues() {
+          return Array.from(listEl.querySelectorAll('input'))
+            .map((inp) => inp.value.trim())
+            .filter((val) => val.length > 0);
+        },
+        getAllRawValues() {
+          return Array.from(listEl.querySelectorAll('input')).map((inp) => inp.value.trim());
+        },
+        focusFirst() {
+          const first = listEl.querySelector('input');
+          if (first) first.focus();
+        },
+        setLocked(locked) {
+          addBtn.disabled = locked;
+          listEl.querySelectorAll('input, button').forEach((el) => {
+            el.disabled = locked;
+          });
+        }
+      };
+    }
+
+    const tgTokenManager = createDynamicListManager({
+      listEl: document.getElementById('tgTokenList'),
+      addBtn: document.getElementById('tgAddTokenBtn'),
+      countBadge: document.getElementById('tgTokenCountBadge'),
+      limitMsgEl: document.getElementById('tgTokenLimitMsg'),
+      maxCount: MAX_TOKENS,
+      limitText: TG_LIMIT_MSG,
+      isSecret: true,
+      placeholderPrefix: 'Bot Token',
+      theme: 'purple'
+    });
+
+    const tgChatManager = createDynamicListManager({
+      listEl: document.getElementById('tgChatList'),
+      addBtn: document.getElementById('tgAddChatBtn'),
+      countBadge: document.getElementById('tgChatCountBadge'),
+      limitMsgEl: document.getElementById('tgChatLimitMsg'),
+      maxCount: MAX_CHATS,
+      limitText: TG_LIMIT_MSG,
+      isSecret: false,
+      placeholderPrefix: 'Chat ID',
+      theme: 'purple'
+    });
+
     const delayInputEl = document.getElementById('delayInput');
     const delaySliderEl = document.getElementById('delaySlider');
     const messagesBoxEl = document.getElementById('messagesBox');
@@ -808,17 +937,26 @@
     });
 
     try {
-      const savedToken = localStorage.getItem('tg_sender_token');
-      const savedChatId = localStorage.getItem('tg_sender_chat_id');
+      const savedTokensRaw = localStorage.getItem('tg_sender_tokens');
+      const savedChatsRaw = localStorage.getItem('tg_sender_chat_ids');
+      const legacyToken = localStorage.getItem('tg_sender_token');
+      const legacyChat = localStorage.getItem('tg_sender_chat_id');
       const savedDelay = localStorage.getItem('tg_sender_delay');
-      if (savedToken) botTokenEl.value = savedToken;
-      if (savedChatId) chatIdEl.value = savedChatId;
+
+      let initTokens = savedTokensRaw ? JSON.parse(savedTokensRaw) : (legacyToken ? [legacyToken] : ['']);
+      let initChats = savedChatsRaw ? JSON.parse(savedChatsRaw) : (legacyChat ? [legacyChat] : ['']);
+      tgTokenManager.init(initTokens);
+      tgChatManager.init(initChats);
+
       if (savedDelay) {
         const clamped = clampDelay(parseInt(savedDelay, 10));
         delayInputEl.value = clamped;
         delaySliderEl.value = clamped;
       }
-    } catch (_) {}
+    } catch (_) {
+      tgTokenManager.init(['']);
+      tgChatManager.init(['']);
+    }
 
     function clampDelay(val) {
       if (Number.isNaN(val)) return 1;
@@ -827,8 +965,8 @@
 
     function saveSettings() {
       try {
-        localStorage.setItem('tg_sender_token', botTokenEl.value.trim());
-        localStorage.setItem('tg_sender_chat_id', chatIdEl.value.trim());
+        localStorage.setItem('tg_sender_tokens', JSON.stringify(tgTokenManager.getAllRawValues()));
+        localStorage.setItem('tg_sender_chat_ids', JSON.stringify(tgChatManager.getAllRawValues()));
         localStorage.setItem('tg_sender_delay', delayInputEl.value);
       } catch (_) {}
     }
@@ -922,8 +1060,8 @@
     }
 
     function setControlsLocked(locked) {
-      botTokenEl.disabled = locked;
-      chatIdEl.disabled = locked;
+      tgTokenManager.setLocked(locked);
+      tgChatManager.setLocked(locked);
       delayInputEl.disabled = locked;
       delaySliderEl.disabled = locked;
       messagesBoxEl.disabled = locked;
@@ -1004,22 +1142,22 @@
 
     async function startSending() {
       hideAlert();
-      const token = botTokenEl.value.trim();
-      const chatId = chatIdEl.value.trim();
+      const tokens = tgTokenManager.getValues();
+      const chatIds = tgChatManager.getValues();
       const delaySec = clampDelay(parseInt(delayInputEl.value, 10));
       delayInputEl.value = delaySec;
       delaySliderEl.value = delaySec;
 
       const messages = getParsedMessages();
 
-      if (!token) {
-        showAlert('Lütfen geçerli bir Bot Token girin.');
-        botTokenEl.focus();
+      if (tokens.length === 0) {
+        showAlert('Lütfen en az bir geçerli Bot Token girin.');
+        tgTokenManager.focusFirst();
         return;
       }
-      if (!chatId) {
-        showAlert('Lütfen bir Chat ID girin.');
-        chatIdEl.focus();
+      if (chatIds.length === 0) {
+        showAlert('Lütfen en az bir Chat ID girin.');
+        tgChatManager.focusFirst();
         return;
       }
       if (messages.length === 0) {
@@ -1045,7 +1183,7 @@
       countdownLabel.textContent = '';
 
       const loopMode = tgLoopCheck.checked;
-      addLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''}${tgImgFile ? ' (görselli)' : ''} gönderilecek.`, 'info');
+      addLog(`Başlatıldı: ${tokens.length} bot × ${chatIds.length} chat, ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''}${tgImgFile ? ' (görselli)' : ''} gönderilecek.`, 'info');
 
       let successCount = 0;
       let round = 1;
@@ -1058,18 +1196,24 @@
           const finalMsg = tgRandomTagCheck.checked ? appendRandomSpamTag(baseMsg) : baseMsg;
           const preview = finalMsg.length > 45 ? `${finalMsg.slice(0, 45)}...` : finalMsg;
 
-          try {
-            await sendTelegramMessage(token, chatId, finalMsg, tgImgFile);
-            successCount += 1;
-            addLog(`[Tur ${round} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
-          } catch (err) {
-            if (err.message.startsWith('MUTE_')) {
-              const cleanMsg = err.message.replace(/^MUTE_[A-Z_]+:\s*/, '');
-              setStatus('stopped', 'MUTE / Yetki Yok');
-              showAlert(`⚠️ ${cleanMsg}`, 'error');
-              addLog(`[MUTE TESPİTİ] ${cleanMsg}`, 'warn');
-            } else {
-              addLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+          for (let t = 0; t < tokens.length; t++) {
+            if (shouldStop) break;
+            for (let c = 0; c < chatIds.length; c++) {
+              if (shouldStop) break;
+              try {
+                await sendTelegramMessage(tokens[t], chatIds[c], finalMsg, tgImgFile);
+                successCount += 1;
+                addLog(`[Tur ${round} • Bot ${t + 1} → Chat ${c + 1} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
+              } catch (err) {
+                if (err.message.startsWith('MUTE_')) {
+                  const cleanMsg = err.message.replace(/^MUTE_[A-Z_]+:\s*/, '');
+                  setStatus('stopped', 'MUTE / Yetki Yok');
+                  showAlert(`⚠️ Bot ${t + 1} (Chat ${c + 1}): ${cleanMsg}`, 'error');
+                  addLog(`[MUTE TESPİTİ • Bot ${t + 1} → Chat ${c + 1}] ${cleanMsg}`, 'warn');
+                } else {
+                  addLog(`[Tur ${round} • Bot ${t + 1} → Chat ${c + 1}] Hata: ${err.message}`, 'error');
+                }
+              }
             }
           }
 
@@ -1097,14 +1241,10 @@
         showAlert(`İşlem durduruldu. Toplam ${successCount} mesaj gönderildi.`, 'info');
       } else {
         setStatus('done', 'Tamamlandı');
-        addLog(`Tamamlandı: ${successCount} / ${messages.length} mesaj başarıyla gönderildi.`, 'success');
-        showAlert(`Tüm işlem tamamlandı! ${successCount} / ${messages.length} mesaj gönderildi.`, 'success');
+        addLog(`Tamamlandı: Toplam ${successCount} gönderim başarıyla tamamlandı.`, 'success');
+        showAlert(`Tüm işlem tamamlandı! Toplam ${successCount} gönderim yapıldı.`, 'success');
       }
     }
-
-    toggleTokenBtn.addEventListener('click', () => {
-      botTokenEl.type = botTokenEl.type === 'password' ? 'text' : 'password';
-    });
 
     delaySliderEl.addEventListener('input', () => {
       delayInputEl.value = delaySliderEl.value;
@@ -1385,9 +1525,30 @@
     refreshKeysBtn.addEventListener('click', loadAdminKeys);
 
     // Discord Sender Logic
-    const dcTokenEl = document.getElementById('dcToken');
-    const dcToggleTokenBtn = document.getElementById('dcToggleTokenBtn');
-    const dcChatIdEl = document.getElementById('dcChatId');
+    const dcTokenManager = createDynamicListManager({
+      listEl: document.getElementById('dcTokenList'),
+      addBtn: document.getElementById('dcAddTokenBtn'),
+      countBadge: document.getElementById('dcTokenCountBadge'),
+      limitMsgEl: document.getElementById('dcTokenLimitMsg'),
+      maxCount: MAX_TOKENS,
+      limitText: DC_LIMIT_MSG,
+      isSecret: true,
+      placeholderPrefix: 'Token / Webhook',
+      theme: 'yellow'
+    });
+
+    const dcChatManager = createDynamicListManager({
+      listEl: document.getElementById('dcChatList'),
+      addBtn: document.getElementById('dcAddChatBtn'),
+      countBadge: document.getElementById('dcChatCountBadge'),
+      limitMsgEl: document.getElementById('dcChatLimitMsg'),
+      maxCount: MAX_CHATS,
+      limitText: DC_LIMIT_MSG,
+      isSecret: false,
+      placeholderPrefix: 'Kanal ID',
+      theme: 'yellow'
+    });
+
     const dcDelayInputEl = document.getElementById('dcDelayInput');
     const dcDelaySliderEl = document.getElementById('dcDelaySlider');
     const dcMessagesBoxEl = document.getElementById('dcMessagesBox');
@@ -1427,17 +1588,26 @@
     });
 
     try {
-      const savedDcToken = localStorage.getItem('dc_sender_token');
-      const savedDcChatId = localStorage.getItem('dc_sender_chat_id');
+      const savedDcTokensRaw = localStorage.getItem('dc_sender_tokens');
+      const savedDcChatsRaw = localStorage.getItem('dc_sender_chat_ids');
+      const legacyDcToken = localStorage.getItem('dc_sender_token');
+      const legacyDcChat = localStorage.getItem('dc_sender_chat_id');
       const savedDcDelay = localStorage.getItem('dc_sender_delay');
-      if (savedDcToken) dcTokenEl.value = savedDcToken;
-      if (savedDcChatId) dcChatIdEl.value = savedDcChatId;
+
+      let initDcTokens = savedDcTokensRaw ? JSON.parse(savedDcTokensRaw) : (legacyDcToken ? [legacyDcToken] : ['']);
+      let initDcChats = savedDcChatsRaw ? JSON.parse(savedDcChatsRaw) : (legacyDcChat ? [legacyDcChat] : ['']);
+      dcTokenManager.init(initDcTokens);
+      dcChatManager.init(initDcChats);
+
       if (savedDcDelay) {
         const clamped = clampDelay(parseInt(savedDcDelay, 10));
         dcDelayInputEl.value = clamped;
         dcDelaySliderEl.value = clamped;
       }
-    } catch (_) {}
+    } catch (_) {
+      dcTokenManager.init(['']);
+      dcChatManager.init(['']);
+    }
 
     function getDcParsedMessages() {
       return dcMessagesBoxEl.value
@@ -1508,8 +1678,8 @@
     }
 
     function setDcControlsLocked(locked) {
-      dcTokenEl.disabled = locked;
-      dcChatIdEl.disabled = locked;
+      dcTokenManager.setLocked(locked);
+      dcChatManager.setLocked(locked);
       dcDelayInputEl.disabled = locked;
       dcDelaySliderEl.disabled = locked;
       dcMessagesBoxEl.disabled = locked;
@@ -1572,23 +1742,23 @@
 
     async function startDiscordSending() {
       dcAlertBanner.classList.add('hidden');
-      const token = dcTokenEl.value.trim();
-      const chatId = dcChatIdEl.value.trim();
-      const isWebhook = token.startsWith('https://');
+      const tokens = dcTokenManager.getValues();
+      const chatIds = dcChatManager.getValues();
+      const hasNonWebhook = tokens.some((t) => !t.startsWith('https://'));
       const delaySec = clampDelay(parseInt(dcDelayInputEl.value, 10));
       dcDelayInputEl.value = delaySec;
       dcDelaySliderEl.value = delaySec;
 
       const messages = getDcParsedMessages();
 
-      if (!token) {
-        showDcAlert('Lütfen Discord Bot Token veya Webhook URL girin.');
-        dcTokenEl.focus();
+      if (tokens.length === 0) {
+        showDcAlert('Lütfen en az bir Discord Bot Token veya Webhook URL girin.');
+        dcTokenManager.focusFirst();
         return;
       }
-      if (!isWebhook && !chatId) {
-        showDcAlert('Lütfen Discord Chat / Kanal ID girin.');
-        dcChatIdEl.focus();
+      if (hasNonWebhook && chatIds.length === 0) {
+        showDcAlert('Bot Token kullanırken en az bir Discord Chat / Kanal ID girin.');
+        dcChatManager.focusFirst();
         return;
       }
       if (messages.length === 0) {
@@ -1604,8 +1774,8 @@
       }
 
       try {
-        localStorage.setItem('dc_sender_token', token);
-        localStorage.setItem('dc_sender_chat_id', chatId);
+        localStorage.setItem('dc_sender_tokens', JSON.stringify(dcTokenManager.getAllRawValues()));
+        localStorage.setItem('dc_sender_chat_ids', JSON.stringify(dcChatManager.getAllRawValues()));
         localStorage.setItem('dc_sender_delay', delaySec);
       } catch (_) {}
 
@@ -1619,7 +1789,7 @@
       dcCountdownLabel.textContent = '';
 
       const loopMode = dcLoopCheck.checked;
-      addDcLog(`Başlatıldı: ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''}${dcImgFile ? ' (görselli)' : ''} gönderilecek.`, 'info');
+      addDcLog(`Başlatıldı: ${tokens.length} token/webhook, ${messages.length} mesaj, ${delaySec} sn aralıkla${loopMode ? ' (döngü açık)' : ''}${dcImgFile ? ' (görselli)' : ''} gönderilecek.`, 'info');
 
       let successCount = 0;
       let round = 1;
@@ -1631,18 +1801,28 @@
           const finalMsg = dcRandomTagCheck.checked ? appendRandomSpamTag(baseMsg) : baseMsg;
           const preview = finalMsg.length > 45 ? `${finalMsg.slice(0, 45)}...` : finalMsg;
 
-          try {
-            await sendDiscordMessage(token, chatId, finalMsg, dcImgFile);
-            successCount += 1;
-            addDcLog(`[Tur ${round} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
-          } catch (err) {
-            if (err.message.startsWith('MUTE_')) {
-              const cleanMsg = err.message.replace(/^MUTE_[A-Z_]+:\s*/, '');
-              setStatus('stopped', 'MUTE / Yetki Yok');
-              showDcAlert(`⚠️ ${cleanMsg}`, 'error');
-              addDcLog(`[MUTE TESPİTİ] ${cleanMsg}`, 'warn');
-            } else {
-              addDcLog(`[Tur ${round} • ${i + 1}/${messages.length}] Hata: ${err.message}`, 'error');
+          for (let t = 0; t < tokens.length; t++) {
+            if (dcShouldStop) break;
+            const tok = tokens[t];
+            const isWebhook = tok.startsWith('https://');
+            const targetChats = isWebhook ? ['webhook'] : chatIds;
+
+            for (let c = 0; c < targetChats.length; c++) {
+              if (dcShouldStop) break;
+              try {
+                await sendDiscordMessage(tok, targetChats[c], finalMsg, dcImgFile);
+                successCount += 1;
+                addDcLog(`[Tur ${round} • Bot ${t + 1}${isWebhook ? '' : ` → Kanal ${c + 1}`} • ${i + 1}/${messages.length}] Gönderildi: "${preview}"`, 'success');
+              } catch (err) {
+                if (err.message.startsWith('MUTE_')) {
+                  const cleanMsg = err.message.replace(/^MUTE_[A-Z_]+:\s*/, '');
+                  setStatus('stopped', 'MUTE / Yetki Yok');
+                  showDcAlert(`⚠️ Bot ${t + 1}: ${cleanMsg}`, 'error');
+                  addDcLog(`[MUTE TESPİTİ • Bot ${t + 1}] ${cleanMsg}`, 'warn');
+                } else {
+                  addDcLog(`[Tur ${round} • Bot ${t + 1}] Hata: ${err.message}`, 'error');
+                }
+              }
             }
           }
 
@@ -1670,14 +1850,10 @@
         showDcAlert(`İşlem durduruldu. Toplam ${successCount} mesaj gönderildi.`, 'info');
       } else {
         setStatus('done', 'Tamamlandı');
-        addDcLog(`Tamamlandı: ${successCount} / ${messages.length} mesaj başarıyla gönderildi.`, 'success');
-        showDcAlert(`Tüm işlem tamamlandı! ${successCount} / ${messages.length} mesaj gönderildi.`, 'success');
+        addDcLog(`Tamamlandı: Toplam ${successCount} gönderim başarıyla tamamlandı.`, 'success');
+        showDcAlert(`Tüm işlem tamamlandı! Toplam ${successCount} gönderim yapıldı.`, 'success');
       }
     }
-
-    dcToggleTokenBtn.addEventListener('click', () => {
-      dcTokenEl.type = dcTokenEl.type === 'password' ? 'text' : 'password';
-    });
 
     dcDelaySliderEl.addEventListener('input', () => {
       dcDelayInputEl.value = dcDelaySliderEl.value;
