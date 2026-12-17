@@ -604,7 +604,7 @@
     padding: 10px 12px;
     height: 145px;
     overflow-y: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 11.5px;
     line-height: 1.55;
     color: #cbd5e1;
@@ -696,7 +696,7 @@
     </div>
 
     <label class="login-label" for="licenseKeyInput">Lisans Anahtarı (Key)</label>
-    <input id="licenseKeyInput" class="login-input" type="text" value="BT-ADMIN" placeholder="Lisans anahtarınızı giriniz..." autocomplete="off">
+    <input id="licenseKeyInput" class="login-input" type="text" value="" placeholder="Lisans anahtarınızı giriniz..." autocomplete="off">
     <div id="loginError" class="login-error hidden">Lütfen keyi giriniz</div>
     <button id="loginBtn" class="login-btn" onclick="handleLogin()">Giriş Yap</button>
   </div>
@@ -716,7 +716,7 @@
       </div>
       <div>
         <div class="brand-title">BURHAN TOOL</div>
-        <div class="brand-sub" id="activeKeyLabel">Key: BT-ADMIN</div>
+        <div class="brand-sub" id="activeKeyLabel">Key: -</div>
       </div>
     </div>
     <button class="logout-btn" onclick="handleLogout()">Çıkış Yap</button>
