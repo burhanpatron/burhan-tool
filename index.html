@@ -361,9 +361,6 @@
     font-size: 12px;
   }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-
   .btn {
     padding: 10px 15px;
     border-radius: 11px;
@@ -434,7 +431,7 @@
   }
   .line-warn { color: #fca5a5; }
 
-  .options-stack { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .options-stack { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 12px; }
 
   .check-row {
     display: flex;
@@ -665,13 +662,6 @@
       <div id="tgTargetWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="tgTargetList" class="chip-list"></div>
 
-      <div class="grid-2" style="margin-top:14px;">
-        <div>
-          <label class="field-label" for="tgDelay">Varsayılan Gecikme (Saniye)</label>
-          <input id="tgDelay" class="input" type="number" min="1" value="3">
-        </div>
-      </div>
-
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="tgRandomTag"> Rastgele #etiket ekle</label>
         <label class="check-row"><input type="checkbox" id="tgLoop" checked> Döngü (Liste bitince başa sar)</label>
@@ -735,13 +725,6 @@
       <div id="dcTargetWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="dcTargetList" class="chip-list"></div>
 
-      <div class="grid-2" style="margin-top:14px;">
-        <div>
-          <label class="field-label" for="dcDelay">Varsayılan Gecikme (Saniye)</label>
-          <input id="dcDelay" class="input" type="number" min="1" value="3">
-        </div>
-      </div>
-
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="dcRandomTag"> Rastgele #etiket ekle</label>
         <label class="check-row"><input type="checkbox" id="dcLoop" checked> Döngü (Liste bitince başa sar)</label>
@@ -799,13 +782,6 @@
       <div id="waTargetWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="waTargetList" class="chip-list"></div>
 
-      <div class="grid-2" style="margin-top:14px;">
-        <div>
-          <label class="field-label" for="waDelay">Varsayılan Gecikme (Saniye)</label>
-          <input id="waDelay" class="input" type="number" min="1" value="5">
-        </div>
-      </div>
-
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="waRandomTag"> Rastgele #etiket ekle</label>
         <label class="check-row"><input type="checkbox" id="waLoop" checked> Döngü (Liste bitince başa sar)</label>
@@ -834,7 +810,11 @@
     <div class="card admin-accent">
       <div class="card-head">
         <div class="card-title" style="color:#cffafe;">Lisans Key Yönetimi & Canlı İzleme</div>
-        <button class="btn btn-admin" onclick="createDemoKey()">+ Yeni Key Oluştur</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <input id="customKeyInput" class="input" style="flex:1; min-width:190px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-AHMET98338">
+        <button class="btn btn-admin" onclick="createCustomKey()">+ Key Ekle</button>
       </div>
 
       <div class="table-wrap">
@@ -872,6 +852,7 @@
   const MAX_ACCOUNTS = 30;
   const MAX_TARGETS = 10;
   const MAX_LINES = 95000;
+  const DEFAULT_DELAY_SEC = 3;
 
   const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
 
@@ -1042,12 +1023,11 @@
     document.getElementById(plat + 'AccWarn').classList.add('hidden');
     const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
     const pairCode = plat === 'wa' ? generatePairCode() : null;
-    const defaultDelay = Math.max(1, Number(document.getElementById(plat + 'Delay').value) || 3);
-    state.accounts[plat].push({ value: val, mode, pairCode, delaySec: defaultDelay, messages: '' });
+    state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, messages: '' });
     input.value = '';
     renderAccounts(plat);
     if (plat === 'wa') addLog('wa', `Eşleştirme kodu üretildi (${val}): ${pairCode}`);
-    else addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()} - ${defaultDelay} sn).`);
+    else addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()} - ${DEFAULT_DELAY_SEC} sn).`);
   }
 
   function generatePairCode() {
@@ -1228,7 +1208,7 @@
     const payloadAccounts = state.accounts[plat].map(acc => ({
       token: acc.value.trim(),
       mode: acc.mode,
-      delaySec: Math.max(1, Number(acc.delaySec) || 3),
+      delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
       messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
     }));
 
@@ -1236,7 +1216,6 @@
       return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
     }
 
-    const delaySec = Math.max(1, Number(document.getElementById(plat + 'Delay').value) || 3);
     const loop = document.getElementById(plat + 'Loop').checked;
     const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
     const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
@@ -1252,7 +1231,7 @@
           platform: PLAT_API[plat],
           accounts: payloadAccounts,
           targets: state.targets[plat],
-          delaySec,
+          delaySec: DEFAULT_DELAY_SEC,
           loop,
           randomSuffix,
           imageData: photoOn ? state.photos[plat].dataUrl : '',
@@ -1287,7 +1266,7 @@
     }
   }
 
-  /* ==================== ADMIN TABLE ==================== */
+  /* ==================== ADMIN TABLE (MANUEL KEY) ==================== */
   function renderAdminTable() {
     const tbody = document.getElementById('adminTableBody');
     tbody.innerHTML = '';
@@ -1297,19 +1276,31 @@
         <td style="font-family:monospace; font-weight:700;">${escapeHtml(k.key)}</td>
         <td><span class="badge admin">${escapeHtml(k.status)}</span></td>
         <td>${escapeHtml(k.platform)}</td>
-        <td>
+        <td style="display:flex; gap:6px;">
           <button class="btn btn-admin" style="padding:5px 10px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
+          <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="deleteKey(${idx})">Sil</button>
         </td>
       `;
       tbody.appendChild(tr);
     });
   }
 
-  function createDemoKey() {
-    const k = 'BT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-    state.keys.push({ key: k, status: 'Aktif', platform: 'Beklemede' });
+  function createCustomKey() {
+    const input = document.getElementById('customKeyInput');
+    const val = input.value.trim().toUpperCase();
+    if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-AHMET98338)', true);
+    if (state.keys.some(k => k.key === val)) return showToast('Bu key zaten kayıtlı!', true);
+
+    state.keys.push({ key: val, status: 'Aktif', platform: 'Beklemede' });
+    input.value = '';
     renderAdminTable();
-    showToast(`Yeni key oluşturuldu: ${k}`);
+    showToast(`Özel key eklendi: ${val}`);
+  }
+
+  function deleteKey(idx) {
+    const removed = state.keys.splice(idx, 1)[0];
+    renderAdminTable();
+    showToast(`Key silindi: ${removed.key}`, true);
   }
 
   function openMonitor(idx) {
