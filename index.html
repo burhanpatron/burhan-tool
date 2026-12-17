@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>BURHAN TOOL</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -399,7 +402,7 @@
       async function poll() {
         if (!currentActiveKey) return;
         try {
-          const r = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(currentActiveKey)}&platform=${platform}`);
+          const r = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(currentActiveKey)}&platform=${platform}`, { cache: 'no-store' });
           if (!r.ok) return;
           const d = await safeJson(r); if (!d?.ok) return;
           if (Array.isArray(d.logs) && d.logs.length) {
@@ -457,9 +460,27 @@
         running = true; lockUI(true); setStatus('running', 'Sunucu Başlatılıyor...');
         try {
           const imageObj = await fileToImageObj(imgFile);
-          const payload = JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform, mode: currentMode, tokens, targets: chatIds, delaySec, messages, loop: $(`${p}Loop`).checked, randomSuffix: $(`${p}Tag`).checked, imageObj });
+          const loopVal = $(`${p}Loop`).checked;
+          const randVal = $(`${p}Tag`).checked;
+          const payload = JSON.stringify({
+            key: currentActiveKey,
+            deviceId: getDeviceId(),
+            platform,
+            mode: currentMode,
+            tokens,
+            targets: chatIds,
+            chatIds,
+            delaySec,
+            messages,
+            loop: loopVal,
+            loopMode: loopVal,
+            randomSuffix: randVal,
+            randomTag: randVal,
+            imageObj
+          });
           const r = await fetch(`${WORKER_URL}/start`, {
             method: 'POST',
+            cache: 'no-store',
             headers: { 'Content-Type': 'application/json' },
             body: payload
           });
@@ -475,14 +496,14 @@
       stopBtn.onclick = async () => {
         if (!running) return;
         stopBtn.disabled = true;
-        try { await fetch(`${WORKER_URL}/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform }) }); await poll(); } catch (_) {}
+        try { await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform }) }); await poll(); } catch (_) {}
       };
 
       controllers[platform] = {
         poll,
         stopPoll: () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } },
         forceStopRemote: async (keyVal) => {
-          try { await fetch(`${WORKER_URL}/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: keyVal, deviceId: getDeviceId(), platform }) }); } catch (_) {}
+          try { await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: keyVal, deviceId: getDeviceId(), platform }) }); } catch (_) {}
         }
       };
     }
@@ -599,7 +620,7 @@
         ['discord', 'monDcState', 'monDcProg', 'monDcLogs']
       ]) {
         try {
-          const r = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(monTargetKey)}&platform=${pl}`);
+          const r = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(monTargetKey)}&platform=${pl}`, { cache: 'no-store' });
           if (!r.ok) continue;
           const d = await safeJson(r); if (!d?.ok) continue;
           $(stId).textContent = d.isRunning ? (d.statusLabel || 'Gönderiliyor...') : (d.status === 'done' ? 'Tamamlandı' : d.status === 'stopped' ? 'Durduruldu' : 'Boşta');
@@ -667,8 +688,8 @@
               await callSupabaseRpc('admin_toggle_key', { p_admin_key: currentActiveKey, p_target_id: item.id, p_active: !item.is_active });
               if (willDisable) {
                 try {
-                  await fetch(`${WORKER_URL}/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'telegram' }) });
-                  await fetch(`${WORKER_URL}/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'discord' }) });
+                  await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'telegram' }) });
+                  await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'discord' }) });
                 } catch (_) {}
               }
               loadAdminKeys();
