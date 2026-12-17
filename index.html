@@ -98,7 +98,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Key Yönetimi (Admin)</h2>
-          <p class="text-xs text-slate-400">Yeni tek cihazlık rastgele key üretin veya mevcut keyleri yönetin.</p>
+          <p class="text-xs text-slate-400">Yeni tek cihazlık rastgele key üretin, izleyin veya keyi anında kapatın.</p>
         </div>
         <button id="refreshKeysBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#130d21] hover:bg-purple-900/40 text-purple-200 border border-purple-800/50 text-xs font-medium transition">Listeyi Yenile</button>
       </div>
@@ -113,6 +113,30 @@
         </div>
         <div id="adminAlertBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs border"></div>
       </div>
+
+      <!-- Canlı İzleme Modal / Paneli (Token & Chat ID Gizli) -->
+      <div id="adminMonitorBox" class="hidden rounded-2xl bg-[#07040e]/95 border border-sky-500/40 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-sky-300" id="monTitle">Canlı İzleme</div>
+            <div class="text-[11px] text-slate-400">Token ve Chat ID gizlidir — sadece durum, ilerleme ve mesaj/log akışı gösterilir.</div>
+          </div>
+          <button id="monCloseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">Kapat</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl bg-black/40 border border-purple-500/20 p-3 space-y-1.5">
+            <div class="flex justify-between items-center text-xs"><span class="font-semibold text-purple-300">Telegram</span><span id="monTgState" class="text-[11px] text-slate-400">Bekliyor</span></div>
+            <div id="monTgProg" class="text-[11px] text-slate-300"></div>
+            <div id="monTgLogs" class="log-scroll h-32 overflow-y-auto text-[11px] font-mono space-y-1 text-slate-300 bg-[#05030a] rounded-lg p-2"></div>
+          </div>
+          <div class="rounded-xl bg-black/40 border border-[#5865F2]/30 p-3 space-y-1.5">
+            <div class="flex justify-between items-center text-xs"><span class="font-semibold text-[#99AAFF]">Discord</span><span id="monDcState" class="text-[11px] text-slate-400">Bekliyor</span></div>
+            <div id="monDcProg" class="text-[11px] text-slate-300"></div>
+            <div id="monDcLogs" class="log-scroll h-32 overflow-y-auto text-[11px] font-mono space-y-1 text-slate-300 bg-[#05030a] rounded-lg p-2"></div>
+          </div>
+        </div>
+      </div>
+
       <div id="adminKeysList" class="space-y-2 max-h-80 overflow-y-auto log-scroll pr-1"><div class="text-xs text-slate-500">Yükleniyor...</div></div>
     </main>
   </div>
@@ -121,11 +145,13 @@
     const SUPABASE_URL = 'https://umbdtlrknqqxcxqmzdjv.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
     const WORKER_URL = 'https://burhan-worker.onrender.com';
-    const MAX_TOKENS = 30, MAX_CHATS = 10;
+    const MAX_TOKENS = 30, MAX_USER_TOKENS = 10, MAX_CHATS = 10;
     const TG_LIMIT_MSG = 'HOP BİRADER ! TELEGRAM CAMİASI İLEMİ VS DESİN ?';
     const DC_LIMIT_MSG = 'HOP BİRADER ! DİSCORD CAMİASI İLEMİ VS DESİN ?';
 
     let currentActiveKey = '', isCurrentAdmin = false;
+    let keyWatchTimer = null;
+    let monTimer = null, monTargetKey = '';
     const controllers = {};
 
     const $ = (id) => document.getElementById(id);
@@ -159,33 +185,55 @@
       $('statusDot').className = 'w-2 h-2 rounded-full ' + (state === 'running' ? 'bg-purple-400 animate-pulse' : state === 'done' ? 'bg-emerald-400' : state === 'stopped' ? 'bg-amber-400' : 'bg-slate-400');
     }
 
-    // Build reusable platform panels (Telegram & Discord)
+    // Build reusable platform panels (Telegram & Discord) with Bot / User mode tabs
     function buildPlatformPanel(cfg) {
-      const { id, platform, isDiscord, limitMsg, tokenLabel, tokenPh, chatLabel, chatPh, note } = cfg;
+      const {
+        id, platform, isDiscord, limitMsg,
+        botTabLabel, userTabLabel,
+        tokenLabel, tokenPh,
+        userTokenLabel, userTokenPh,
+        chatLabel, chatPh, note
+      } = cfg;
       const root = $(id);
       const border = isDiscord ? 'border-[#5865F2]/35' : 'border-purple-500/20';
       const panelBg = isDiscord ? 'bg-[#0B0D1D]/90' : 'bg-[#07040e]/90';
       const badgeText = isDiscord ? 'text-[#99AAFF]' : 'text-purple-300';
       const btnSoft = isDiscord ? 'bg-[#5865F2]/20 hover:bg-[#5865F2]/35 text-[#B5C1FF] border-[#5865F2]/45' : 'bg-purple-600/20 hover:bg-purple-600/35 text-purple-200 border-purple-500/35';
       const btnMain = isDiscord ? 'bg-[#5865F2] hover:bg-[#4752C4]' : 'bg-purple-600 hover:bg-purple-500';
+      const activeSubCls = isDiscord ? 'bg-[#5865F2] text-white shadow-lg shadow-[#5865F2]/30' : 'bg-purple-600 text-white shadow-lg shadow-purple-600/30';
+      const inactiveSubCls = 'text-slate-400 hover:text-slate-200 hover:bg-white/5';
       const accent = isDiscord ? 'accent-[#5865F2]' : 'accent-purple-500';
       const barCol = isDiscord ? 'bg-[#5865F2]' : 'bg-purple-500';
       const checkCol = isDiscord ? 'text-[#C9D2FF]' : 'text-purple-200';
       const p = platform;
 
       root.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/35 border ${border}">
+          <button id="${p}ModeBot" type="button" class="rounded-xl py-2 px-3 text-xs font-semibold transition ${activeSubCls}">${botTabLabel}</button>
+          <button id="${p}ModeUser" type="button" class="rounded-xl py-2 px-3 text-xs font-semibold transition ${inactiveSubCls}">${userTabLabel}</button>
+        </div>
+
         <div class="grid grid-cols-3 gap-2">
-          <div class="rounded-xl bg-black/30 border ${border} px-3 py-2 text-center"><div class="text-[10px] uppercase tracking-wider text-slate-400">Aktif Bot</div><div id="${p}HudBots" class="text-sm font-bold text-white mt-0.5">1</div></div>
+          <div class="rounded-xl bg-black/30 border ${border} px-3 py-2 text-center"><div id="${p}HudBotsLbl" class="text-[10px] uppercase tracking-wider text-slate-400">Aktif Bot</div><div id="${p}HudBots" class="text-sm font-bold text-white mt-0.5">1</div></div>
           <div class="rounded-xl bg-black/30 border ${border} px-3 py-2 text-center"><div class="text-[10px] uppercase tracking-wider text-slate-400">Hedef</div><div id="${p}HudChats" class="text-sm font-bold text-white mt-0.5">1</div></div>
           <div class="rounded-xl bg-black/30 border ${border} px-3 py-2 text-center"><div class="text-[10px] uppercase tracking-wider text-slate-400">Gönderim</div><div id="${p}HudSent" class="text-sm font-bold text-emerald-400 mt-0.5">0</div></div>
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-          <div class="space-y-2">
+          <div id="${p}BotSection" class="space-y-2">
             <div class="flex justify-between"><label class="text-xs font-medium uppercase tracking-wider text-slate-400">${tokenLabel}</label><span id="${p}TokCnt" class="text-[11px] font-medium ${badgeText}">1 / 30</span></div>
             <div id="${p}TokList" class="space-y-2"></div>
             <button id="${p}AddTok" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition disabled:opacity-40 ${btnSoft}">+ Ekle</button>
             <div id="${p}TokLim" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
           </div>
+
+          <div id="${p}UserSection" class="hidden space-y-2">
+            <div class="flex justify-between"><label class="text-xs font-medium uppercase tracking-wider text-slate-400">${userTokenLabel}</label><span id="${p}UTokCnt" class="text-[11px] font-medium ${badgeText}">1 / 10</span></div>
+            <div id="${p}UTokList" class="space-y-2"></div>
+            <button id="${p}AddUTok" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition disabled:opacity-40 ${btnSoft}">+ Ekle</button>
+            <div id="${p}UTokLim" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
+          </div>
+
           <div class="space-y-2">
             <div class="flex justify-between"><label class="text-xs font-medium uppercase tracking-wider text-slate-400">${chatLabel}</label><span id="${p}ChatCnt" class="text-[11px] font-medium ${badgeText}">1 / 10</span></div>
             <div id="${p}ChatList" class="space-y-2"></div>
@@ -193,6 +241,7 @@
             <div id="${p}ChatLim" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
           </div>
         </div>
+
         <div class="${panelBg} border ${border} rounded-xl p-4">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
             <div><label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Bekleme Süresi (1 – 1000 Saniye)</label><p class="text-xs text-slate-500 mt-0.5">Her mesajdan sonra beklenecek süre.</p></div>
@@ -200,6 +249,7 @@
           </div>
           <input id="${p}Slider" type="range" min="1" max="1000" value="5" class="w-full h-2 bg-white/10 rounded-lg cursor-pointer ${accent}" />
         </div>
+
         <div>
           <div class="flex flex-wrap justify-between gap-2 mb-1.5">
             <label class="text-xs font-medium uppercase tracking-wider text-slate-400">Gidecek Mesajlar (Her satır 1 mesaj)</label>
@@ -220,22 +270,27 @@
             </div>
           </div>
         </div>
+
         <div id="${p}Alert" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
         <div class="flex flex-col sm:flex-row gap-3">
           <button id="${p}Start" type="button" class="flex-1 rounded-xl ${btnMain} text-white font-semibold text-sm px-5 py-3 transition disabled:opacity-50">Gönderimi Başlat</button>
           <button id="${p}Stop" type="button" disabled class="sm:w-40 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-sm px-4 py-3 transition disabled:opacity-40">Durdur</button>
         </div>
+
         <div id="${p}ProgSec" class="hidden space-y-2">
           <div class="flex justify-between text-xs text-slate-400"><span id="${p}ProgLbl">0 / 0 mesaj</span><span id="${p}CdLbl" class="${badgeText} font-medium"></span></div>
           <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div id="${p}ProgBar" class="h-full ${barCol} transition-all duration-300 rounded-full" style="width:0%"></div></div>
         </div>
+
         <section class="pt-2 border-t ${border}">
           <div class="flex justify-between mb-2"><h2 class="text-xs font-medium uppercase tracking-wider text-slate-400">İşlem Kaydı (7/24 Sunucu)</h2><button id="${p}ClrLog" type="button" class="text-xs text-slate-500 hover:text-slate-300">Kaydı Temizle</button></div>
           <div class="rounded-2xl glass-input ${panelBg} border ${border} overflow-hidden"><div id="${p}Log" class="log-scroll h-44 overflow-y-auto p-3 space-y-1.5 text-xs font-mono"><div class="text-slate-500">Henüz işlem başlatılmadı.</div></div></div>
         </section>`;
 
+      let currentMode = 'bot';
       const inCls = `w-full rounded-2xl glass-input ${panelBg} border ${border} px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40`;
-      function makeList(listEl, addBtn, cntEl, limEl, max, secret, prefix) {
+
+      function makeList(listEl, addBtn, cntEl, limEl, max, secret, placeholderText, numbered) {
         const upd = () => { cntEl.textContent = `${listEl.children.length} / ${max}`; updateHud(); };
         function add(val = '') {
           if (listEl.children.length >= max) { limEl.textContent = limitMsg; limEl.classList.remove('hidden'); return; }
@@ -244,7 +299,7 @@
           const wrap = document.createElement('div'); wrap.className = 'relative flex-1';
           const inp = document.createElement('input');
           inp.type = secret ? 'password' : 'text'; inp.autocomplete = 'off'; inp.value = val;
-          inp.placeholder = `${prefix} ${listEl.children.length + 1}`;
+          inp.placeholder = numbered ? `${placeholderText} ${listEl.children.length + 1}` : placeholderText;
           inp.className = secret ? `${inCls} pr-10` : inCls;
           wrap.appendChild(inp);
           if (secret) {
@@ -257,7 +312,11 @@
           if (listEl.children.length > 0) {
             const del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
             del.className = 'w-8 h-9 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold shrink-0';
-            del.onclick = () => { row.remove(); limEl.classList.add('hidden'); Array.from(listEl.querySelectorAll('input')).forEach((i, k) => i.placeholder = `${prefix} ${k + 1}`); upd(); };
+            del.onclick = () => {
+              row.remove(); limEl.classList.add('hidden');
+              if (numbered) Array.from(listEl.querySelectorAll('input')).forEach((i, k) => i.placeholder = `${placeholderText} ${k + 1}`);
+              upd();
+            };
             row.appendChild(del);
           }
           listEl.appendChild(row); upd();
@@ -273,18 +332,33 @@
       }
 
       const sk = isDiscord ? 'dc_sender_' : 'tg_sender_';
-      const tokM = makeList($(`${p}TokList`), $(`${p}AddTok`), $(`${p}TokCnt`), $(`${p}TokLim`), MAX_TOKENS, true, tokenPh);
-      const chatM = makeList($(`${p}ChatList`), $(`${p}AddChat`), $(`${p}ChatCnt`), $(`${p}ChatLim`), MAX_CHATS, false, chatPh);
+      const tokM = makeList($(`${p}TokList`), $(`${p}AddTok`), $(`${p}TokCnt`), $(`${p}TokLim`), MAX_TOKENS, true, tokenPh, true);
+      const uTokM = makeList($(`${p}UTokList`), $(`${p}AddUTok`), $(`${p}UTokCnt`), $(`${p}UTokLim`), MAX_USER_TOKENS, true, userTokenPh, false);
+      const chatM = makeList($(`${p}ChatList`), $(`${p}AddChat`), $(`${p}ChatCnt`), $(`${p}ChatLim`), MAX_CHATS, false, chatPh, true);
       const delayEl = $(`${p}Delay`), sliderEl = $(`${p}Slider`), msgsEl = $(`${p}Msgs`);
       const alertEl = $(`${p}Alert`), startBtn = $(`${p}Start`), stopBtn = $(`${p}Stop`);
       const logEl = $(`${p}Log`), progSec = $(`${p}ProgSec`), progBar = $(`${p}ProgBar`), progLbl = $(`${p}ProgLbl`), cdLbl = $(`${p}CdLbl`);
       const imgChk = $(`${p}ImgChk`), imgIn = $(`${p}ImgIn`), imgName = $(`${p}ImgName`);
 
       function updateHud() {
-        const hb = $(`${p}HudBots`), hc = $(`${p}HudChats`);
-        if (hb) hb.textContent = tokM.count();
+        const hb = $(`${p}HudBots`), hl = $(`${p}HudBotsLbl`), hc = $(`${p}HudChats`);
+        if (hl) hl.textContent = currentMode === 'bot' ? 'Aktif Bot' : 'Aktif Hesap';
+        if (hb) hb.textContent = currentMode === 'bot' ? tokM.count() : uTokM.count();
         if (hc) hc.textContent = chatM.count();
       }
+
+      function setMode(mode) {
+        currentMode = mode;
+        const isBot = mode === 'bot';
+        $(`${p}ModeBot`).className = `rounded-xl py-2 px-3 text-xs font-semibold transition ${isBot ? activeSubCls : inactiveSubCls}`;
+        $(`${p}ModeUser`).className = `rounded-xl py-2 px-3 text-xs font-semibold transition ${!isBot ? activeSubCls : inactiveSubCls}`;
+        $(`${p}BotSection`).classList.toggle('hidden', !isBot);
+        $(`${p}UserSection`).classList.toggle('hidden', isBot);
+        updateHud();
+      }
+      $(`${p}ModeBot`).onclick = () => setMode('bot');
+      $(`${p}ModeUser`).onclick = () => setMode('user');
+
       function parseMsgs() { return msgsEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 95000); }
       function updMsgCnt() { $(`${p}MsgCnt`).textContent = `${parseMsgs().length.toLocaleString('tr-TR')} / 95.000 mesaj`; }
       function showAlert(msg, type = 'error') {
@@ -293,17 +367,19 @@
         alertEl.classList.remove('hidden');
       }
       function lockUI(l) {
-        tokM.lock(l); chatM.lock(l); delayEl.disabled = l; sliderEl.disabled = l;
+        tokM.lock(l); uTokM.lock(l); chatM.lock(l); delayEl.disabled = l; sliderEl.disabled = l;
         msgsEl.disabled = l; imgChk.disabled = l; imgIn.disabled = l;
         startBtn.disabled = l; stopBtn.disabled = !l;
+        $(`${p}ModeBot`).disabled = l; $(`${p}ModeUser`).disabled = l;
       }
 
       try {
         tokM.init(JSON.parse(localStorage.getItem(sk + 'tokens') || 'null'));
+        uTokM.init(JSON.parse(localStorage.getItem(sk + 'user_tokens') || 'null'));
         chatM.init(JSON.parse(localStorage.getItem(sk + 'chat_ids') || 'null'));
         const sd = localStorage.getItem(sk + 'delay'); if (sd) { delayEl.value = sliderEl.value = clampDelay(parseInt(sd, 10)); }
         const sm = localStorage.getItem(sk + 'messages'); if (sm !== null) msgsEl.value = sm;
-      } catch (_) { tokM.init(['']); chatM.init(['']); }
+      } catch (_) { tokM.init(['']); uTokM.init(['']); chatM.init(['']); }
       updMsgCnt();
 
       imgChk.onchange = () => $(`${p}ImgBox`).classList.toggle('hidden', !imgChk.checked);
@@ -356,16 +432,18 @@
       startBtn.onclick = async () => {
         if (running) return;
         alertEl.classList.add('hidden');
-        const tokens = tokM.vals(), chatIds = chatM.vals(), messages = parseMsgs();
+        const activeMgr = currentMode === 'bot' ? tokM : uTokM;
+        const tokens = activeMgr.vals(), chatIds = chatM.vals(), messages = parseMsgs();
         const delaySec = clampDelay(parseInt(delayEl.value, 10));
         delayEl.value = sliderEl.value = delaySec;
-        if (!tokens.length) return showAlert(`Lütfen en az bir geçerli ${tokenPh} girin.`);
-        if ((!isDiscord || tokens.some(t => !t.startsWith('https://'))) && !chatIds.length) return showAlert(`Lütfen en az bir ${chatPh} girin.`);
+        if (!tokens.length) return showAlert(`Lütfen en az bir geçerli ${currentMode === 'bot' ? tokenPh : userTabLabel} girin.`);
+        if ((!isDiscord || currentMode === 'user' || tokens.some(t => !t.startsWith('https://'))) && !chatIds.length) return showAlert(`Lütfen en az bir ${chatPh} girin.`);
         if (!messages.length) return showAlert('Lütfen gönderilecek en az bir mesaj yazın.');
         const imgFile = imgChk.checked && imgIn.files?.[0] ? imgIn.files[0] : null;
         if (imgChk.checked && !imgFile) return showAlert('Görselle yanıt açıkken Dosyalardan bir görsel seçmelisiniz.');
         try {
           localStorage.setItem(sk + 'tokens', JSON.stringify(tokM.raw()));
+          localStorage.setItem(sk + 'user_tokens', JSON.stringify(uTokM.raw()));
           localStorage.setItem(sk + 'chat_ids', JSON.stringify(chatM.raw()));
           localStorage.setItem(sk + 'delay', delaySec);
           localStorage.setItem(sk + 'messages', msgsEl.value);
@@ -375,7 +453,7 @@
           const imageObj = await fileToImageObj(imgFile);
           const r = await fetch(`${WORKER_URL}/api/start`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform, tokens, chatIds, delaySec, messages, loopMode: $(`${p}Loop`).checked, randomTag: $(`${p}Tag`).checked, imageObj })
+            body: JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform, mode: currentMode, tokens, chatIds, delaySec, messages, loopMode: $(`${p}Loop`).checked, randomTag: $(`${p}Tag`).checked, imageObj })
           });
           const d = await r.json();
           if (!r.ok || !d.ok) throw new Error(d?.error || 'Sunucu başlatılamadı.');
@@ -392,11 +470,32 @@
         try { await fetch(`${WORKER_URL}/api/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform }) }); await poll(); } catch (_) {}
       };
 
-      controllers[platform] = { poll, stopPoll: () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } } };
+      controllers[platform] = {
+        poll,
+        stopPoll: () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } },
+        forceStopRemote: async (keyVal) => {
+          try { await fetch(`${WORKER_URL}/api/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: keyVal, deviceId: getDeviceId(), platform }) }); } catch (_) {}
+        }
+      };
     }
 
-    buildPlatformPanel({ id: 'telegramPanel', platform: 'telegram', isDiscord: false, limitMsg: TG_LIMIT_MSG, tokenLabel: 'Bot Token (Max 30)', tokenPh: 'Bot Token', chatLabel: 'Chat ID (Max 10)', chatPh: 'Chat ID', note: 'Her satır ayrı mesaj olarak gönderilir. Chat ID yerine herkese açık @kullaniciadi da yazabilirsiniz.' });
-    buildPlatformPanel({ id: 'discordPanel', platform: 'discord', isDiscord: true, limitMsg: DC_LIMIT_MSG, tokenLabel: 'Bot Token / Webhook (Max 30)', tokenPh: 'Token / Webhook', chatLabel: 'Chat / Kanal ID (Max 10)', chatPh: 'Kanal ID', note: 'Sunucu üzerinden hem Discord Bot Token hem Webhook URL sorunsuz çalışır.' });
+    buildPlatformPanel({
+      id: 'telegramPanel', platform: 'telegram', isDiscord: false, limitMsg: TG_LIMIT_MSG,
+      botTabLabel: 'TG Bot', userTabLabel: 'Kullanıcı Hesabı',
+      tokenLabel: 'Bot Token (Max 30)', tokenPh: 'Bot Token',
+      userTokenLabel: 'Hesabının APİ / Session (Max 10)', userTokenPh: 'Örnek: 1BVtsOHwBu9xYzAbCdEfGhIjKlMnOpQrStUvWxYz123...',
+      chatLabel: 'Chat ID (Max 10)', chatPh: 'Chat ID',
+      note: 'Her satır ayrı mesaj olarak gönderilir. Chat ID yerine herkese açık @kullaniciadi da yazabilirsiniz.'
+    });
+
+    buildPlatformPanel({
+      id: 'discordPanel', platform: 'discord', isDiscord: true, limitMsg: DC_LIMIT_MSG,
+      botTabLabel: 'Bot Token', userTabLabel: 'Hesap Token',
+      tokenLabel: 'Bot Token / Webhook (Max 30)', tokenPh: 'Token / Webhook',
+      userTokenLabel: 'Hesap Token (Max 10)', userTokenPh: 'Örnek: MTIzNDU2Nzg5MDEyMzQ1Njc4.GAbCdE.xYz123...',
+      chatLabel: 'Chat / Kanal ID (Max 10)', chatPh: 'Kanal ID',
+      note: 'Sunucu üzerinden hem Discord Bot Token hem Webhook URL sorunsuz çalışır.'
+    });
 
     // Tabs + smooth ambient glow switch
     function switchPlatform(pl) {
@@ -424,6 +523,28 @@
     $('tabDiscord').onclick = () => switchPlatform('discord');
     $('tabAdmin').onclick = () => switchPlatform('admin');
 
+    // Canlı Key İptal Kontrolü (Kill-Switch)
+    function startKeyWatch() {
+      if (keyWatchTimer) clearInterval(keyWatchTimer);
+      keyWatchTimer = setInterval(async () => {
+        if (!currentActiveKey || isCurrentAdmin) return;
+        try {
+          const d = await callSupabaseRpc('verify_and_lock_key', { p_key: currentActiveKey, p_device_id: getDeviceId() });
+          if (!d?.ok) {
+            const deadKey = currentActiveKey;
+            await controllers.telegram.forceStopRemote(deadKey);
+            await controllers.discord.forceStopRemote(deadKey);
+            clearInterval(keyWatchTimer); keyWatchTimer = null;
+            controllers.telegram.stopPoll(); controllers.discord.stopPoll();
+            try { localStorage.removeItem('burhan_tool_key'); } catch (_) {}
+            currentActiveKey = ''; isCurrentAdmin = false;
+            $('appShell').classList.add('hidden'); $('authGate').classList.remove('hidden');
+            showAuthError(d?.reason === 'disabled' ? 'Erişim anahtarınız iptal edildi. Tool durduruldu.' : 'Erişim anahtarınız artık geçerli değil.');
+          }
+        } catch (_) {}
+      }, 10000);
+    }
+
     // Auth
     function showAuthError(m) { $('authError').textContent = m; $('authError').classList.remove('hidden'); }
     function unlockApp(key, isAdm) {
@@ -434,6 +555,7 @@
       $('platformTabsGrid').classList.toggle('grid-cols-3', isCurrentAdmin);
       $('platformTabsGrid').classList.toggle('grid-cols-2', !isCurrentAdmin);
       controllers.telegram.poll(); controllers.discord.poll();
+      startKeyWatch();
     }
     async function verifyKey(key, auto = false) {
       if (!auto) { $('unlockBtn').disabled = true; $('unlockBtn').textContent = 'Kontrol ediliyor...'; $('authError').classList.add('hidden'); }
@@ -452,11 +574,62 @@
     $('accessKeyInput').onkeydown = (e) => { if (e.key === 'Enter') $('unlockBtn').click(); };
     $('logoutBtn').onclick = () => {
       try { localStorage.removeItem('burhan_tool_key'); } catch (_) {}
+      if (keyWatchTimer) { clearInterval(keyWatchTimer); keyWatchTimer = null; }
+      if (monTimer) { clearInterval(monTimer); monTimer = null; }
       controllers.telegram.stopPoll(); controllers.discord.stopPoll();
       currentActiveKey = ''; isCurrentAdmin = false; $('accessKeyInput').value = '';
       switchPlatform('telegram'); $('appShell').classList.add('hidden'); $('authGate').classList.remove('hidden');
     };
     try { const sk = localStorage.getItem('burhan_tool_key'); if (sk) { $('accessKeyInput').value = sk; verifyKey(sk, true); } } catch (_) {}
+
+    // Admin Canlı İzleme (Token ve Chat ID olmadan)
+    function maskLogText(t) {
+      return String(t || '')
+        .replace(/(-?\d{8,})/g, '***')
+        .replace(/([A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{20,})/g, '[TOKEN GİZLİ]');
+    }
+    async function pollAdminMonitor() {
+      if (!monTargetKey) return;
+      for (const [pl, stId, prId, lgId] of [
+        ['telegram', 'monTgState', 'monTgProg', 'monTgLogs'],
+        ['discord', 'monDcState', 'monDcProg', 'monDcLogs']
+      ]) {
+        try {
+          const r = await fetch(`${WORKER_URL}/api/status?key=${encodeURIComponent(monTargetKey)}&platform=${pl}`);
+          if (!r.ok) continue;
+          const d = await r.json(); if (!d?.ok) continue;
+          $(stId).textContent = d.isRunning ? (d.statusLabel || 'Gönderiliyor...') : (d.status === 'done' ? 'Tamamlandı' : d.status === 'stopped' ? 'Durduruldu' : 'Boşta');
+          $(stId).className = 'text-[11px] font-semibold ' + (d.isRunning ? 'text-emerald-400' : 'text-slate-400');
+          $(prId).textContent = (d.progressLabel || '') + (d.countdownLabel ? ' • ' + d.countdownLabel : '');
+          const box = $(lgId);
+          if (Array.isArray(d.logs) && d.logs.length) {
+            box.innerHTML = '';
+            d.logs.slice(-25).forEach(e => {
+              const row = document.createElement('div');
+              row.className = (e.type === 'success' ? 'text-emerald-400' : e.type === 'error' ? 'text-rose-400' : e.type === 'warn' ? 'text-amber-400' : 'text-slate-300') + ' break-words';
+              row.textContent = `[${e.time}] ${maskLogText(e.text)}`;
+              box.appendChild(row);
+            });
+            box.scrollTop = box.scrollHeight;
+          } else {
+            box.innerHTML = '<div class="text-slate-500">Kayıt yok.</div>';
+          }
+        } catch (_) {}
+      }
+    }
+    function openMonitor(keyCode, note) {
+      monTargetKey = keyCode;
+      $('monTitle').textContent = `Canlı İzleme: ${note || keyCode}`;
+      $('adminMonitorBox').classList.remove('hidden');
+      pollAdminMonitor();
+      if (monTimer) clearInterval(monTimer);
+      monTimer = setInterval(pollAdminMonitor, 2000);
+    }
+    $('monCloseBtn').onclick = () => {
+      monTargetKey = '';
+      if (monTimer) { clearInterval(monTimer); monTimer = null; }
+      $('adminMonitorBox').classList.add('hidden');
+    };
 
     // Admin Key Management
     function copySafe(txt, btn) {
@@ -481,10 +654,22 @@
           const card = document.createElement('div'); card.className = 'rounded-2xl bg-[#07040e]/90 border border-purple-500/20 p-3 flex flex-wrap items-center justify-between gap-2';
           const left = document.createElement('div'); left.innerHTML = `<div class="text-xs font-mono font-semibold text-purple-200 break-all">${item.key_code}</div><div class="flex flex-wrap gap-1.5 mt-1 text-[11px]">${item.note ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${item.note}</span>` : ''}${item.is_admin ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">Yönetici</span>' : `<span class="px-1.5 py-0.5 rounded ${item.device_id ? 'bg-amber-500/15 text-amber-300' : 'bg-sky-500/15 text-sky-300'}">${item.device_id ? 'Cihaza Kilitli' : 'Boşta'}</span><span class="px-1.5 py-0.5 rounded ${item.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${item.is_active ? 'Aktif' : 'Kapalı'}</span>`}</div>`;
           const acts = document.createElement('div'); acts.className = 'flex gap-2';
+          const mon = document.createElement('button'); mon.className = 'px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs'; mon.textContent = 'İzle'; mon.onclick = () => openMonitor(item.key_code, item.note); acts.appendChild(mon);
           const cp = document.createElement('button'); cp.className = 'px-2.5 py-1 rounded-lg bg-[#130d21] text-purple-200 border border-purple-800/50 text-xs'; cp.textContent = 'Kopyala'; cp.onclick = () => copySafe(item.key_code, cp); acts.appendChild(cp);
           if (!item.is_admin) {
             const tg = document.createElement('button'); tg.className = `px-2.5 py-1 rounded-lg text-xs border ${item.is_active ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'}`; tg.textContent = item.is_active ? 'Kapat' : 'Aç';
-            tg.onclick = async () => { tg.disabled = true; await callSupabaseRpc('admin_toggle_key', { p_admin_key: currentActiveKey, p_target_id: item.id, p_active: !item.is_active }); loadAdminKeys(); };
+            tg.onclick = async () => {
+              tg.disabled = true;
+              const willDisable = item.is_active;
+              await callSupabaseRpc('admin_toggle_key', { p_admin_key: currentActiveKey, p_target_id: item.id, p_active: !item.is_active });
+              if (willDisable) {
+                try {
+                  await fetch(`${WORKER_URL}/api/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'telegram' }) });
+                  await fetch(`${WORKER_URL}/api/stop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'discord' }) });
+                } catch (_) {}
+              }
+              loadAdminKeys();
+            };
             acts.appendChild(tg);
           }
           card.appendChild(left); card.appendChild(acts); list.appendChild(card);
