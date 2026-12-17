@@ -457,7 +457,7 @@
         running = true; lockUI(true); setStatus('running', 'Sunucu Başlatılıyor...');
         try {
           const imageObj = await fileToImageObj(imgFile);
-          const payload = JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform, mode: currentMode, tokens, chatIds, delaySec, messages, loopMode: $(`${p}Loop`).checked, randomTag: $(`${p}Tag`).checked, imageObj });
+          const payload = JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform, mode: currentMode, tokens, targets: chatIds, delaySec, messages, loop: $(`${p}Loop`).checked, randomSuffix: $(`${p}Tag`).checked, imageObj });
           const r = await fetch(`${WORKER_URL}/start`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
