@@ -161,10 +161,7 @@
     text-align: center;
   }
 
-  .shake {
-    animation: shakeAnim 0.38s ease-in-out;
-  }
-
+  .shake { animation: shakeAnim 0.38s ease-in-out; }
   @keyframes shakeAnim {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-8px); }
@@ -235,16 +232,8 @@
     display: block;
   }
 
-  .brand-title {
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-
-  .brand-sub {
-    font-size: 11px;
-    color: var(--text-muted);
-  }
+  .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); }
 
   .logout-btn {
     padding: 8px 13px;
@@ -312,11 +301,7 @@
     flex-wrap: wrap;
   }
 
-  .card-title {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-  }
+  .card-title { font-size: 14px; font-weight: 800; letter-spacing: 0.03em; }
 
   .badge {
     font-size: 11px;
@@ -332,7 +317,17 @@
   .badge.wa { background: var(--wa-bg); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.4); }
   .badge.admin { background: var(--admin-bg); color: #cffafe; border: 1px solid rgba(6, 182, 212, 0.4); }
 
-  /* LIMIT WARNING */
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .status-pill.running { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #86efac; }
+
   .limit-warning {
     margin: 10px 0;
     padding: 12px 14px;
@@ -346,13 +341,7 @@
     letter-spacing: 0.02em;
   }
 
-  /* FORM ELEMENTS */
-  .mode-switch {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
+  .mode-switch { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 
   .mode-btn {
     padding: 8px 14px;
@@ -365,25 +354,10 @@
     cursor: pointer;
   }
 
-  .mode-btn.active {
-    background: rgba(168, 85, 247, 0.25);
-    border-color: var(--tg);
-    color: #fff;
-  }
+  .mode-btn.active { background: rgba(168, 85, 247, 0.25); border-color: var(--tg); color: #fff; }
+  .mode-btn.dc-active { background: rgba(234, 179, 8, 0.22); border-color: var(--dc); color: #fef08a; }
 
-  .mode-btn.dc-active {
-    background: rgba(234, 179, 8, 0.22);
-    border-color: var(--dc);
-    color: #fef08a;
-  }
-
-  .field-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-  }
+  .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
 
   .input, .textarea {
     width: 100%;
@@ -397,9 +371,7 @@
     transition: border-color 0.2s;
   }
 
-  .input:focus, .textarea:focus {
-    border-color: #a855f7;
-  }
+  .input:focus, .textarea:focus { border-color: #a855f7; }
 
   .textarea {
     min-height: 82px;
@@ -408,15 +380,8 @@
     font-size: 12px;
   }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  @media (max-width: 600px) {
-    .grid-2 { grid-template-columns: 1fr; }
-  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
 
   .btn {
     padding: 10px 15px;
@@ -427,7 +392,6 @@
     cursor: pointer;
     transition: transform 0.12s, filter 0.2s;
   }
-
   .btn:hover { filter: brightness(1.1); }
   .btn:active { transform: scale(0.97); }
   .btn-tg { background: #7c3aed; color: #fff; }
@@ -437,13 +401,7 @@
   .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
   .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); }
 
-  /* ITEM LISTS */
-  .item-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
-  }
+  .item-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 
   .account-item {
     background: rgba(6, 5, 11, 0.85);
@@ -461,12 +419,7 @@
     flex-wrap: wrap;
   }
 
-  .account-name {
-    font-size: 12px;
-    font-weight: 700;
-    font-family: ui-monospace, monospace;
-    word-break: break-all;
-  }
+  .account-name { font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; word-break: break-all; }
 
   .line-counter {
     font-size: 11px;
@@ -476,18 +429,9 @@
     display: flex;
     justify-content: space-between;
   }
+  .line-warn { color: #fca5a5; }
 
-  .line-warn {
-    color: #fca5a5;
-  }
-
-  /* CHECKBOX OPTIONS */
-  .options-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin: 12px 0;
-  }
+  .options-stack { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
 
   .check-row {
     display: flex;
@@ -498,15 +442,8 @@
     cursor: pointer;
     user-select: none;
   }
+  .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: #a855f7; cursor: pointer; }
 
-  .check-row input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    accent-color: #a855f7;
-    cursor: pointer;
-  }
-
-  /* PHOTO PICKER */
   .photo-box {
     margin-top: 6px;
     padding: 12px;
@@ -514,13 +451,7 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px dashed rgba(168, 85, 247, 0.45);
   }
-
-  .photo-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  .photo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
   .file-label {
     display: inline-block;
@@ -534,11 +465,7 @@
     cursor: pointer;
   }
 
-  .file-hint {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 6px;
-  }
+  .file-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
 
   .photo-preview {
     display: flex;
@@ -549,30 +476,10 @@
     border-radius: 10px;
     background: rgba(0, 0, 0, 0.4);
   }
+  .photo-preview img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); }
+  .photo-name { font-size: 12px; color: #e2e8f0; word-break: break-all; flex: 1; }
 
-  .photo-preview img {
-    width: 48px;
-    height: 48px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .photo-name {
-    font-size: 12px;
-    color: #e2e8f0;
-    word-break: break-all;
-    flex: 1;
-  }
-
-  /* CHIPS FOR TARGET IDS */
-  .chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 10px;
-  }
-
+  .chip-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .chip {
     display: inline-flex;
     align-items: center;
@@ -585,41 +492,31 @@
     font-weight: 600;
     font-family: ui-monospace, monospace;
   }
+  .chip button { background: none; border: none; color: #fca5a5; font-weight: 900; cursor: pointer; font-size: 13px; }
 
-  .chip button {
-    background: none;
-    border: none;
-    color: #fca5a5;
-    font-weight: 900;
-    cursor: pointer;
-    font-size: 13px;
-  }
-
-  /* LOG BOX */
   .log-box {
     margin-top: 12px;
     background: #030206;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     padding: 10px 12px;
-    height: 145px;
+    height: 155px;
     overflow-y: auto;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 11.5px;
     line-height: 1.55;
     color: #cbd5e1;
   }
-
   .log-line { margin-bottom: 3px; }
   .log-time { color: #7c3aed; font-weight: 700; }
+  .log-ok { color: #86efac; }
+  .log-err { color: #fca5a5; }
 
-  /* ADMIN TABLE */
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   th { color: #67e8f9; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-  /* MODAL */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -630,7 +527,6 @@
     padding: 16px;
     z-index: 200;
   }
-
   .modal-card {
     width: 100%;
     max-width: 480px;
@@ -640,7 +536,6 @@
     padding: 18px;
   }
 
-  /* TOAST */
   #toast {
     position: fixed;
     bottom: 20px;
@@ -656,11 +551,7 @@
     z-index: 300;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   }
-  #toast.danger {
-    background: #450a0a;
-    border-color: #ef4444;
-    color: #fecaca;
-  }
+  #toast.danger { background: #450a0a; border-color: #ef4444; color: #fecaca; }
 </style>
 </head>
 <body>
@@ -722,7 +613,6 @@
     <button class="logout-btn" onclick="handleLogout()">Çıkış Yap</button>
   </div>
 
-  <!-- SEKMELER -->
   <div class="tabs">
     <button class="tab-btn active" data-tab="tg" onclick="switchTab('tg')">Telegram</button>
     <button class="tab-btn" data-tab="dc" onclick="switchTab('dc')">Discord</button>
@@ -758,7 +648,10 @@
     <div class="card tg-accent">
       <div class="card-head">
         <div class="card-title" style="color:#e9d5ff;">Hedef Chat ID / Grup ID & Gönderim Ayarları</div>
-        <span class="badge tg" id="tgTargetBadge">0 / 10 Hedef</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="status-pill" id="tgStatusPill">Hazır</span>
+          <span class="badge tg" id="tgTargetBadge">0 / 10 Hedef</span>
+        </div>
       </div>
 
       <div style="display:flex; gap:8px;">
@@ -825,7 +718,10 @@
     <div class="card dc-accent">
       <div class="card-head">
         <div class="card-title" style="color:#fef08a;">Hedef Kanal ID & Gönderim Ayarları</div>
-        <span class="badge dc" id="dcTargetBadge">0 / 10 Kanal</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="status-pill" id="dcStatusPill">Hazır</span>
+          <span class="badge dc" id="dcTargetBadge">0 / 10 Kanal</span>
+        </div>
       </div>
 
       <div style="display:flex; gap:8px;">
@@ -886,7 +782,10 @@
     <div class="card wa-accent">
       <div class="card-head">
         <div class="card-title" style="color:#bbf7d0;">Hedef Grup İsmi (JID Kilitlemeli) & Ayarlar</div>
-        <span class="badge wa" id="waTargetBadge">0 / 10 Grup</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="status-pill" id="waStatusPill">Hazır</span>
+          <span class="badge wa" id="waTargetBadge">0 / 10 Grup</span>
+        </div>
       </div>
 
       <div style="display:flex; gap:8px;">
@@ -966,18 +865,21 @@
 <div id="toast" class="hidden"></div>
 
 <script>
+  const WORKER_URL = 'https://burhan-worker.onrender.com';
   const MAX_ACCOUNTS = 30;
   const MAX_TARGETS = 10;
   const MAX_LINES = 95000;
 
+  const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
+
   const state = {
+    accessKey: '',
     tgMode: 'bot',
     dcMode: 'bot',
     accounts: { tg: [], dc: [], wa: [] },
     targets: { tg: [], dc: [], wa: [] },
     photos: { tg: null, dc: null, wa: null },
-    timers: { tg: null, dc: null, wa: null },
-    indices: { tg: 0, dc: 0, wa: 0 },
+    pollers: { tg: null, dc: null, wa: null },
     keys: [
       { key: 'BT-ADMIN', status: 'Aktif', platform: 'TG / DC / WA' },
       { key: 'BT-VIP-2026', status: 'Aktif', platform: 'Telegram' }
@@ -1020,7 +922,7 @@
     draw();
   })();
 
-  /* ==================== TOAST & LOG ==================== */
+  /* ==================== HELPERS ==================== */
   let toastTimer = null;
   function showToast(msg, isDanger = false) {
     const el = document.getElementById('toast');
@@ -1030,18 +932,33 @@
     toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
   }
 
-  function addLog(plat, msg) {
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function addLog(plat, msg, type = 'info') {
     const box = document.getElementById(plat + 'Log');
     const now = new Date().toLocaleTimeString('tr-TR', { hour12: false });
+    const cls = type === 'success' ? 'log-ok' : (type === 'error' ? 'log-err' : '');
     const div = document.createElement('div');
     div.className = 'log-line';
-    div.innerHTML = `<span class="log-time">[${now}]</span> ${escapeHtml(msg)}`;
+    div.innerHTML = `<span class="log-time">[${now}]</span> <span class="${cls}">${escapeHtml(msg)}</span>`;
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function renderServerLogs(plat, logs) {
+    const box = document.getElementById(plat + 'Log');
+    if (!Array.isArray(logs) || logs.length === 0) return;
+    box.innerHTML = '';
+    for (const entry of [...logs].reverse()) {
+      const cls = entry.type === 'success' ? 'log-ok' : (entry.type === 'error' ? 'log-err' : '');
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML = `<span class="log-time">[${escapeHtml(entry.time)}]</span> <span class="${cls}">${escapeHtml(entry.message)}</span>`;
+      box.appendChild(div);
+    }
+    box.scrollTop = box.scrollHeight;
   }
 
   /* ==================== LOGIN ==================== */
@@ -1061,14 +978,19 @@
       card.classList.add('shake');
       return;
     }
+    state.accessKey = val;
     document.getElementById('activeKeyLabel').textContent = 'Key: ' + val;
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
     renderAdminTable();
+    ['tg', 'dc', 'wa'].forEach(p => {
+      pollStatus(p);
+      startPolling(p);
+    });
   }
 
   function handleLogout() {
-    ['tg', 'dc', 'wa'].forEach(stopBot);
+    ['tg', 'dc', 'wa'].forEach(stopPolling);
     document.getElementById('app').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
   }
@@ -1095,7 +1017,6 @@
     document.getElementById('dcInputLabel').textContent = mode === 'bot' ? 'Discord Bot Token' : 'Discord User Token (Normal Hesap)';
   }
 
-  /* ==================== WARNING HELPER ==================== */
   function triggerLimitWarn(plat, elId) {
     const names = { tg: 'TELEGRAM', dc: 'DİSCORD', wa: 'WHATSAPP' };
     const text = `HOP BİRADER ! ${names[plat]} CAMİASI İLE VS ENMİ VAR ?`;
@@ -1113,10 +1034,7 @@
     const input = document.getElementById(plat + 'TokenInput');
     const val = input.value.trim();
     if (!val) return showToast('Lütfen bilgi giriniz', true);
-
-    if (state.accounts[plat].length >= MAX_ACCOUNTS) {
-      return triggerLimitWarn(plat, plat + 'AccWarn');
-    }
+    if (state.accounts[plat].length >= MAX_ACCOUNTS) return triggerLimitWarn(plat, plat + 'AccWarn');
 
     document.getElementById(plat + 'AccWarn').classList.add('hidden');
     const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
@@ -1124,11 +1042,8 @@
     state.accounts[plat].push({ value: val, mode, pairCode, messages: '' });
     input.value = '';
     renderAccounts(plat);
-    if (plat === 'wa') {
-      addLog('wa', `Eşleştirme kodu üretildi (${val}): ${pairCode}`);
-    } else {
-      addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()}).`);
-    }
+    if (plat === 'wa') addLog('wa', `Eşleştirme kodu üretildi (${val}): ${pairCode}`);
+    else addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()}).`);
   }
 
   function generatePairCode() {
@@ -1199,10 +1114,7 @@
     const input = document.getElementById(plat + 'TargetInput');
     const val = input.value.trim();
     if (!val) return showToast('Lütfen hedef giriniz', true);
-
-    if (state.targets[plat].length >= MAX_TARGETS) {
-      return triggerLimitWarn(plat, plat + 'TargetWarn');
-    }
+    if (state.targets[plat].length >= MAX_TARGETS) return triggerLimitWarn(plat, plat + 'TargetWarn');
 
     document.getElementById(plat + 'TargetWarn').classList.add('hidden');
     state.targets[plat].push(val);
@@ -1231,7 +1143,7 @@
     });
   }
 
-  /* ==================== PHOTO PICKER ==================== */
+  /* ==================== PHOTO PICKER (BASE64) ==================== */
   function togglePhotoBox(plat) {
     const checked = document.getElementById(plat + 'PhotoToggle').checked;
     document.getElementById(plat + 'PhotoBox').classList.toggle('hidden', !checked);
@@ -1240,20 +1152,23 @@
   function handlePhotoSelect(plat, input) {
     const file = input.files && input.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    state.photos[plat] = { name: file.name, url };
-    const prev = document.getElementById(plat + 'PhotoPreview');
-    prev.innerHTML = `
-      <img src="${url}" alt="önizleme">
-      <div class="photo-name">${escapeHtml(file.name)}</div>
-      <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removePhoto('${plat}')">Kaldır</button>
-    `;
-    prev.classList.remove('hidden');
-    addLog(plat, `Fotoğraf seçildi: ${file.name}`);
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const dataUrl = e.target.result;
+      state.photos[plat] = { name: file.name, dataUrl };
+      const prev = document.getElementById(plat + 'PhotoPreview');
+      prev.innerHTML = `
+        <img src="${dataUrl}" alt="önizleme">
+        <div class="photo-name">${escapeHtml(file.name)}</div>
+        <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removePhoto('${plat}')">Kaldır</button>
+      `;
+      prev.classList.remove('hidden');
+      addLog(plat, `Fotoğraf yüklendi: ${file.name}`);
+    };
+    reader.readAsDataURL(file);
   }
 
   function removePhoto(plat) {
-    if (state.photos[plat]?.url) URL.revokeObjectURL(state.photos[plat].url);
     state.photos[plat] = null;
     document.getElementById(plat + 'PhotoInput').value = '';
     const prev = document.getElementById(plat + 'PhotoPreview');
@@ -1261,45 +1176,102 @@
     prev.classList.add('hidden');
   }
 
-  /* ==================== SIMULATION ENGINE ==================== */
-  function startBot(plat) {
-    stopBot(plat, true);
+  /* ==================== LIVE BACKEND CONNECTION ==================== */
+  function startPolling(plat) {
+    stopPolling(plat);
+    state.pollers[plat] = setInterval(() => pollStatus(plat), 2500);
+  }
+
+  function stopPolling(plat) {
+    if (state.pollers[plat]) {
+      clearInterval(state.pollers[plat]);
+      state.pollers[plat] = null;
+    }
+  }
+
+  async function pollStatus(plat) {
+    if (!state.accessKey) return;
+    try {
+      const res = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(state.accessKey)}&platform=${PLAT_API[plat]}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const pill = document.getElementById(plat + 'StatusPill');
+      if (pill) {
+        const label = data.countdownLabel ? `${data.statusLabel} (${data.countdownLabel})` : (data.statusLabel || 'Hazır');
+        pill.textContent = label;
+        pill.classList.toggle('running', Boolean(data.isRunning));
+      }
+      if (Array.isArray(data.logs) && data.logs.length > 0) {
+        renderServerLogs(plat, data.logs);
+      }
+      if (data.alert && data.alert.message) {
+        showToast(data.alert.message, true);
+      }
+    } catch {}
+  }
+
+  async function startBot(plat) {
     if (state.accounts[plat].length === 0) return showToast('Önce en az 1 hesap/token ekleyin!', true);
     if (state.targets[plat].length === 0) return showToast('Önce en az 1 hedef ekleyin!', true);
 
-    const delay = Math.max(1, Number(document.getElementById(plat + 'Delay').value) || 3) * 1000;
-    addLog(plat, `Gönderim başlatıldı (${delay / 1000} sn gecikme).`);
+    const payloadAccounts = state.accounts[plat].map(acc => ({
+      token: acc.value.trim(),
+      mode: acc.mode,
+      messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
+    }));
 
-    state.timers[plat] = setInterval(() => {
-      const acc = state.accounts[plat][state.indices[plat] % state.accounts[plat].length];
-      const tgt = state.targets[plat][state.indices[plat] % state.targets[plat].length];
-      const lines = acc.messages.split('\n').map(s => s.trim()).filter(Boolean);
-      const isLoop = document.getElementById(plat + 'Loop').checked;
-      const isTag = document.getElementById(plat + 'RandomTag').checked;
-      const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
+    if (payloadAccounts.every(a => a.messages.length === 0)) {
+      return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
+    }
 
-      if (lines.length === 0) {
-        addLog(plat, `[${maskToken(acc.value)}] Mesaj listesi boş, atlanıyor...`);
-      } else {
-        if (!isLoop && state.indices[plat] >= lines.length) {
-          addLog(plat, 'Liste bitti (Döngü kapalı). Gönderim durduruldu.');
-          stopBot(plat, true);
-          return;
-        }
-        let msg = lines[state.indices[plat] % lines.length];
-        if (isTag) msg += ` #${Math.floor(10000 + Math.random() * 89999)}`;
-        const photoNote = photoOn ? ` [Fotoğraf ekli: ${state.photos[plat].name}]` : '';
-        addLog(plat, `${maskToken(acc.value)} -> ${tgt}: "${msg}"${photoNote}`);
+    const delaySec = Math.max(1, Number(document.getElementById(plat + 'Delay').value) || 3);
+    const loop = document.getElementById(plat + 'Loop').checked;
+    const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
+    const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
+
+    addLog(plat, 'Render worker sunucusuna bağlanılıyor...');
+
+    try {
+      const res = await fetch(`${WORKER_URL}/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: state.accessKey,
+          platform: PLAT_API[plat],
+          accounts: payloadAccounts,
+          targets: state.targets[plat],
+          delaySec,
+          loop,
+          randomSuffix,
+          imageData: photoOn ? state.photos[plat].dataUrl : '',
+          imageName: photoOn ? state.photos[plat].name : ''
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        addLog(plat, `Başlatma hatası: ${data.error || 'Bilinmeyen hata'}`, 'error');
+        return showToast(data.error || 'Sunucu hatası', true);
       }
-      state.indices[plat]++;
-    }, delay);
+      showToast('7/24 Gönderim başlatıldı!');
+      pollStatus(plat);
+      startPolling(plat);
+    } catch (err) {
+      addLog(plat, `Bağlantı hatası: ${err.message}`, 'error');
+      showToast('Render sunucusuna ulaşılamadı!', true);
+    }
   }
 
-  function stopBot(plat, silent = false) {
-    if (state.timers[plat]) {
-      clearInterval(state.timers[plat]);
-      state.timers[plat] = null;
-      if (!silent) addLog(plat, 'Gönderim durduruldu.');
+  async function stopBot(plat) {
+    try {
+      await fetch(`${WORKER_URL}/stop`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: state.accessKey, platform: PLAT_API[plat] })
+      });
+      showToast('Durdurma komutu gönderildi');
+      pollStatus(plat);
+    } catch (err) {
+      addLog(plat, `Durdurma hatası: ${err.message}`, 'error');
     }
   }
 
