@@ -156,9 +156,10 @@
     background: var(--danger-bg);
     border: 1px solid rgba(239, 68, 68, 0.55);
     color: #fca5a5;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     text-align: center;
+    word-break: break-word;
   }
 
   .shake { animation: shakeAnim 0.38s ease-in-out; }
@@ -675,6 +676,7 @@
           <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
           <div id="tgPhotoPreview" class="photo-preview hidden"></div>
         </div>
+        <label class="check-row"><input type="checkbox" id="tgRandomEmoji"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:10px;">
@@ -738,6 +740,7 @@
           <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
           <div id="dcPhotoPreview" class="photo-preview hidden"></div>
         </div>
+        <label class="check-row"><input type="checkbox" id="dcRandomEmoji"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:10px;">
@@ -795,6 +798,7 @@
           <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
           <div id="waPhotoPreview" class="photo-preview hidden"></div>
         </div>
+        <label class="check-row"><input type="checkbox" id="waRandomEmoji"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:10px;">
@@ -857,6 +861,7 @@
   const MAX_TARGETS = 10;
   const MAX_LINES = 95000;
   const DEFAULT_DELAY_SEC = 3;
+  const RANDOM_EMOJIS = ['🚀', '🔥', '💫', '🏆', '🎁', '🔞', '🔊', '🏴‍☠️'];
 
   const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
 
@@ -979,7 +984,10 @@
     try {
       const url = `${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}&select=*`;
       const res = await fetch(url, { headers: sbHeaders() });
-      if (!res.ok) throw new Error('Supabase bağlantı hatası');
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
       const rows = await res.json();
 
       if (!Array.isArray(rows) || rows.length === 0) {
@@ -1252,6 +1260,7 @@
 
     const loop = document.getElementById(plat + 'Loop').checked;
     const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
+    const randomEmoji = document.getElementById(plat + 'RandomEmoji').checked;
     const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
 
     addLog(plat, 'Render worker sunucusuna bağlanılıyor...');
@@ -1268,6 +1277,8 @@
           delaySec: DEFAULT_DELAY_SEC,
           loop,
           randomSuffix,
+          randomEmoji,
+          randomEmojis: RANDOM_EMOJIS,
           imageData: photoOn ? state.photos[plat].dataUrl : '',
           imageName: photoOn ? state.photos[plat].name : ''
         })
