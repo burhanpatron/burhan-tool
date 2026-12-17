@@ -1,743 +1,1349 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>BURHAN TOOL</title>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BURHAN TOOL" />
-  <meta name="theme-color" content="#09050f" />
-  <link rel="icon" type="image/png" href="IMG_2559.png" />
-  <link rel="apple-touch-icon" href="IMG_2559.png" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .log-scroll::-webkit-scrollbar { width: 6px; }
-    .log-scroll::-webkit-scrollbar-track { background: transparent; }
-    .log-scroll::-webkit-scrollbar-thumb { background: rgba(168,85,247,.35); border-radius: 9999px; }
-    .glass-card { background: linear-gradient(180deg, rgba(19,12,34,.88) 0%, rgba(10,6,19,.94) 100%); box-shadow: 0 24px 60px -15px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.06); }
-    .glass-card-discord { background: linear-gradient(180deg, rgba(24,28,64,.88) 0%, rgba(11,13,29,.95) 100%); box-shadow: 0 24px 60px -15px rgba(88,101,242,.28), inset 0 1px 0 rgba(121,132,255,.25); }
-    .glass-input { box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
-    @keyframes shimmerGlow {
-      0%,100% { text-shadow: 0 0 12px rgba(168,85,247,.55), 0 0 24px rgba(192,132,252,.25); }
-      50% { text-shadow: 0 0 18px rgba(192,132,252,.9), 0 0 32px rgba(88,101,242,.5); }
-    }
-    .neon-title { animation: shimmerGlow 3.2s ease-in-out infinite; }
-    .ambient-orb { transition: background-color .7s ease; }
-  </style>
-</head>
-<body class="relative bg-[#05030a] text-slate-100 min-h-screen antialiased selection:bg-purple-500/30 selection:text-purple-200 overflow-x-hidden">
-  <canvas id="bgParticles" class="pointer-events-none fixed inset-0 -z-10 opacity-65"></canvas>
-  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-    <div id="ambientOrb1" class="ambient-orb absolute -top-32 left-1/2 -translate-x-1/2 w-[36rem] h-[22rem] rounded-full bg-purple-700/25 blur-[120px]"></div>
-    <div id="ambientOrb2" class="ambient-orb absolute bottom-0 right-0 w-[26rem] h-[20rem] rounded-full bg-fuchsia-900/20 blur-[120px]"></div>
-  </div>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BURHAN TOOL</title>
+<style>
+  :root {
+    --bg-main: #050408;
+    --bg-card: rgba(13, 10, 22, 0.86);
+    --bg-input: rgba(7, 5, 13, 0.92);
+    --border: rgba(139, 92, 246, 0.22);
+    --text: #f3f1ff;
+    --text-muted: #9892b5;
 
-  <!-- Access Key Gate -->
-  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-[#05030a] px-4 overflow-y-auto">
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[34rem] h-[24rem] rounded-full bg-purple-700/25 blur-[130px]"></div>
-      <div class="absolute bottom-1/4 right-1/4 w-[24rem] h-[20rem] rounded-full bg-fuchsia-800/20 blur-[120px]"></div>
+    --tg: #a855f7;
+    --tg-bg: rgba(168, 85, 247, 0.14);
+    --dc: #eab308;
+    --dc-bg: rgba(234, 179, 8, 0.14);
+    --wa: #22c55e;
+    --wa-bg: rgba(34, 197, 94, 0.14);
+    --admin: #06b6d4;
+    --admin-bg: rgba(6, 182, 212, 0.14);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.15);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-main);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ==================== ANIMATED NEBULA LOGIN ==================== */
+  #loginScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: #050408;
+    overflow: hidden;
+  }
+
+  .nebula-bg {
+    position: absolute;
+    inset: -15%;
+    background:
+      url('bg.jpg') center/cover no-repeat,
+      radial-gradient(ellipse at 25% 20%, rgba(107, 33, 168, 0.42), transparent 55%),
+      radial-gradient(ellipse at 75% 80%, rgba(76, 29, 149, 0.36), transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(30, 15, 52, 0.8), #050408 75%),
+      linear-gradient(180deg, #120820 0%, #07050c 55%, #030205 100%);
+    animation: nebulaDrift 26s ease-in-out infinite alternate;
+    filter: saturate(1.15) brightness(0.75);
+    z-index: 0;
+  }
+
+  @keyframes nebulaDrift {
+    0% { transform: scale(1) translate(0, 0); }
+    50% { transform: scale(1.08) translate(-2%, -3%); }
+    100% { transform: scale(1.04) translate(2%, 2%); }
+  }
+
+  #starCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .login-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 400px;
+    background: rgba(9, 7, 15, 0.84);
+    border: 1px solid rgba(168, 85, 247, 0.32);
+    border-radius: 22px;
+    padding: 22px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 38px rgba(139, 92, 246, 0.16);
+  }
+
+  .banner-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #08060d;
+    border: 1px solid rgba(168, 85, 247, 0.28);
+    margin-bottom: 18px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .banner-box img, .banner-box svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .login-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #c4b5fd;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .login-input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 13px;
+    border: 1px solid rgba(168, 85, 247, 0.32);
+    background: rgba(5, 4, 10, 0.9);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .login-input:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+  }
+
+  .login-error {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--danger-bg);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .shake {
+    animation: shakeAnim 0.38s ease-in-out;
+  }
+
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .login-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #1e1b4b 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(109, 40, 217, 0.38);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .login-btn:hover { filter: brightness(1.12); }
+  .login-btn:active { transform: scale(0.98); }
+
+  /* ==================== DASHBOARD ==================== */
+  #app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 14px 48px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(12px);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mini {
+    width: 44px;
+    height: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    background: #08060d;
+    flex-shrink: 0;
+  }
+
+  .brand-mini img, .brand-mini svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .logout-btn {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* TABS */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    padding: 12px 8px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(15, 12, 24, 0.85);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active[data-tab="tg"] { background: var(--tg-bg); border-color: var(--tg); color: #e9d5ff; }
+  .tab-btn.active[data-tab="dc"] { background: var(--dc-bg); border-color: var(--dc); color: #fef08a; }
+  .tab-btn.active[data-tab="wa"] { background: var(--wa-bg); border-color: var(--wa); color: #bbf7d0; }
+  .tab-btn.active[data-tab="admin"] { background: var(--admin-bg); border-color: var(--admin); color: #cffafe; }
+
+  @media (max-width: 560px) {
+    .tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* CARDS & SECTIONS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .card.tg-accent { border-color: rgba(168, 85, 247, 0.35); }
+  .card.dc-accent { border-color: rgba(234, 179, 8, 0.35); }
+  .card.wa-accent { border-color: rgba(34, 197, 94, 0.35); }
+  .card.admin-accent { border-color: rgba(6, 182, 212, 0.35); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  .badge.tg { background: var(--tg-bg); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4); }
+  .badge.dc { background: var(--dc-bg); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
+  .badge.wa { background: var(--wa-bg); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.4); }
+  .badge.admin { background: var(--admin-bg); color: #cffafe; border: 1px solid rgba(6, 182, 212, 0.4); }
+
+  /* LIMIT WARNING */
+  .limit-warning {
+    margin: 10px 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(127, 29, 29, 0.42);
+    border: 1.5px solid #ef4444;
+    color: #fecaca;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  /* FORM ELEMENTS */
+  .mode-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .mode-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    background: rgba(168, 85, 247, 0.25);
+    border-color: var(--tg);
+    color: #fff;
+  }
+
+  .mode-btn.dc-active {
+    background: rgba(234, 179, 8, 0.22);
+    border-color: var(--dc);
+    color: #fef08a;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .input, .textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--bg-input);
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input:focus, .textarea:focus {
+    border-color: #a855f7;
+  }
+
+  .textarea {
+    min-height: 82px;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .btn {
+    padding: 10px 15px;
+    border-radius: 11px;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, filter 0.2s;
+  }
+
+  .btn:hover { filter: brightness(1.1); }
+  .btn:active { transform: scale(0.97); }
+  .btn-tg { background: #7c3aed; color: #fff; }
+  .btn-dc { background: #ca8a04; color: #0b0903; }
+  .btn-wa { background: #16a34a; color: #fff; }
+  .btn-admin { background: #0891b2; color: #fff; }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+  .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); }
+
+  /* ITEM LISTS */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .account-item {
+    background: rgba(6, 5, 11, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .account-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .account-name {
+    font-size: 12px;
+    font-weight: 700;
+    font-family: ui-monospace, monospace;
+    word-break: break-all;
+  }
+
+  .line-counter {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c4b5fd;
+    margin-top: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .line-warn {
+    color: #fca5a5;
+  }
+
+  /* CHECKBOX OPTIONS */
+  .options-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .check-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #a855f7;
+    cursor: pointer;
+  }
+
+  /* PHOTO PICKER */
+  .photo-box {
+    margin-top: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(168, 85, 247, 0.45);
+  }
+
+  .photo-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .file-label {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    color: #f3e8ff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .file-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .photo-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .photo-preview img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .photo-name {
+    font-size: 12px;
+    color: #e2e8f0;
+    word-break: break-all;
+    flex: 1;
+  }
+
+  /* CHIPS FOR TARGET IDS */
+  .chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: ui-monospace, monospace;
+  }
+
+  .chip button {
+    background: none;
+    border: none;
+    color: #fca5a5;
+    font-weight: 900;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  /* LOG BOX */
+  .log-box {
+    margin-top: 12px;
+    background: #030206;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    height: 145px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+
+  .log-line { margin-bottom: 3px; }
+  .log-time { color: #7c3aed; font-weight: 700; }
+
+  /* ADMIN TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  th { color: #67e8f9; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 200;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    background: #0d0a16;
+    border: 1px solid var(--admin);
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e1b2e;
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 300;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  }
+  #toast.danger {
+    background: #450a0a;
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== GİRİŞ EKRANI ==================== -->
+<div id="loginScreen">
+  <div class="nebula-bg"></div>
+  <canvas id="starCanvas"></canvas>
+
+  <div class="login-card" id="loginCard">
+    <div class="banner-box" id="loginBannerBox">
+      <img src="banner.jpg" alt="BURHAN TOOL" onerror="this.remove(); document.getElementById('loginBannerSvg').classList.remove('hidden');">
+      <svg id="loginBannerSvg" class="hidden" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="smokeG" cx="50%" cy="45%" r="60%">
+            <stop offset="0%" stop-color="#3a3345" stop-opacity="0.75"/>
+            <stop offset="55%" stop-color="#120e1a" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#050408" stop-opacity="1"/>
+          </radialGradient>
+          <linearGradient id="metalG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#smokeG)"/>
+        <circle cx="320" cy="180" r="145" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+        <path d="M238 148 L254 92 L288 122 L320 74 L352 122 L386 92 L402 148 Z" fill="url(#metalG)" stroke="#fff" stroke-width="2"/>
+        <rect x="242" y="150" width="156" height="14" rx="5" fill="url(#metalG)"/>
+        <text x="320" y="232" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="68" letter-spacing="6" font-style="italic">BURHAN</text>
+        <text x="320" y="286" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="44" letter-spacing="12" font-style="italic">— TOOL —</text>
+      </svg>
     </div>
-    <div class="relative z-10 w-full max-w-md mt-36 sm:mt-44 glass-card backdrop-blur-xl border border-purple-500/35 rounded-3xl px-6 pb-6 pt-14 sm:px-8 sm:pb-8 sm:pt-16 space-y-6 shadow-[0_0_45px_-10px_rgba(168,85,247,0.45)]">
-      <img src="IMG_2647.png" alt="BURHAN TOOL" class="pointer-events-none select-none absolute -top-[196px] sm:-top-[224px] left-1/2 -translate-x-1/2 w-56 sm:w-64 h-auto object-contain z-20 drop-shadow-[0_12px_28px_rgba(0,0,0,0.75)]" />
-      <div class="flex items-center gap-3 pt-1">
-        <div class="w-11 h-11 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 shadow-lg shadow-purple-900/30">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </div>
-        <div>
-          <h2 class="text-lg font-bold tracking-wide text-white neon-title">BURHAN TOOL</h2>
-          <p class="text-xs text-slate-400">Devam etmek için size verilen erişim anahtarını girin.</p>
-        </div>
+
+    <label class="login-label" for="licenseKeyInput">Lisans Anahtarı (Key)</label>
+    <input id="licenseKeyInput" class="login-input" type="text" value="BT-ADMIN" placeholder="Lisans anahtarınızı giriniz..." autocomplete="off">
+    <div id="loginError" class="login-error hidden">Lütfen keyi giriniz</div>
+    <button id="loginBtn" class="login-btn" onclick="handleLogin()">Giriş Yap</button>
+  </div>
+</div>
+
+<!-- ==================== ANA PANEL ==================== -->
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand-row">
+      <div class="brand-mini">
+        <img src="banner.jpg" alt="BT" onerror="this.remove(); document.getElementById('miniBannerSvg').classList.remove('hidden');">
+        <svg id="miniBannerSvg" class="hidden" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+          <rect width="120" height="80" fill="#09070f"/>
+          <path d="M35 32 L42 15 L52 24 L60 11 L68 24 L78 15 L85 32 Z" fill="#e2e8f0"/>
+          <text x="60" y="60" text-anchor="middle" fill="#fff" font-family="Arial Black, sans-serif" font-size="22">BT</text>
+        </svg>
       </div>
       <div>
-        <label for="accessKeyInput" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">Erişim Anahtarı (Key)</label>
-        <input id="accessKeyInput" type="text" autocomplete="off" placeholder="Örn: BT-vN8rK3tY6pM2cX9q" class="w-full rounded-2xl glass-input bg-[#07040e]/90 border border-purple-500/25 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition" />
+        <div class="brand-title">BURHAN TOOL</div>
+        <div class="brand-sub" id="activeKeyLabel">Key: BT-ADMIN</div>
       </div>
-      <div id="authError" class="hidden rounded-xl px-3.5 py-2.5 text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300"></div>
-      <button id="unlockBtn" type="button" class="w-full rounded-xl bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-sm px-5 py-3 transition shadow-lg shadow-purple-600/30">Giriş Yap</button>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()">Çıkış Yap</button>
+  </div>
+
+  <!-- SEKMELER -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tg" onclick="switchTab('tg')">Telegram</button>
+    <button class="tab-btn" data-tab="dc" onclick="switchTab('dc')">Discord</button>
+    <button class="tab-btn" data-tab="wa" onclick="switchTab('wa')">WhatsApp</button>
+    <button class="tab-btn" data-tab="admin" onclick="switchTab('admin')">Key Yönetimi</button>
+  </div>
+
+  <!-- ==================== TELEGRAM PANELİ ==================== -->
+  <div id="panel-tg" class="panel active">
+    <div class="card tg-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları & .txt Mesaj Kuyrukları</div>
+        <span class="badge tg" id="tgCountBadge">0 / 30 Hesap</span>
+      </div>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="tgModeBot" onclick="setTgMode('bot')">Bot Token</button>
+        <button class="mode-btn" id="tgModeUser" onclick="setTgMode('user')">Normal Hesap (Userbot)</button>
+      </div>
+
+      <div id="tgInputArea">
+        <label class="field-label" id="tgInputLabel" for="tgTokenInput">Bot Token (BotFather)</label>
+        <div style="display:flex; gap:8px;">
+          <input id="tgTokenInput" class="input" type="text" placeholder="Örn: 7123456789:AAH...">
+          <button class="btn btn-tg" onclick="addAccount('tg')">Ekle</button>
+        </div>
+      </div>
+
+      <div id="tgAccWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
+      <div id="tgAccountList" class="item-list"></div>
+    </div>
+
+    <div class="card tg-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#e9d5ff;">Hedef Chat ID / Grup ID & Gönderim Ayarları</div>
+        <span class="badge tg" id="tgTargetBadge">0 / 10 Hedef</span>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <input id="tgTargetInput" class="input" type="text" placeholder="Örn: -1001234567890 veya @grupadi">
+        <button class="btn btn-tg" onclick="addTarget('tg')">Ekle</button>
+      </div>
+
+      <div id="tgTargetWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
+      <div id="tgTargetList" class="chip-list"></div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div>
+          <label class="field-label" for="tgDelay">Gecikme (Saniye)</label>
+          <input id="tgDelay" class="input" type="number" min="1" value="3">
+        </div>
+      </div>
+
+      <div class="options-stack">
+        <label class="check-row"><input type="checkbox" id="tgRandomTag"> Rastgele #etiket ekle</label>
+        <label class="check-row"><input type="checkbox" id="tgLoop" checked> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="tgPhotoToggle" onchange="togglePhotoBox('tg')"> Fotoğraf ekle (Galeriden seç)</label>
+        <div id="tgPhotoBox" class="photo-box hidden">
+          <div class="photo-controls">
+            <label class="file-label" for="tgPhotoInput">Galeriden Fotoğraf Seç</label>
+            <input id="tgPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('tg', this)">
+          </div>
+          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
+          <div id="tgPhotoPreview" class="photo-preview hidden"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-tg" onclick="startBot('tg')">Gönderimi Başlat</button>
+        <button class="btn btn-danger" onclick="stopBot('tg')">Durdur</button>
+      </div>
+
+      <div id="tgLog" class="log-box"></div>
     </div>
   </div>
 
-  <div id="appShell" class="hidden max-w-3xl mx-auto px-4 py-6 sm:py-10">
-    <header class="flex items-center justify-between gap-3 mb-6">
-      <div class="flex items-center gap-3 min-w-0">
-        <img src="IMG_2559.png" alt="BURHAN TOOL" onerror="this.style.display='none';document.getElementById('fallbackLogo').classList.remove('hidden');" class="w-12 h-12 rounded-2xl object-cover border border-purple-400/40 shadow-lg shadow-purple-900/40 shrink-0" />
-        <div id="fallbackLogo" class="hidden w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-400/40 flex items-center justify-center text-purple-300 shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl font-bold tracking-wide text-white neon-title">BURHAN TOOL</h1>
-          <p class="text-[11px] sm:text-xs text-purple-300/80 truncate">İYİ İNAT BİLEK VS LER ( ARAMIZDA KALSIN BEN SENİ TUTUYORUM XD &lt;3 )</p>
-        </div>
+  <!-- ==================== DISCORD PANELİ ==================== -->
+  <div id="panel-dc" class="panel">
+    <div class="card dc-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#fef08a;">Discord Tokenler & .txt Mesaj Kuyrukları</div>
+        <span class="badge dc" id="dcCountBadge">0 / 30 Token</span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>7/24 Aktif
-        </span>
-        <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#130d21] text-purple-200 border border-purple-800/50">
-          <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="statusText">Hazır</span>
-        </span>
-        <button id="logoutBtn" type="button" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#130d21] hover:bg-purple-900/40 text-slate-300 border border-purple-800/50 transition">Çıkış</button>
-      </div>
-    </header>
 
-    <div id="platformTabsGrid" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl glass-card backdrop-blur-xl border border-purple-500/20 mb-5">
-      <button id="tabTelegram" type="button" class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition bg-purple-600 text-white shadow-lg shadow-purple-600/30">Telegram</button>
-      <button id="tabDiscord" type="button" class="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40">Discord</button>
-      <button id="tabAdmin" type="button" class="hidden flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-purple-200 hover:bg-purple-950/40">Key Yönetimi</button>
+      <div class="mode-switch">
+        <button class="mode-btn dc-active" id="dcModeBot" onclick="setDcMode('bot')">Bot Token</button>
+        <button class="mode-btn" id="dcModeUser" onclick="setDcMode('user')">Normal Hesap (User Token)</button>
+      </div>
+
+      <label class="field-label" id="dcInputLabel" for="dcTokenInput">Discord Bot Token</label>
+      <div style="display:flex; gap:8px;">
+        <input id="dcTokenInput" class="input" type="text" placeholder="Token yapıştırınız...">
+        <button class="btn btn-dc" onclick="addAccount('dc')">Ekle</button>
+      </div>
+
+      <div id="dcAccWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
+      <div id="dcAccountList" class="item-list"></div>
     </div>
 
-    <main id="telegramPanel" class="glass-card backdrop-blur-xl border border-purple-500/25 rounded-3xl p-5 sm:p-7 space-y-5"></main>
-    <main id="discordPanel" class="hidden glass-card-discord backdrop-blur-xl border border-[#5865F2]/50 rounded-3xl p-5 sm:p-7 space-y-5"></main>
+    <div class="card dc-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#fef08a;">Hedef Kanal ID & Gönderim Ayarları</div>
+        <span class="badge dc" id="dcTargetBadge">0 / 10 Kanal</span>
+      </div>
 
-    <main id="adminPanel" class="hidden glass-card backdrop-blur-xl border border-purple-500/25 rounded-3xl p-5 sm:p-7 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div style="display:flex; gap:8px;">
+        <input id="dcTargetInput" class="input" type="text" placeholder="Örn: 123456789012345678">
+        <button class="btn btn-dc" onclick="addTarget('dc')">Ekle</button>
+      </div>
+
+      <div id="dcTargetWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
+      <div id="dcTargetList" class="chip-list"></div>
+
+      <div class="grid-2" style="margin-top:14px;">
         <div>
-          <h2 class="text-base font-bold text-white">Key Yönetimi (Admin)</h2>
-          <p class="text-xs text-slate-400">Yeni tek cihazlık rastgele key üretin, izleyin veya keyi anında kapatın.</p>
-        </div>
-        <button id="refreshKeysBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#130d21] hover:bg-purple-900/40 text-purple-200 border border-purple-800/50 text-xs font-medium transition">Listeyi Yenile</button>
-      </div>
-      <div class="bg-[#06040b]/80 border border-purple-900/40 rounded-xl p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input id="newKeyNote" type="text" placeholder="Kime verilecek? (Örn: Ahmet...)" class="flex-1 rounded-xl bg-[#0b0714] border border-purple-900/40 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50" />
-          <button id="createKeyBtn" type="button" class="rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm px-5 py-2.5 transition">Rastgele Key Üret</button>
-        </div>
-        <div id="createdKeyBox" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 flex flex-wrap items-center justify-between gap-2">
-          <div><div class="text-[11px] text-emerald-300/80">Yeni Key Hazır:</div><div id="createdKeyValue" class="text-sm font-mono font-bold text-emerald-300 select-all"></div></div>
-          <button id="copyCreatedKeyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 text-xs font-semibold">Kopyala</button>
-        </div>
-        <div id="adminAlertBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs border"></div>
-      </div>
-
-      <!-- Canlı İzleme Modal / Paneli (Token & Chat ID Gizli) -->
-      <div id="adminMonitorBox" class="hidden rounded-2xl bg-[#07040e]/95 border border-sky-500/40 p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold text-sky-300" id="monTitle">Canlı İzleme</div>
-            <div class="text-[11px] text-slate-400">Token ve Chat ID gizlidir — sadece durum, ilerleme ve mesaj/log akışı gösterilir.</div>
-          </div>
-          <button id="monCloseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">Kapat</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-xl bg-black/40 border border-purple-500/20 p-3 space-y-1.5">
-            <div class="flex justify-between items-center text-xs"><span class="font-semibold text-purple-300">Telegram</span><span id="monTgState" class="text-[11px] text-slate-400">Bekliyor</span></div>
-            <div id="monTgProg" class="text-[11px] text-slate-300"></div>
-            <div id="monTgLogs" class="log-scroll h-32 overflow-y-auto text-[11px] font-mono space-y-1 text-slate-300 bg-[#05030a] rounded-lg p-2"></div>
-          </div>
-          <div class="rounded-xl bg-black/40 border border-[#5865F2]/30 p-3 space-y-1.5">
-            <div class="flex justify-between items-center text-xs"><span class="font-semibold text-[#99AAFF]">Discord</span><span id="monDcState" class="text-[11px] text-slate-400">Bekliyor</span></div>
-            <div id="monDcProg" class="text-[11px] text-slate-300"></div>
-            <div id="monDcLogs" class="log-scroll h-32 overflow-y-auto text-[11px] font-mono space-y-1 text-slate-300 bg-[#05030a] rounded-lg p-2"></div>
-          </div>
+          <label class="field-label" for="dcDelay">Gecikme (Saniye)</label>
+          <input id="dcDelay" class="input" type="number" min="1" value="3">
         </div>
       </div>
 
-      <div id="adminKeysList" class="space-y-2 max-h-80 overflow-y-auto log-scroll pr-1"><div class="text-xs text-slate-500">Yükleniyor...</div></div>
-    </main>
+      <div class="options-stack">
+        <label class="check-row"><input type="checkbox" id="dcRandomTag"> Rastgele #etiket ekle</label>
+        <label class="check-row"><input type="checkbox" id="dcLoop" checked> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="dcPhotoToggle" onchange="togglePhotoBox('dc')"> Fotoğraf ekle (Galeriden seç)</label>
+        <div id="dcPhotoBox" class="photo-box hidden" style="border-color: rgba(234,179,8,0.45);">
+          <div class="photo-controls">
+            <label class="file-label" style="background:rgba(234,179,8,0.2); border-color:rgba(234,179,8,0.5); color:#fef08a;" for="dcPhotoInput">Galeriden Fotoğraf Seç</label>
+            <input id="dcPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('dc', this)">
+          </div>
+          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
+          <div id="dcPhotoPreview" class="photo-preview hidden"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-dc" onclick="startBot('dc')">Gönderimi Başlat</button>
+        <button class="btn btn-danger" onclick="stopBot('dc')">Durdur</button>
+      </div>
+
+      <div id="dcLog" class="log-box"></div>
+    </div>
   </div>
 
-  <script>
-    const SUPABASE_URL = 'https://umbdtlrknqqxcxqmzdjv.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
-    const WORKER_URL = 'https://burhan-worker.onrender.com';
-    const MAX_TOKENS = 30, MAX_USER_TOKENS = 10, MAX_CHATS = 10;
-    const TG_LIMIT_MSG = 'HOP BİRADER ! TELEGRAM CAMİASI İLEMİ VS DESİN ?';
-    const DC_LIMIT_MSG = 'HOP BİRADER ! DİSCORD CAMİASI İLEMİ VS DESİN ?';
+  <!-- ==================== WHATSAPP PANELİ ==================== -->
+  <div id="panel-wa" class="panel">
+    <div class="card wa-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme & Hesaplar</div>
+        <span class="badge wa" id="waCountBadge">0 / 30 Hesap</span>
+      </div>
 
-    let currentActiveKey = '', isCurrentAdmin = false;
-    let keyWatchTimer = null;
-    let monTimer = null, monTargetKey = '';
-    const controllers = {};
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input id="waTokenInput" class="input" style="flex:1; min-width:190px;" type="text" placeholder="Telefon No (Örn: 905551234567)">
+        <button class="btn btn-wa" onclick="addAccount('wa')">Kod Al & Ekle</button>
+      </div>
 
-    const $ = (id) => document.getElementById(id);
-    function getDeviceId() {
-      try {
-        let id = localStorage.getItem('burhan_tool_device_id');
-        if (!id) {
-          id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'dev-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-          localStorage.setItem('burhan_tool_device_id', id);
-        }
-        return id;
-      } catch (_) { return 'dev-' + Date.now().toString(36); }
-    }
-    function clampDelay(v) { return Number.isNaN(v) ? 1 : Math.min(1000, Math.max(1, v)); }
-    function fileToImageObj(file) {
-      return new Promise((res, rej) => {
-        if (!file) return res(null);
-        const r = new FileReader();
-        r.onload = () => { const s = String(r.result || ''); res({ base64: s.includes(',') ? s.split(',')[1] : s, name: file.name || 'img.png', mime: file.type || 'image/png' }); };
-        r.onerror = () => rej(new Error('Görsel okunamadı.'));
-        r.readAsDataURL(file);
-      });
-    }
-    async function safeJson(r) {
-      const txt = await r.text();
-      try { return JSON.parse(txt); }
-      catch (_) { return { ok: false, error: txt ? txt.slice(0, 180) : `Boş yanıt (${r.status})` }; }
-    }
-    async function callSupabaseRpc(fn, body) {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY }, body: JSON.stringify(body) });
-      if (!r.ok) throw new Error(`Sunucu hatası (${r.status})`);
-      return await safeJson(r);
-    }
-    function setStatus(state, label) {
-      $('statusText').textContent = label;
-      $('statusDot').className = 'w-2 h-2 rounded-full ' + (state === 'running' ? 'bg-purple-400 animate-pulse' : state === 'done' ? 'bg-emerald-400' : state === 'stopped' ? 'bg-amber-400' : 'bg-slate-400');
-    }
+      <div id="waAccWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
+      <div id="waAccountList" class="item-list"></div>
+    </div>
 
-    function buildPlatformPanel(cfg) {
-      const {
-        id, platform, isDiscord, limitMsg,
-        botTabLabel, userTabLabel,
-        tokenLabel, tokenPh,
-        userTokenLabel, userTokenPh,
-        chatLabel, chatPh, note
-      } = cfg;
-      const root = $(id);
-      const border = isDiscord ? 'border-[#5865F2]/35' : 'border-purple-500/20';
-      const panelBg = isDiscord ? 'bg-[#0B0D1D]/90' : 'bg-[#07040e]/90';
-      const badgeText = isDiscord ? 'text-[#99AAFF]' : 'text-purple-300';
-      const btnSoft = isDiscord ? 'bg-[#5865F2]/20 hover:bg-[#5865F2]/35 text-[#B5C1FF] border-[#5865F2]/45' : 'bg-purple-600/20 hover:bg-purple-600/35 text-purple-200 border-purple-500/35';
-      const btnMain = isDiscord ? 'bg-[#5865F2] hover:bg-[#4752C4]' : 'bg-purple-600 hover:bg-purple-500';
-      const activeSubCls = isDiscord ? 'bg-[#5865F2] text-white shadow-lg shadow-[#5865F2]/30' : 'bg-purple-600 text-white shadow-lg shadow-purple-600/30';
-      const inactiveSubCls = 'text-slate-400 hover:text-slate-200 hover:bg-white/5';
-      const accent = isDiscord ? 'accent-[#5865F2]' : 'accent-purple-500';
-      const barCol = isDiscord ? 'bg-[#5865F2]' : 'bg-purple-500';
-      const checkCol = isDiscord ? 'text-[#C9D2FF]' : 'text-purple-200';
-      const p = platform;
+    <div class="card wa-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#bbf7d0;">Hedef Grup İsmi (JID Kilitlemeli) & Ayarlar</div>
+        <span class="badge wa" id="waTargetBadge">0 / 10 Grup</span>
+      </div>
 
-      root.innerHTML = `
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/35 border ${border}">
-          <button id="${p}ModeBot" type="button" class="rounded-xl py-2 px-3 text-xs font-semibold transition ${activeSubCls}">${botTabLabel}</button>
-          <button id="${p}ModeUser" type="button" class="rounded-xl py-2 px-3 text-xs font-semibold transition ${inactiveSubCls}">${userTabLabel}</button>
-        </div>
+      <div style="display:flex; gap:8px;">
+        <input id="waTargetInput" class="input" type="text" placeholder="Grup ismini yazınız (Örn: VIP Sohbet)">
+        <button class="btn btn-wa" onclick="addTarget('wa')">Ekle</button>
+      </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <div class="rounded-xl bg-black/30 border ${border} px-3 py-2 text-center"><div id="${p}HudBotsLbl" class="text-[10px] uppercase tracking-wider text-slate-400">Aktif Bot</div><div id="${p}HudBots" class="text-sm font-bold text-white mt-0.5">1</div></div>
-          <div class="rounded-xl bg-black/30 border ${border} px-3 py-2 text-center"><div class="text-[10px] uppercase tracking-wider text-slate-400">Hedef</div><div id="${p}HudChats" class="text-sm font-bold text-white mt-0.5">1</div></div>
-          <div class="rounded-xl bg-black/30 border ${border} px-3 py-2 text-center"><div class="text-[10px] uppercase tracking-wider text-slate-400">Gönderim</div><div id="${p}HudSent" class="text-sm font-bold text-emerald-400 mt-0.5">0</div></div>
-        </div>
+      <div id="waTargetWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
+      <div id="waTargetList" class="chip-list"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-          <div id="${p}BotSection" class="space-y-2">
-            <div class="flex justify-between"><label class="text-xs font-medium uppercase tracking-wider text-slate-400">${tokenLabel}</label><span id="${p}TokCnt" class="text-[11px] font-medium ${badgeText}">1 / 30</span></div>
-            <div id="${p}TokList" class="space-y-2"></div>
-            <button id="${p}AddTok" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition disabled:opacity-40 ${btnSoft}">+ Ekle</button>
-            <div id="${p}TokLim" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
-          </div>
-
-          <div id="${p}UserSection" class="hidden space-y-2">
-            <div class="flex justify-between"><label class="text-xs font-medium uppercase tracking-wider text-slate-400">${userTokenLabel}</label><span id="${p}UTokCnt" class="text-[11px] font-medium ${badgeText}">1 / 10</span></div>
-            <div id="${p}UTokList" class="space-y-2"></div>
-            <button id="${p}AddUTok" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition disabled:opacity-40 ${btnSoft}">+ Ekle</button>
-            <div id="${p}UTokLim" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex justify-between"><label class="text-xs font-medium uppercase tracking-wider text-slate-400">${chatLabel}</label><span id="${p}ChatCnt" class="text-[11px] font-medium ${badgeText}">1 / 10</span></div>
-            <div id="${p}ChatList" class="space-y-2"></div>
-            <button id="${p}AddChat" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition disabled:opacity-40 ${btnSoft}">+ Ekle</button>
-            <div id="${p}ChatLim" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300"></div>
-          </div>
-        </div>
-
-        <div class="${panelBg} border ${border} rounded-xl p-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
-            <div><label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Bekleme Süresi (1 – 1000 Saniye)</label><p class="text-xs text-slate-500 mt-0.5">Her mesajdan sonra beklenecek süre.</p></div>
-            <div class="flex items-center gap-2"><input id="${p}Delay" type="number" min="1" max="1000" value="5" class="w-24 rounded-lg bg-black/40 border ${border} px-3 py-1.5 text-sm font-semibold text-center ${badgeText}" /><span class="text-xs text-slate-400">sn</span></div>
-          </div>
-          <input id="${p}Slider" type="range" min="1" max="1000" value="5" class="w-full h-2 bg-white/10 rounded-lg cursor-pointer ${accent}" />
-        </div>
-
+      <div class="grid-2" style="margin-top:14px;">
         <div>
-          <div class="flex flex-wrap justify-between gap-2 mb-1.5">
-            <label class="text-xs font-medium uppercase tracking-wider text-slate-400">Gidecek Mesajlar (Her satır 1 mesaj)</label>
-            <div class="flex items-center gap-2"><span class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 ${badgeText} border ${border}">SINIR : 95000</span><span id="${p}MsgCnt" class="text-xs px-2 py-0.5 rounded-md ${panelBg} ${badgeText} border ${border}">0 / 95.000 mesaj</span></div>
-          </div>
-          <textarea id="${p}Msgs" rows="6" placeholder="Birinci mesaj&#10;İkinci mesaj..." class="w-full rounded-2xl glass-input ${panelBg} border ${border} px-3.5 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40 resize-y"></textarea>
-          <p class="text-xs text-slate-500 mt-1">${note}</p>
-          <div class="mt-3 flex flex-col sm:flex-row gap-3">
-            <label class="inline-flex items-center gap-2 text-xs ${checkCol} cursor-pointer"><input id="${p}Loop" type="checkbox" checked class="w-4 h-4 ${accent}" />Döngüye al (bitince başa dön)</label>
-            <label class="inline-flex items-center gap-2 text-xs ${checkCol} cursor-pointer"><input id="${p}Tag" type="checkbox" class="w-4 h-4 ${accent}" />Mesaj sonuna rastgele kod ekle (Örn: #82901)</label>
-          </div>
-          <div class="mt-2.5">
-            <label class="inline-flex items-center gap-2 text-xs ${checkCol} cursor-pointer"><input id="${p}ImgChk" type="checkbox" class="w-4 h-4 ${accent}" />Görselle yanıt</label>
-            <div id="${p}ImgBox" class="hidden mt-2 rounded-2xl ${panelBg} border ${border} p-3 space-y-2.5">
-              <input id="${p}ImgUrl" type="url" autocomplete="off" placeholder="Görsel Linki (URL) — Örn: https://i.imgur.com/ornek.jpg" class="w-full rounded-xl bg-black/40 border ${border} px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40" />
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${btnSoft}">Dosyalardan Görsel Ekle<input id="${p}ImgIn" type="file" accept="image/*" class="hidden" /></label>
-                <button id="${p}ImgClr" type="button" class="px-3 py-2 rounded-xl bg-slate-800/70 text-slate-300 text-xs">Temizle</button>
-                <span id="${p}ImgName" class="text-xs ${badgeText} truncate max-w-[14rem]"></span>
-              </div>
-              <p class="text-[11px] text-slate-400">Aktif sunucu şu an <strong>Görsel Linki (URL)</strong> ile anında gönderim yapar.</p>
-            </div>
-          </div>
+          <label class="field-label" for="waDelay">Gecikme (Saniye)</label>
+          <input id="waDelay" class="input" type="number" min="1" value="5">
         </div>
+      </div>
 
-        <div id="${p}Alert" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <button id="${p}Start" type="button" class="flex-1 rounded-xl ${btnMain} text-white font-semibold text-sm px-5 py-3 transition disabled:opacity-50">Gönderimi Başlat</button>
-          <button id="${p}Stop" type="button" disabled class="sm:w-40 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-sm px-4 py-3 transition disabled:opacity-40">Durdur</button>
+      <div class="options-stack">
+        <label class="check-row"><input type="checkbox" id="waRandomTag"> Rastgele #etiket ekle</label>
+        <label class="check-row"><input type="checkbox" id="waLoop" checked> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="waPhotoToggle" onchange="togglePhotoBox('wa')"> Fotoğraf ekle (Galeriden seç)</label>
+        <div id="waPhotoBox" class="photo-box hidden" style="border-color: rgba(34,197,94,0.45);">
+          <div class="photo-controls">
+            <label class="file-label" style="background:rgba(34,197,94,0.2); border-color:rgba(34,197,94,0.5); color:#bbf7d0;" for="waPhotoInput">Galeriden Fotoğraf Seç</label>
+            <input id="waPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('wa', this)">
+          </div>
+          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
+          <div id="waPhotoPreview" class="photo-preview hidden"></div>
         </div>
+      </div>
 
-        <div id="${p}ProgSec" class="hidden space-y-2">
-          <div class="flex justify-between text-xs text-slate-400"><span id="${p}ProgLbl">0 / 0 mesaj</span><span id="${p}CdLbl" class="${badgeText} font-medium"></span></div>
-          <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div id="${p}ProgBar" class="h-full ${barCol} transition-all duration-300 rounded-full" style="width:0%"></div></div>
-        </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-wa" onclick="startBot('wa')">Gönderimi Başlat</button>
+        <button class="btn btn-danger" onclick="stopBot('wa')">Durdur</button>
+      </div>
 
-        <section class="pt-2 border-t ${border}">
-          <div class="flex justify-between mb-2"><h2 class="text-xs font-medium uppercase tracking-wider text-slate-400">İşlem Kaydı (7/24 Sunucu)</h2><button id="${p}ClrLog" type="button" class="text-xs text-slate-500 hover:text-slate-300">Kaydı Temizle</button></div>
-          <div class="rounded-2xl glass-input ${panelBg} border ${border} overflow-hidden"><div id="${p}Log" class="log-scroll h-44 overflow-y-auto p-3 space-y-1.5 text-xs font-mono"><div class="text-slate-500">Henüz işlem başlatılmadı.</div></div></div>
-        </section>`;
+      <div id="waLog" class="log-box"></div>
+    </div>
+  </div>
 
-      let currentMode = 'bot';
-      const inCls = `w-full rounded-2xl glass-input ${panelBg} border ${border} px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40`;
+  <!-- ==================== KEY YÖNETİMİ (ADMIN) ==================== -->
+  <div id="panel-admin" class="panel">
+    <div class="card admin-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#cffafe;">Lisans Key Yönetimi & Canlı İzleme</div>
+        <button class="btn btn-admin" onclick="createDemoKey()">+ Yeni Key Oluştur</button>
+      </div>
 
-      function makeList(listEl, addBtn, cntEl, limEl, max, secret, placeholderText, numbered) {
-        const upd = () => { cntEl.textContent = `${listEl.children.length} / ${max}`; updateHud(); };
-        function add(val = '') {
-          if (listEl.children.length >= max) { limEl.textContent = limitMsg; limEl.classList.remove('hidden'); return; }
-          limEl.classList.add('hidden');
-          const row = document.createElement('div'); row.className = 'flex items-center gap-2';
-          const wrap = document.createElement('div'); wrap.className = 'relative flex-1';
-          const inp = document.createElement('input');
-          inp.type = secret ? 'password' : 'text'; inp.autocomplete = 'off'; inp.value = val;
-          inp.placeholder = numbered ? `${placeholderText} ${listEl.children.length + 1}` : placeholderText;
-          inp.className = secret ? `${inCls} pr-10` : inCls;
-          wrap.appendChild(inp);
-          if (secret) {
-            const eye = document.createElement('button'); eye.type = 'button'; eye.textContent = '◉';
-            eye.className = 'absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-300 text-xs';
-            eye.onclick = () => { inp.type = inp.type === 'password' ? 'text' : 'password'; };
-            wrap.appendChild(eye);
-          }
-          row.appendChild(wrap);
-          if (listEl.children.length > 0) {
-            const del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
-            del.className = 'w-8 h-9 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold shrink-0';
-            del.onclick = () => {
-              row.remove(); limEl.classList.add('hidden');
-              if (numbered) Array.from(listEl.querySelectorAll('input')).forEach((i, k) => i.placeholder = `${placeholderText} ${k + 1}`);
-              upd();
-            };
-            row.appendChild(del);
-          }
-          listEl.appendChild(row); upd();
-        }
-        addBtn.onclick = () => add('');
-        return {
-          init: (arr) => { listEl.innerHTML = ''; (Array.isArray(arr) && arr.length ? arr.slice(0, max) : ['']).forEach(add); },
-          vals: () => Array.from(listEl.querySelectorAll('input')).map(i => i.value.trim()).filter(Boolean),
-          raw: () => Array.from(listEl.querySelectorAll('input')).map(i => i.value.trim()),
-          lock: (l) => { addBtn.disabled = l; listEl.querySelectorAll('input,button').forEach(e => e.disabled = l); },
-          count: () => listEl.children.length
-        };
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Durum</th>
+              <th>Aktif Platform</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- İZLE MODALI -->
+<div id="monitorModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="card-head">
+      <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme</div>
+      <button class="btn btn-ghost" onclick="closeMonitor()">Kapat</button>
+    </div>
+    <div id="monitorBody" style="font-size:13px; color:#e2e8f0; line-height:1.7;"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+  const MAX_ACCOUNTS = 30;
+  const MAX_TARGETS = 10;
+  const MAX_LINES = 95000;
+
+  const state = {
+    tgMode: 'bot',
+    dcMode: 'bot',
+    accounts: { tg: [], dc: [], wa: [] },
+    targets: { tg: [], dc: [], wa: [] },
+    photos: { tg: null, dc: null, wa: null },
+    timers: { tg: null, dc: null, wa: null },
+    indices: { tg: 0, dc: 0, wa: 0 },
+    keys: [
+      { key: 'BT-ADMIN', status: 'Aktif', platform: 'TG / DC / WA' },
+      { key: 'BT-VIP-2026', status: 'Aktif', platform: 'Telegram' }
+    ]
+  };
+
+  /* ==================== STARS CANVAS ==================== */
+  (function initStars() {
+    const canvas = document.getElementById('starCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 180 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        speed: Math.random() * 0.28 + 0.06,
+        alpha: Math.random() * 0.75 + 0.25,
+        color: Math.random() > 0.7 ? '#c4b5fd' : '#ffffff'
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.y -= s.speed;
+        if (s.y < -4) { s.y = canvas.height + 4; s.x = Math.random() * canvas.width; }
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+  })();
 
-      const sk = isDiscord ? 'dc_sender_' : 'tg_sender_';
-      const tokM = makeList($(`${p}TokList`), $(`${p}AddTok`), $(`${p}TokCnt`), $(`${p}TokLim`), MAX_TOKENS, true, tokenPh, true);
-      const uTokM = makeList($(`${p}UTokList`), $(`${p}AddUTok`), $(`${p}UTokCnt`), $(`${p}UTokLim`), MAX_USER_TOKENS, true, userTokenPh, false);
-      const chatM = makeList($(`${p}ChatList`), $(`${p}AddChat`), $(`${p}ChatCnt`), $(`${p}ChatLim`), MAX_CHATS, false, chatPh, true);
-      const delayEl = $(`${p}Delay`), sliderEl = $(`${p}Slider`), msgsEl = $(`${p}Msgs`);
-      const alertEl = $(`${p}Alert`), startBtn = $(`${p}Start`), stopBtn = $(`${p}Stop`);
-      const logEl = $(`${p}Log`), progSec = $(`${p}ProgSec`), progBar = $(`${p}ProgBar`), progLbl = $(`${p}ProgLbl`), cdLbl = $(`${p}CdLbl`);
-      const imgChk = $(`${p}ImgChk`), imgUrl = $(`${p}ImgUrl`), imgIn = $(`${p}ImgIn`), imgName = $(`${p}ImgName`);
+  /* ==================== TOAST & LOG ==================== */
+  let toastTimer = null;
+  function showToast(msg, isDanger = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = isDanger ? 'danger' : '';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
 
-      function updateHud() {
-        const hb = $(`${p}HudBots`), hl = $(`${p}HudBotsLbl`), hc = $(`${p}HudChats`);
-        if (hl) hl.textContent = currentMode === 'bot' ? 'Aktif Bot' : 'Aktif Hesap';
-        if (hb) hb.textContent = currentMode === 'bot' ? tokM.count() : uTokM.count();
-        if (hc) hc.textContent = chatM.count();
-      }
+  function addLog(plat, msg) {
+    const box = document.getElementById(plat + 'Log');
+    const now = new Date().toLocaleTimeString('tr-TR', { hour12: false });
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="log-time">[${now}]</span> ${escapeHtml(msg)}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
 
-      function setMode(mode) {
-        currentMode = mode;
-        const isBot = mode === 'bot';
-        $(`${p}ModeBot`).className = `rounded-xl py-2 px-3 text-xs font-semibold transition ${isBot ? activeSubCls : inactiveSubCls}`;
-        $(`${p}ModeUser`).className = `rounded-xl py-2 px-3 text-xs font-semibold transition ${!isBot ? activeSubCls : inactiveSubCls}`;
-        $(`${p}BotSection`).classList.toggle('hidden', !isBot);
-        $(`${p}UserSection`).classList.toggle('hidden', isBot);
-        updateHud();
-      }
-      $(`${p}ModeBot`).onclick = () => setMode('bot');
-      $(`${p}ModeUser`).onclick = () => setMode('user');
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
 
-      function parseMsgs() { return msgsEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 95000); }
-      function updMsgCnt() { $(`${p}MsgCnt`).textContent = `${parseMsgs().length.toLocaleString('tr-TR')} / 95.000 mesaj`; }
-      function showAlert(msg, type = 'error') {
-        alertEl.textContent = msg;
-        alertEl.className = 'rounded-xl px-4 py-3 text-sm border ' + (type === 'error' ? 'bg-rose-500/10 border-rose-500/30 text-rose-300' : type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-purple-500/10 border-purple-500/30 text-purple-300');
-        alertEl.classList.remove('hidden');
-      }
-      function lockUI(l) {
-        tokM.lock(l); uTokM.lock(l); chatM.lock(l); delayEl.disabled = l; sliderEl.disabled = l;
-        msgsEl.disabled = l; imgChk.disabled = l; imgUrl.disabled = l; imgIn.disabled = l;
-        startBtn.disabled = l; stopBtn.disabled = !l;
-        $(`${p}ModeBot`).disabled = l; $(`${p}ModeUser`).disabled = l;
-      }
+  /* ==================== LOGIN ==================== */
+  const keyInput = document.getElementById('licenseKeyInput');
+  const loginError = document.getElementById('loginError');
+  keyInput.addEventListener('input', () => loginError.classList.add('hidden'));
+  keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
 
-      try {
-        tokM.init(JSON.parse(localStorage.getItem(sk + 'tokens') || 'null'));
-        uTokM.init(JSON.parse(localStorage.getItem(sk + 'user_tokens') || 'null'));
-        chatM.init(JSON.parse(localStorage.getItem(sk + 'chat_ids') || 'null'));
-        const sd = localStorage.getItem(sk + 'delay'); if (sd) { delayEl.value = sliderEl.value = clampDelay(parseInt(sd, 10)); }
-        const sm = localStorage.getItem(sk + 'messages'); if (sm !== null) msgsEl.value = sm;
-        const si = localStorage.getItem(sk + 'img_url'); if (si) imgUrl.value = si;
-      } catch (_) { tokM.init(['']); uTokM.init(['']); chatM.init(['']); }
-      updMsgCnt();
+  function handleLogin() {
+    const val = keyInput.value.trim();
+    if (!val) {
+      loginError.textContent = 'Lütfen keyi giriniz';
+      loginError.classList.remove('hidden');
+      const card = document.getElementById('loginCard');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      return;
+    }
+    document.getElementById('activeKeyLabel').textContent = 'Key: ' + val;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    renderAdminTable();
+  }
 
-      imgChk.onchange = () => $(`${p}ImgBox`).classList.toggle('hidden', !imgChk.checked);
-      imgIn.onchange = () => { imgName.textContent = imgIn.files?.[0] ? `Seçildi: ${imgIn.files[0].name}` : ''; };
-      $(`${p}ImgClr`).onclick = () => { imgUrl.value = ''; imgIn.value = ''; imgName.textContent = ''; try { localStorage.removeItem(sk + 'img_url'); } catch (_) {} };
-      sliderEl.oninput = () => { delayEl.value = sliderEl.value; };
-      delayEl.oninput = () => { const v = parseInt(delayEl.value, 10); if (!Number.isNaN(v)) sliderEl.value = clampDelay(v); };
-      delayEl.onblur = () => { delayEl.value = sliderEl.value = clampDelay(parseInt(delayEl.value, 10)); };
-      msgsEl.oninput = () => { updMsgCnt(); try { localStorage.setItem(sk + 'messages', msgsEl.value); } catch (_) {} };
-      imgUrl.oninput = () => { try { localStorage.setItem(sk + 'img_url', imgUrl.value); } catch (_) {} };
-      $(`${p}ClrLog`).onclick = () => { logEl.innerHTML = '<div class="text-slate-500">Kayıt temizlendi.</div>'; };
+  function handleLogout() {
+    ['tg', 'dc', 'wa'].forEach(stopBot);
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
 
-      let running = false, pollTimer = null;
-      async function poll() {
-        if (!currentActiveKey) return;
-        try {
-          const r = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(currentActiveKey)}&platform=${platform}`, { cache: 'no-store' });
-          if (!r.ok) return;
-          const d = await safeJson(r); if (!d?.ok) return;
-          if (Array.isArray(d.logs) && d.logs.length) {
-            logEl.innerHTML = '';
-            d.logs.forEach(e => {
-              const row = document.createElement('div');
-              row.className = (e.type === 'success' ? 'text-emerald-400' : e.type === 'error' ? 'text-rose-400' : e.type === 'warn' ? 'text-amber-400' : 'text-slate-300') + ' break-words';
-              row.textContent = `[${e.time}] ${e.text}`;
-              logEl.appendChild(row);
-            });
-            logEl.scrollTop = logEl.scrollHeight;
-          }
-          if (d.status !== 'idle') {
-            progSec.classList.remove('hidden');
-            progBar.style.width = `${d.progressPct || 0}%`;
-            progLbl.textContent = d.progressLabel || '';
-            cdLbl.textContent = d.countdownLabel || '';
-            const m = (d.progressLabel || '').match(/Toplam (\d+) başarılı/);
-            if (m) $(`${p}HudSent`).textContent = m[1];
-          }
-          if (d.alert?.message) showAlert(d.alert.message, d.alert.type || 'info');
-          if (d.isRunning) {
-            running = true; lockUI(true); setStatus('running', d.statusLabel || 'Gönderiliyor...');
-            if (!pollTimer) pollTimer = setInterval(poll, 1500);
-          } else {
-            running = false; lockUI(false);
-            if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-            if (d.status === 'done') setStatus('done', 'Tamamlandı');
-            else if (d.status === 'stopped') setStatus('stopped', d.statusLabel || 'Durduruldu');
-          }
-        } catch (_) {}
-      }
+  /* ==================== TABS & MODES ==================== */
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+  }
 
-      startBtn.onclick = async () => {
-        if (running) return;
-        alertEl.classList.add('hidden');
-        const activeMgr = currentMode === 'bot' ? tokM : uTokM;
-        const tokens = activeMgr.vals().map(t => t.replace(/\s+/g, ''));
-        const chatIds = chatM.vals();
-        const messages = parseMsgs();
-        const delaySec = clampDelay(parseInt(delayEl.value, 10));
-        delayEl.value = sliderEl.value = delaySec;
-        if (!tokens.length) return showAlert(`Lütfen en az bir geçerli ${currentMode === 'bot' ? tokenPh : userTabLabel} girin.`);
-        if ((!isDiscord || currentMode === 'user' || tokens.some(t => !t.startsWith('https://'))) && !chatIds.length) return showAlert(`Lütfen en az bir ${chatPh} girin.`);
-        if (!messages.length) return showAlert('Lütfen gönderilecek en az bir mesaj yazın.');
-        const imgUrlVal = imgChk.checked ? imgUrl.value.trim() : '';
-        const imgFile = imgChk.checked && imgIn.files?.[0] ? imgIn.files[0] : null;
-        if (imgChk.checked && !imgUrlVal && !imgFile) return showAlert('Görselle yanıt açıkken Görsel Linki (URL) girin veya bir görsel seçin.');
-        try {
-          localStorage.setItem(sk + 'tokens', JSON.stringify(tokM.raw()));
-          localStorage.setItem(sk + 'user_tokens', JSON.stringify(uTokM.raw()));
-          localStorage.setItem(sk + 'chat_ids', JSON.stringify(chatM.raw()));
-          localStorage.setItem(sk + 'delay', delaySec);
-          localStorage.setItem(sk + 'messages', msgsEl.value);
-          localStorage.setItem(sk + 'img_url', imgUrl.value.trim());
-        } catch (_) {}
-        running = true; lockUI(true); setStatus('running', 'Sunucu Başlatılıyor...');
-        try {
-          const imageObj = await fileToImageObj(imgFile);
-          const loopVal = $(`${p}Loop`).checked;
-          const randVal = $(`${p}Tag`).checked;
-          const payload = JSON.stringify({
-            key: currentActiveKey,
-            deviceId: getDeviceId(),
-            platform,
-            mode: currentMode,
-            tokens,
-            targets: chatIds,
-            chatIds,
-            delaySec,
-            messages,
-            loop: loopVal,
-            loopMode: loopVal,
-            randomSuffix: randVal,
-            randomTag: randVal,
-            imageUrl: imgUrlVal,
-            imageObj
-          });
-          const r = await fetch(`${WORKER_URL}/start`, {
-            method: 'POST',
-            cache: 'no-store',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload
-          });
-          const d = await safeJson(r);
-          if (!r.ok || !d.ok) throw new Error(d?.error || `Sunucu başlatılamadı (${r.status}).`);
-          await poll();
-          if (!pollTimer) pollTimer = setInterval(poll, 1500);
-        } catch (err) {
-          running = false; lockUI(false); setStatus('stopped', 'Hata'); showAlert('Sunucu hatası: ' + (err?.message || err));
-        }
-      };
+  function setTgMode(mode) {
+    state.tgMode = mode;
+    document.getElementById('tgModeBot').classList.toggle('active', mode === 'bot');
+    document.getElementById('tgModeUser').classList.toggle('active', mode === 'user');
+    document.getElementById('tgInputLabel').textContent = mode === 'bot' ? 'Bot Token (BotFather)' : 'String Session (Normal Hesap / Userbot)';
+    document.getElementById('tgTokenInput').placeholder = mode === 'bot' ? 'Örn: 7123456789:AAH...' : 'String Session kodunu yapıştırınız...';
+  }
 
-      stopBtn.onclick = async () => {
-        if (!running) return;
-        stopBtn.disabled = true;
-        try { await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform }) }); await poll(); } catch (_) {}
-      };
+  function setDcMode(mode) {
+    state.dcMode = mode;
+    document.getElementById('dcModeBot').classList.toggle('dc-active', mode === 'bot');
+    document.getElementById('dcModeUser').classList.toggle('dc-active', mode === 'user');
+    document.getElementById('dcInputLabel').textContent = mode === 'bot' ? 'Discord Bot Token' : 'Discord User Token (Normal Hesap)';
+  }
 
-      controllers[platform] = {
-        poll,
-        stopPoll: () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } },
-        forceStopRemote: async (keyVal) => {
-          try { await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: keyVal, deviceId: getDeviceId(), platform }) }); } catch (_) {}
-        }
-      };
+  /* ==================== WARNING HELPER ==================== */
+  function triggerLimitWarn(plat, elId) {
+    const names = { tg: 'TELEGRAM', dc: 'DİSCORD', wa: 'WHATSAPP' };
+    const text = `HOP BİRADER ! ${names[plat]} CAMİASI İLE VS ENMİ VAR ?`;
+    const box = document.getElementById(elId);
+    box.textContent = text;
+    box.classList.remove('hidden');
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+    showToast(text, true);
+  }
+
+  /* ==================== ACCOUNTS ==================== */
+  function addAccount(plat) {
+    const input = document.getElementById(plat + 'TokenInput');
+    const val = input.value.trim();
+    if (!val) return showToast('Lütfen bilgi giriniz', true);
+
+    if (state.accounts[plat].length >= MAX_ACCOUNTS) {
+      return triggerLimitWarn(plat, plat + 'AccWarn');
     }
 
-    buildPlatformPanel({
-      id: 'telegramPanel', platform: 'telegram', isDiscord: false, limitMsg: TG_LIMIT_MSG,
-      botTabLabel: 'TG Bot', userTabLabel: 'Kullanıcı Hesabı',
-      tokenLabel: 'Bot Token (Max 30)', tokenPh: 'Bot Token',
-      userTokenLabel: 'Hesabının APİ / Session (Max 10)', userTokenPh: 'Örnek: 1BVtsOHwBu9xYzAbCdEfGhIjKlMnOpQrStUvWxYz123...',
-      chatLabel: 'Chat ID (Max 10)', chatPh: 'Chat ID',
-      note: 'Her satır ayrı mesaj olarak gönderilir. Chat ID yerine herkese açık @kullaniciadi da yazabilirsiniz.'
-    });
+    document.getElementById(plat + 'AccWarn').classList.add('hidden');
+    const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
+    const pairCode = plat === 'wa' ? generatePairCode() : null;
+    state.accounts[plat].push({ value: val, mode, pairCode, messages: '' });
+    input.value = '';
+    renderAccounts(plat);
+    if (plat === 'wa') {
+      addLog('wa', `Eşleştirme kodu üretildi (${val}): ${pairCode}`);
+    } else {
+      addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()}).`);
+    }
+  }
 
-    buildPlatformPanel({
-      id: 'discordPanel', platform: 'discord', isDiscord: true, limitMsg: DC_LIMIT_MSG,
-      botTabLabel: 'Bot Token', userTabLabel: 'Hesap Token',
-      tokenLabel: 'Bot Token / Webhook (Max 30)', tokenPh: 'Token / Webhook',
-      userTokenLabel: 'Hesap Token (Max 10)', userTokenPh: 'Örnek: MTIzNDU2Nzg5MDEyMzQ1Njc4.GAbCdE.xYz123...',
-      chatLabel: 'Chat / Kanal ID (Max 10)', chatPh: 'Kanal ID',
-      note: 'Sunucu üzerinden hem Discord Bot Token hem Webhook URL sorunsuz çalışır.'
-    });
+  function generatePairCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 8; i++) {
+      if (i === 4) code += '-';
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+  }
 
-    function switchPlatform(pl) {
-      $('telegramPanel').classList.toggle('hidden', pl !== 'telegram');
-      $('discordPanel').classList.toggle('hidden', pl !== 'discord');
-      $('adminPanel').classList.toggle('hidden', !(pl === 'admin' && isCurrentAdmin));
-      const base = 'flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition ';
-      const inact = 'text-slate-400 hover:text-purple-200 hover:bg-purple-950/40';
-      $('tabTelegram').className = base + (pl === 'telegram' ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' : inact);
-      $('tabDiscord').className = base + (pl === 'discord' ? 'bg-[#5865F2] text-white shadow-lg shadow-[#5865F2]/35' : inact);
-      if (isCurrentAdmin) $('tabAdmin').className = base + (pl === 'admin' ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' : inact);
-      const o1 = $('ambientOrb1'), o2 = $('ambientOrb2');
-      if (pl === 'discord') {
-        o1.className = 'ambient-orb absolute -top-32 left-1/2 -translate-x-1/2 w-[36rem] h-[22rem] rounded-full bg-[#5865F2]/30 blur-[120px]';
-        o2.className = 'ambient-orb absolute bottom-0 right-0 w-[26rem] h-[20rem] rounded-full bg-indigo-900/25 blur-[120px]';
-        window.particleColor = 'rgba(88,101,242,0.65)';
+  function removeAccount(plat, idx) {
+    state.accounts[plat].splice(idx, 1);
+    document.getElementById(plat + 'AccWarn').classList.add('hidden');
+    renderAccounts(plat);
+  }
+
+  function updateMessages(plat, idx, text) {
+    const lines = text.split('\n');
+    if (lines.length > MAX_LINES) {
+      text = lines.slice(0, MAX_LINES).join('\n');
+      showToast('Maksimum 95.000 satır sınırı!', true);
+    }
+    state.accounts[plat][idx].messages = text;
+    const count = text.trim() === '' ? 0 : text.split('\n').filter(l => l.trim() !== '').length;
+    const counter = document.getElementById(`${plat}-line-${idx}`);
+    if (counter) {
+      counter.textContent = `${count.toLocaleString('tr-TR')} / 95.000 satır`;
+      counter.classList.toggle('line-warn', count >= MAX_LINES);
+    }
+  }
+
+  function maskToken(t) {
+    if (t.length <= 10) return '••••••';
+    return t.slice(0, 6) + '••••' + t.slice(-4);
+  }
+
+  function renderAccounts(plat) {
+    const list = document.getElementById(plat + 'AccountList');
+    const badge = document.getElementById(plat + 'CountBadge');
+    const labelWord = plat === 'dc' ? 'Token' : 'Hesap';
+    badge.textContent = `${state.accounts[plat].length} / ${MAX_ACCOUNTS} ${labelWord}`;
+    list.innerHTML = '';
+
+    state.accounts[plat].forEach((acc, idx) => {
+      const count = acc.messages.trim() === '' ? 0 : acc.messages.split('\n').filter(l => l.trim() !== '').length;
+      const div = document.createElement('div');
+      div.className = 'account-item';
+      const tag = acc.mode === 'user' ? '[USERBOT]' : (acc.mode === 'bot' ? '[BOT]' : `[KOD: ${acc.pairCode}]`);
+      div.innerHTML = `
+        <div class="account-top">
+          <div class="account-name">${idx + 1}. ${escapeHtml(maskToken(acc.value))} <span style="color:#a78bfa;">${tag}</span></div>
+          <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
+        </div>
+        <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages)}</textarea>
+        <div class="line-counter">
+          <span>Ayrı .txt kuyruğu</span>
+          <span id="${plat}-line-${idx}">${count.toLocaleString('tr-TR')} / 95.000 satır</span>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  /* ==================== TARGETS ==================== */
+  function addTarget(plat) {
+    const input = document.getElementById(plat + 'TargetInput');
+    const val = input.value.trim();
+    if (!val) return showToast('Lütfen hedef giriniz', true);
+
+    if (state.targets[plat].length >= MAX_TARGETS) {
+      return triggerLimitWarn(plat, plat + 'TargetWarn');
+    }
+
+    document.getElementById(plat + 'TargetWarn').classList.add('hidden');
+    state.targets[plat].push(val);
+    input.value = '';
+    renderTargets(plat);
+    if (plat === 'wa') addLog('wa', `Grup JID kilitlendi: "${val}" -> ${Math.floor(120363000000000 + Math.random()*99999999)}@g.us`);
+  }
+
+  function removeTarget(plat, idx) {
+    state.targets[plat].splice(idx, 1);
+    document.getElementById(plat + 'TargetWarn').classList.add('hidden');
+    renderTargets(plat);
+  }
+
+  function renderTargets(plat) {
+    const list = document.getElementById(plat + 'TargetList');
+    const badge = document.getElementById(plat + 'TargetBadge');
+    const word = plat === 'wa' ? 'Grup' : (plat === 'dc' ? 'Kanal' : 'Hedef');
+    badge.textContent = `${state.targets[plat].length} / ${MAX_TARGETS} ${word}`;
+    list.innerHTML = '';
+    state.targets[plat].forEach((t, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.innerHTML = `${escapeHtml(t)} <button onclick="removeTarget('${plat}', ${idx})">×</button>`;
+      list.appendChild(chip);
+    });
+  }
+
+  /* ==================== PHOTO PICKER ==================== */
+  function togglePhotoBox(plat) {
+    const checked = document.getElementById(plat + 'PhotoToggle').checked;
+    document.getElementById(plat + 'PhotoBox').classList.toggle('hidden', !checked);
+  }
+
+  function handlePhotoSelect(plat, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    state.photos[plat] = { name: file.name, url };
+    const prev = document.getElementById(plat + 'PhotoPreview');
+    prev.innerHTML = `
+      <img src="${url}" alt="önizleme">
+      <div class="photo-name">${escapeHtml(file.name)}</div>
+      <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removePhoto('${plat}')">Kaldır</button>
+    `;
+    prev.classList.remove('hidden');
+    addLog(plat, `Fotoğraf seçildi: ${file.name}`);
+  }
+
+  function removePhoto(plat) {
+    if (state.photos[plat]?.url) URL.revokeObjectURL(state.photos[plat].url);
+    state.photos[plat] = null;
+    document.getElementById(plat + 'PhotoInput').value = '';
+    const prev = document.getElementById(plat + 'PhotoPreview');
+    prev.innerHTML = '';
+    prev.classList.add('hidden');
+  }
+
+  /* ==================== SIMULATION ENGINE ==================== */
+  function startBot(plat) {
+    stopBot(plat, true);
+    if (state.accounts[plat].length === 0) return showToast('Önce en az 1 hesap/token ekleyin!', true);
+    if (state.targets[plat].length === 0) return showToast('Önce en az 1 hedef ekleyin!', true);
+
+    const delay = Math.max(1, Number(document.getElementById(plat + 'Delay').value) || 3) * 1000;
+    addLog(plat, `Gönderim başlatıldı (${delay / 1000} sn gecikme).`);
+
+    state.timers[plat] = setInterval(() => {
+      const acc = state.accounts[plat][state.indices[plat] % state.accounts[plat].length];
+      const tgt = state.targets[plat][state.indices[plat] % state.targets[plat].length];
+      const lines = acc.messages.split('\n').map(s => s.trim()).filter(Boolean);
+      const isLoop = document.getElementById(plat + 'Loop').checked;
+      const isTag = document.getElementById(plat + 'RandomTag').checked;
+      const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
+
+      if (lines.length === 0) {
+        addLog(plat, `[${maskToken(acc.value)}] Mesaj listesi boş, atlanıyor...`);
       } else {
-        o1.className = 'ambient-orb absolute -top-32 left-1/2 -translate-x-1/2 w-[36rem] h-[22rem] rounded-full bg-purple-700/25 blur-[120px]';
-        o2.className = 'ambient-orb absolute bottom-0 right-0 w-[26rem] h-[20rem] rounded-full bg-fuchsia-900/20 blur-[120px]';
-        window.particleColor = 'rgba(168,85,247,0.55)';
-      }
-      if (pl === 'admin' && isCurrentAdmin) loadAdminKeys();
-    }
-    $('tabTelegram').onclick = () => switchPlatform('telegram');
-    $('tabDiscord').onclick = () => switchPlatform('discord');
-    $('tabAdmin').onclick = () => switchPlatform('admin');
-
-    function startKeyWatch() {
-      if (keyWatchTimer) clearInterval(keyWatchTimer);
-      keyWatchTimer = setInterval(async () => {
-        if (!currentActiveKey || isCurrentAdmin) return;
-        try {
-          const d = await callSupabaseRpc('verify_and_lock_key', { p_key: currentActiveKey, p_device_id: getDeviceId() });
-          if (!d?.ok) {
-            const deadKey = currentActiveKey;
-            await controllers.telegram.forceStopRemote(deadKey);
-            await controllers.discord.forceStopRemote(deadKey);
-            clearInterval(keyWatchTimer); keyWatchTimer = null;
-            controllers.telegram.stopPoll(); controllers.discord.stopPoll();
-            try { localStorage.removeItem('burhan_tool_key'); } catch (_) {}
-            currentActiveKey = ''; isCurrentAdmin = false;
-            $('appShell').classList.add('hidden'); $('authGate').classList.remove('hidden');
-            showAuthError(d?.reason === 'disabled' ? 'Erişim anahtarınız iptal edildi. Tool durduruldu.' : 'Erişim anahtarınız artık geçerli değil.');
-          }
-        } catch (_) {}
-      }, 10000);
-    }
-
-    function showAuthError(m) { $('authError').textContent = m; $('authError').classList.remove('hidden'); }
-    function unlockApp(key, isAdm) {
-      currentActiveKey = key; isCurrentAdmin = !!isAdm;
-      try { localStorage.setItem('burhan_tool_key', key); } catch (_) {}
-      $('authGate').classList.add('hidden'); $('appShell').classList.remove('hidden'); $('authError').classList.add('hidden');
-      $('tabAdmin').classList.toggle('hidden', !isCurrentAdmin);
-      $('platformTabsGrid').classList.toggle('grid-cols-3', isCurrentAdmin);
-      $('platformTabsGrid').classList.toggle('grid-cols-2', !isCurrentAdmin);
-      controllers.telegram.poll(); controllers.discord.poll();
-      startKeyWatch();
-    }
-    async function verifyKey(key, auto = false) {
-      if (!auto) { $('unlockBtn').disabled = true; $('unlockBtn').textContent = 'Kontrol ediliyor...'; $('authError').classList.add('hidden'); }
-      try {
-        const d = await callSupabaseRpc('verify_and_lock_key', { p_key: key, p_device_id: getDeviceId() });
-        if (d?.ok) unlockApp(key, d.is_admin);
-        else {
-          try { localStorage.removeItem('burhan_tool_key'); } catch (_) {}
-          $('appShell').classList.add('hidden'); $('authGate').classList.remove('hidden');
-          showAuthError(d?.reason === 'other_device' ? 'seni gidi kurnaz seni xd' : d?.reason === 'disabled' ? 'Bu erişim anahtarı devre dışı bırakılmış.' : 'Geçersiz erişim anahtarı.');
+        if (!isLoop && state.indices[plat] >= lines.length) {
+          addLog(plat, 'Liste bitti (Döngü kapalı). Gönderim durduruldu.');
+          stopBot(plat, true);
+          return;
         }
-      } catch (e) { if (!auto) showAuthError('Bağlantı hatası: ' + e.message); }
-      finally { if (!auto) { $('unlockBtn').disabled = false; $('unlockBtn').textContent = 'Giriş Yap'; } }
-    }
-    $('unlockBtn').onclick = () => { const k = $('accessKeyInput').value.trim(); if (!k) return showAuthError('Lütfen bir erişim anahtarı girin.'); verifyKey(k); };
-    $('accessKeyInput').onkeydown = (e) => { if (e.key === 'Enter') $('unlockBtn').click(); };
-    $('logoutBtn').onclick = () => {
-      try { localStorage.removeItem('burhan_tool_key'); } catch (_) {}
-      if (keyWatchTimer) { clearInterval(keyWatchTimer); keyWatchTimer = null; }
-      if (monTimer) { clearInterval(monTimer); monTimer = null; }
-      controllers.telegram.stopPoll(); controllers.discord.stopPoll();
-      currentActiveKey = ''; isCurrentAdmin = false; $('accessKeyInput').value = '';
-      switchPlatform('telegram'); $('appShell').classList.add('hidden'); $('authGate').classList.remove('hidden');
-    };
-    try { const sk = localStorage.getItem('burhan_tool_key'); if (sk) { $('accessKeyInput').value = sk; verifyKey(sk, true); } } catch (_) {}
-
-    function maskLogText(t) {
-      return String(t || '')
-        .replace(/(-?\d{8,})/g, '***')
-        .replace(/([A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{20,})/g, '[TOKEN GİZLİ]');
-    }
-    async function pollAdminMonitor() {
-      if (!monTargetKey) return;
-      for (const [pl, stId, prId, lgId] of [
-        ['telegram', 'monTgState', 'monTgProg', 'monTgLogs'],
-        ['discord', 'monDcState', 'monDcProg', 'monDcLogs']
-      ]) {
-        try {
-          const r = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(monTargetKey)}&platform=${pl}`, { cache: 'no-store' });
-          if (!r.ok) continue;
-          const d = await safeJson(r); if (!d?.ok) continue;
-          $(stId).textContent = d.isRunning ? (d.statusLabel || 'Gönderiliyor...') : (d.status === 'done' ? 'Tamamlandı' : d.status === 'stopped' ? 'Durduruldu' : 'Boşta');
-          $(stId).className = 'text-[11px] font-semibold ' + (d.isRunning ? 'text-emerald-400' : 'text-slate-400');
-          $(prId).textContent = (d.progressLabel || '') + (d.countdownLabel ? ' • ' + d.countdownLabel : '');
-          const box = $(lgId);
-          if (Array.isArray(d.logs) && d.logs.length) {
-            box.innerHTML = '';
-            d.logs.slice(-25).forEach(e => {
-              const row = document.createElement('div');
-              row.className = (e.type === 'success' ? 'text-emerald-400' : e.type === 'error' ? 'text-rose-400' : e.type === 'warn' ? 'text-amber-400' : 'text-slate-300') + ' break-words';
-              row.textContent = `[${e.time}] ${maskLogText(e.text)}`;
-              box.appendChild(row);
-            });
-            box.scrollTop = box.scrollHeight;
-          } else {
-            box.innerHTML = '<div class="text-slate-500">Kayıt yok.</div>';
-          }
-        } catch (_) {}
+        let msg = lines[state.indices[plat] % lines.length];
+        if (isTag) msg += ` #${Math.floor(10000 + Math.random() * 89999)}`;
+        const photoNote = photoOn ? ` [Fotoğraf ekli: ${state.photos[plat].name}]` : '';
+        addLog(plat, `${maskToken(acc.value)} -> ${tgt}: "${msg}"${photoNote}`);
       }
-    }
-    function openMonitor(keyCode, note) {
-      monTargetKey = keyCode;
-      $('monTitle').textContent = `Canlı İzleme: ${note || keyCode}`;
-      $('adminMonitorBox').classList.remove('hidden');
-      pollAdminMonitor();
-      if (monTimer) clearInterval(monTimer);
-      monTimer = setInterval(pollAdminMonitor, 2000);
-    }
-    $('monCloseBtn').onclick = () => {
-      monTargetKey = '';
-      if (monTimer) { clearInterval(monTimer); monTimer = null; }
-      $('adminMonitorBox').classList.add('hidden');
-    };
+      state.indices[plat]++;
+    }, delay);
+  }
 
-    function copySafe(txt, btn) {
-      const orig = btn.textContent;
-      const done = () => { btn.textContent = 'Kopyalandı!'; setTimeout(() => btn.textContent = orig, 1400); };
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => { done(); });
-      else done();
+  function stopBot(plat, silent = false) {
+    if (state.timers[plat]) {
+      clearInterval(state.timers[plat]);
+      state.timers[plat] = null;
+      if (!silent) addLog(plat, 'Gönderim durduruldu.');
     }
-    function genKey() {
-      const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-      const a = new Uint8Array(16); crypto.getRandomValues(a);
-      return 'BT-' + Array.from(a, x => c[x % c.length]).join('');
-    }
-    async function loadAdminKeys() {
-      const list = $('adminKeysList'); list.innerHTML = '<div class="text-xs text-slate-500">Yükleniyor...</div>';
-      try {
-        const res = await callSupabaseRpc('admin_list_keys', { p_admin_key: currentActiveKey });
-        const keys = res?.keys || [];
-        if (!keys.length) { list.innerHTML = '<div class="text-xs text-slate-500">Henüz kayıtlı key yok.</div>'; return; }
-        list.innerHTML = '';
-        keys.forEach(item => {
-          const card = document.createElement('div'); card.className = 'rounded-2xl bg-[#07040e]/90 border border-purple-500/20 p-3 flex flex-wrap items-center justify-between gap-2';
-          const left = document.createElement('div'); left.innerHTML = `<div class="text-xs font-mono font-semibold text-purple-200 break-all">${item.key_code}</div><div class="flex flex-wrap gap-1.5 mt-1 text-[11px]">${item.note ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${item.note}</span>` : ''}${item.is_admin ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">Yönetici</span>' : `<span class="px-1.5 py-0.5 rounded ${item.device_id ? 'bg-amber-500/15 text-amber-300' : 'bg-sky-500/15 text-sky-300'}">${item.device_id ? 'Cihaza Kilitli' : 'Boşta'}</span><span class="px-1.5 py-0.5 rounded ${item.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${item.is_active ? 'Aktif' : 'Kapalı'}</span>`}</div>`;
-          const acts = document.createElement('div'); acts.className = 'flex gap-2';
-          const mon = document.createElement('button'); mon.className = 'px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs'; mon.textContent = 'İzle'; mon.onclick = () => openMonitor(item.key_code, item.note); acts.appendChild(mon);
-          const cp = document.createElement('button'); cp.className = 'px-2.5 py-1 rounded-lg bg-[#130d21] text-purple-200 border border-purple-800/50 text-xs'; cp.textContent = 'Kopyala'; cp.onclick = () => copySafe(item.key_code, cp); acts.appendChild(cp);
-          if (!item.is_admin) {
-            const tg = document.createElement('button'); tg.className = `px-2.5 py-1 rounded-lg text-xs border ${item.is_active ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'}`; tg.textContent = item.is_active ? 'Kapat' : 'Aç';
-            tg.onclick = async () => {
-              tg.disabled = true;
-              const willDisable = item.is_active;
-              await callSupabaseRpc('admin_toggle_key', { p_admin_key: currentActiveKey, p_target_id: item.id, p_active: !item.is_active });
-              if (willDisable) {
-                try {
-                  await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'telegram' }) });
-                  await fetch(`${WORKER_URL}/stop`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: item.key_code, deviceId: item.device_id || '', platform: 'discord' }) });
-                } catch (_) {}
-              }
-              loadAdminKeys();
-            };
-            acts.appendChild(tg);
-          }
-          card.appendChild(left); card.appendChild(acts); list.appendChild(card);
-        });
-      } catch (e) { list.innerHTML = `<div class="text-xs text-rose-400">Hata: ${e.message}</div>`; }
-    }
-    $('createKeyBtn').onclick = async () => {
-      const k = genKey(); const b = $('createKeyBtn'); b.disabled = true;
-      try {
-        const r = await callSupabaseRpc('admin_create_key', { p_admin_key: currentActiveKey, p_new_key: k, p_note: $('newKeyNote').value.trim() });
-        if (r?.ok) { $('createdKeyValue').textContent = k; $('createdKeyBox').classList.remove('hidden'); $('newKeyNote').value = ''; loadAdminKeys(); }
-      } finally { b.disabled = false; }
-    };
-    $('copyCreatedKeyBtn').onclick = () => copySafe($('createdKeyValue').textContent, $('copyCreatedKeyBtn'));
-    $('refreshKeysBtn').onclick = loadAdminKeys;
+  }
 
-    (function () {
-      const c = $('bgParticles'); if (!c) return;
-      const ctx = c.getContext('2d');
-      let w = (c.width = innerWidth), h = (c.height = innerHeight);
-      window.particleColor = 'rgba(168,85,247,0.55)';
-      onresize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
-      const dots = Array.from({ length: 28 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 0.8, dx: (Math.random() - 0.5) * 0.35, dy: -Math.random() * 0.45 - 0.1 }));
-      (function draw() {
-        ctx.clearRect(0, 0, w, h); ctx.fillStyle = window.particleColor;
-        for (const d of dots) {
-          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
-          d.x += d.dx; d.y += d.dy;
-          if (d.y < -10) { d.y = h + 10; d.x = Math.random() * w; }
-          if (d.x < -10) d.x = w + 10;
-          if (d.x > w + 10) d.x = -10;
-        }
-        requestAnimationFrame(draw);
-      })();
-    })();
-  </script>
+  /* ==================== ADMIN TABLE ==================== */
+  function renderAdminTable() {
+    const tbody = document.getElementById('adminTableBody');
+    tbody.innerHTML = '';
+    state.keys.forEach((k, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-family:monospace; font-weight:700;">${escapeHtml(k.key)}</td>
+        <td><span class="badge admin">${escapeHtml(k.status)}</span></td>
+        <td>${escapeHtml(k.platform)}</td>
+        <td>
+          <button class="btn btn-admin" style="padding:5px 10px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function createDemoKey() {
+    const k = 'BT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    state.keys.push({ key: k, status: 'Aktif', platform: 'Beklemede' });
+    renderAdminTable();
+    showToast(`Yeni key oluşturuldu: ${k}`);
+  }
+
+  function openMonitor(idx) {
+    const k = state.keys[idx];
+    document.getElementById('monitorTitle').textContent = `Canlı İzleme — ${k.key}`;
+    document.getElementById('monitorBody').innerHTML = `
+      <div><b>Durum:</b> ${escapeHtml(k.status)}</div>
+      <div><b>Telegram Hesap:</b> ${state.accounts.tg.length} / ${MAX_ACCOUNTS}</div>
+      <div><b>Discord Token:</b> ${state.accounts.dc.length} / ${MAX_ACCOUNTS}</div>
+      <div><b>WhatsApp Hesap:</b> ${state.accounts.wa.length} / ${MAX_ACCOUNTS}</div>
+      <div style="margin-top:8px; color:#94a3b8; font-size:12px;">Not: Güvenlik gereği tüm token ve oturum kodları maskeli gösterilir.</div>
+    `;
+    document.getElementById('monitorModal').classList.remove('hidden');
+  }
+
+  function closeMonitor() {
+    document.getElementById('monitorModal').classList.add('hidden');
+  }
+</script>
 </body>
 </html>
