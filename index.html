@@ -270,10 +270,14 @@
           </div>
           <div class="mt-2.5">
             <label class="inline-flex items-center gap-2 text-xs ${checkCol} cursor-pointer"><input id="${p}ImgChk" type="checkbox" class="w-4 h-4 ${accent}" />Görselle yanıt</label>
-            <div id="${p}ImgBox" class="hidden mt-2 rounded-2xl ${panelBg} border ${border} p-3 flex flex-wrap items-center gap-2">
-              <label class="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${btnSoft}">Dosyalardan Görsel Ekle<input id="${p}ImgIn" type="file" accept="image/*" class="hidden" /></label>
-              <button id="${p}ImgClr" type="button" class="px-3 py-2 rounded-xl bg-slate-800/70 text-slate-300 text-xs">Temizle</button>
-              <span id="${p}ImgName" class="text-xs ${badgeText} truncate max-w-[14rem]"></span>
+            <div id="${p}ImgBox" class="hidden mt-2 rounded-2xl ${panelBg} border ${border} p-3 space-y-2.5">
+              <input id="${p}ImgUrl" type="url" autocomplete="off" placeholder="Görsel Linki (URL) — Örn: https://i.imgur.com/ornek.jpg" class="w-full rounded-xl bg-black/40 border ${border} px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40" />
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${btnSoft}">Dosyalardan Görsel Ekle<input id="${p}ImgIn" type="file" accept="image/*" class="hidden" /></label>
+                <button id="${p}ImgClr" type="button" class="px-3 py-2 rounded-xl bg-slate-800/70 text-slate-300 text-xs">Temizle</button>
+                <span id="${p}ImgName" class="text-xs ${badgeText} truncate max-w-[14rem]"></span>
+              </div>
+              <p class="text-[11px] text-slate-400">Aktif sunucu şu an <strong>Görsel Linki (URL)</strong> ile anında gönderim yapar.</p>
             </div>
           </div>
         </div>
@@ -345,7 +349,7 @@
       const delayEl = $(`${p}Delay`), sliderEl = $(`${p}Slider`), msgsEl = $(`${p}Msgs`);
       const alertEl = $(`${p}Alert`), startBtn = $(`${p}Start`), stopBtn = $(`${p}Stop`);
       const logEl = $(`${p}Log`), progSec = $(`${p}ProgSec`), progBar = $(`${p}ProgBar`), progLbl = $(`${p}ProgLbl`), cdLbl = $(`${p}CdLbl`);
-      const imgChk = $(`${p}ImgChk`), imgIn = $(`${p}ImgIn`), imgName = $(`${p}ImgName`);
+      const imgChk = $(`${p}ImgChk`), imgUrl = $(`${p}ImgUrl`), imgIn = $(`${p}ImgIn`), imgName = $(`${p}ImgName`);
 
       function updateHud() {
         const hb = $(`${p}HudBots`), hl = $(`${p}HudBotsLbl`), hc = $(`${p}HudChats`);
@@ -375,7 +379,7 @@
       }
       function lockUI(l) {
         tokM.lock(l); uTokM.lock(l); chatM.lock(l); delayEl.disabled = l; sliderEl.disabled = l;
-        msgsEl.disabled = l; imgChk.disabled = l; imgIn.disabled = l;
+        msgsEl.disabled = l; imgChk.disabled = l; imgUrl.disabled = l; imgIn.disabled = l;
         startBtn.disabled = l; stopBtn.disabled = !l;
         $(`${p}ModeBot`).disabled = l; $(`${p}ModeUser`).disabled = l;
       }
@@ -386,16 +390,18 @@
         chatM.init(JSON.parse(localStorage.getItem(sk + 'chat_ids') || 'null'));
         const sd = localStorage.getItem(sk + 'delay'); if (sd) { delayEl.value = sliderEl.value = clampDelay(parseInt(sd, 10)); }
         const sm = localStorage.getItem(sk + 'messages'); if (sm !== null) msgsEl.value = sm;
+        const si = localStorage.getItem(sk + 'img_url'); if (si) imgUrl.value = si;
       } catch (_) { tokM.init(['']); uTokM.init(['']); chatM.init(['']); }
       updMsgCnt();
 
       imgChk.onchange = () => $(`${p}ImgBox`).classList.toggle('hidden', !imgChk.checked);
       imgIn.onchange = () => { imgName.textContent = imgIn.files?.[0] ? `Seçildi: ${imgIn.files[0].name}` : ''; };
-      $(`${p}ImgClr`).onclick = () => { imgIn.value = ''; imgName.textContent = ''; };
+      $(`${p}ImgClr`).onclick = () => { imgUrl.value = ''; imgIn.value = ''; imgName.textContent = ''; try { localStorage.removeItem(sk + 'img_url'); } catch (_) {} };
       sliderEl.oninput = () => { delayEl.value = sliderEl.value; };
       delayEl.oninput = () => { const v = parseInt(delayEl.value, 10); if (!Number.isNaN(v)) sliderEl.value = clampDelay(v); };
       delayEl.onblur = () => { delayEl.value = sliderEl.value = clampDelay(parseInt(delayEl.value, 10)); };
       msgsEl.oninput = () => { updMsgCnt(); try { localStorage.setItem(sk + 'messages', msgsEl.value); } catch (_) {} };
+      imgUrl.oninput = () => { try { localStorage.setItem(sk + 'img_url', imgUrl.value); } catch (_) {} };
       $(`${p}ClrLog`).onclick = () => { logEl.innerHTML = '<div class="text-slate-500">Kayıt temizlendi.</div>'; };
 
       let running = false, pollTimer = null;
@@ -448,14 +454,16 @@
         if (!tokens.length) return showAlert(`Lütfen en az bir geçerli ${currentMode === 'bot' ? tokenPh : userTabLabel} girin.`);
         if ((!isDiscord || currentMode === 'user' || tokens.some(t => !t.startsWith('https://'))) && !chatIds.length) return showAlert(`Lütfen en az bir ${chatPh} girin.`);
         if (!messages.length) return showAlert('Lütfen gönderilecek en az bir mesaj yazın.');
+        const imgUrlVal = imgChk.checked ? imgUrl.value.trim() : '';
         const imgFile = imgChk.checked && imgIn.files?.[0] ? imgIn.files[0] : null;
-        if (imgChk.checked && !imgFile) return showAlert('Görselle yanıt açıkken Dosyalardan bir görsel seçmelisiniz.');
+        if (imgChk.checked && !imgUrlVal && !imgFile) return showAlert('Görselle yanıt açıkken Görsel Linki (URL) girin veya bir görsel seçin.');
         try {
           localStorage.setItem(sk + 'tokens', JSON.stringify(tokM.raw()));
           localStorage.setItem(sk + 'user_tokens', JSON.stringify(uTokM.raw()));
           localStorage.setItem(sk + 'chat_ids', JSON.stringify(chatM.raw()));
           localStorage.setItem(sk + 'delay', delaySec);
           localStorage.setItem(sk + 'messages', msgsEl.value);
+          localStorage.setItem(sk + 'img_url', imgUrl.value.trim());
         } catch (_) {}
         running = true; lockUI(true); setStatus('running', 'Sunucu Başlatılıyor...');
         try {
@@ -476,6 +484,7 @@
             loopMode: loopVal,
             randomSuffix: randVal,
             randomTag: randVal,
+            imageUrl: imgUrlVal,
             imageObj
           });
           const r = await fetch(`${WORKER_URL}/start`, {
