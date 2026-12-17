@@ -175,17 +175,21 @@
         r.readAsDataURL(file);
       });
     }
+    async function safeJson(r) {
+      const txt = await r.text();
+      try { return JSON.parse(txt); }
+      catch (_) { return { ok: false, error: txt ? txt.slice(0, 180) : `Boş yanıt (${r.status})` }; }
+    }
     async function callSupabaseRpc(fn, body) {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY }, body: JSON.stringify(body) });
       if (!r.ok) throw new Error(`Sunucu hatası (${r.status})`);
-      return await r.json();
+      return await safeJson(r);
     }
     function setStatus(state, label) {
       $('statusText').textContent = label;
       $('statusDot').className = 'w-2 h-2 rounded-full ' + (state === 'running' ? 'bg-purple-400 animate-pulse' : state === 'done' ? 'bg-emerald-400' : state === 'stopped' ? 'bg-amber-400' : 'bg-slate-400');
     }
 
-    // Build reusable platform panels (Telegram & Discord) with Bot / User mode tabs
     function buildPlatformPanel(cfg) {
       const {
         id, platform, isDiscord, limitMsg,
@@ -397,7 +401,7 @@
         try {
           const r = await fetch(`${WORKER_URL}/api/status?key=${encodeURIComponent(currentActiveKey)}&platform=${platform}`);
           if (!r.ok) return;
-          const d = await r.json(); if (!d?.ok) return;
+          const d = await safeJson(r); if (!d?.ok) return;
           if (Array.isArray(d.logs) && d.logs.length) {
             logEl.innerHTML = '';
             d.logs.forEach(e => {
@@ -433,7 +437,9 @@
         if (running) return;
         alertEl.classList.add('hidden');
         const activeMgr = currentMode === 'bot' ? tokM : uTokM;
-        const tokens = activeMgr.vals(), chatIds = chatM.vals(), messages = parseMsgs();
+        const tokens = activeMgr.vals().map(t => t.replace(/\s+/g, ''));
+        const chatIds = chatM.vals();
+        const messages = parseMsgs();
         const delaySec = clampDelay(parseInt(delayEl.value, 10));
         delayEl.value = sliderEl.value = delaySec;
         if (!tokens.length) return showAlert(`Lütfen en az bir geçerli ${currentMode === 'bot' ? tokenPh : userTabLabel} girin.`);
@@ -451,16 +457,18 @@
         running = true; lockUI(true); setStatus('running', 'Sunucu Başlatılıyor...');
         try {
           const imageObj = await fileToImageObj(imgFile);
+          const payload = JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform, mode: currentMode, tokens, chatIds, delaySec, messages, loopMode: $(`${p}Loop`).checked, randomTag: $(`${p}Tag`).checked, imageObj });
           const r = await fetch(`${WORKER_URL}/api/start`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ key: currentActiveKey, deviceId: getDeviceId(), platform, mode: currentMode, tokens, chatIds, delaySec, messages, loopMode: $(`${p}Loop`).checked, randomTag: $(`${p}Tag`).checked, imageObj })
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload
           });
-          const d = await r.json();
-          if (!r.ok || !d.ok) throw new Error(d?.error || 'Sunucu başlatılamadı.');
+          const d = await safeJson(r);
+          if (!r.ok || !d.ok) throw new Error(d?.error || `Sunucu başlatılamadı (${r.status}).`);
           await poll();
           if (!pollTimer) pollTimer = setInterval(poll, 1500);
         } catch (err) {
-          running = false; lockUI(false); setStatus('stopped', 'Hata'); showAlert('Sunucu hatası: ' + err.message);
+          running = false; lockUI(false); setStatus('stopped', 'Hata'); showAlert('Sunucu hatası: ' + (err?.message || err));
         }
       };
 
@@ -497,7 +505,6 @@
       note: 'Sunucu üzerinden hem Discord Bot Token hem Webhook URL sorunsuz çalışır.'
     });
 
-    // Tabs + smooth ambient glow switch
     function switchPlatform(pl) {
       $('telegramPanel').classList.toggle('hidden', pl !== 'telegram');
       $('discordPanel').classList.toggle('hidden', pl !== 'discord');
@@ -523,7 +530,6 @@
     $('tabDiscord').onclick = () => switchPlatform('discord');
     $('tabAdmin').onclick = () => switchPlatform('admin');
 
-    // Canlı Key İptal Kontrolü (Kill-Switch)
     function startKeyWatch() {
       if (keyWatchTimer) clearInterval(keyWatchTimer);
       keyWatchTimer = setInterval(async () => {
@@ -545,7 +551,6 @@
       }, 10000);
     }
 
-    // Auth
     function showAuthError(m) { $('authError').textContent = m; $('authError').classList.remove('hidden'); }
     function unlockApp(key, isAdm) {
       currentActiveKey = key; isCurrentAdmin = !!isAdm;
@@ -582,7 +587,6 @@
     };
     try { const sk = localStorage.getItem('burhan_tool_key'); if (sk) { $('accessKeyInput').value = sk; verifyKey(sk, true); } } catch (_) {}
 
-    // Admin Canlı İzleme (Token ve Chat ID olmadan)
     function maskLogText(t) {
       return String(t || '')
         .replace(/(-?\d{8,})/g, '***')
@@ -597,7 +601,7 @@
         try {
           const r = await fetch(`${WORKER_URL}/api/status?key=${encodeURIComponent(monTargetKey)}&platform=${pl}`);
           if (!r.ok) continue;
-          const d = await r.json(); if (!d?.ok) continue;
+          const d = await safeJson(r); if (!d?.ok) continue;
           $(stId).textContent = d.isRunning ? (d.statusLabel || 'Gönderiliyor...') : (d.status === 'done' ? 'Tamamlandı' : d.status === 'stopped' ? 'Durduruldu' : 'Boşta');
           $(stId).className = 'text-[11px] font-semibold ' + (d.isRunning ? 'text-emerald-400' : 'text-slate-400');
           $(prId).textContent = (d.progressLabel || '') + (d.countdownLabel ? ' • ' + d.countdownLabel : '');
@@ -631,7 +635,6 @@
       $('adminMonitorBox').classList.add('hidden');
     };
 
-    // Admin Key Management
     function copySafe(txt, btn) {
       const orig = btn.textContent;
       const done = () => { btn.textContent = 'Kopyalandı!'; setTimeout(() => btn.textContent = orig, 1400); };
@@ -686,7 +689,6 @@
     $('copyCreatedKeyBtn').onclick = () => copySafe($('createdKeyValue').textContent, $('copyCreatedKeyBtn'));
     $('refreshKeysBtn').onclick = loadAdminKeys;
 
-    // Live floating neon particles
     (function () {
       const c = $('bgParticles'); if (!c) return;
       const ctx = c.getContext('2d');
