@@ -588,7 +588,7 @@
     </div>
 
     <label class="login-label" for="licenseKeyInput">Lisans Anahtarı (Key)</label>
-    <input id="licenseKeyInput" class="login-input" type="text" value="" placeholder="Örn: BT-ADMIN" autocomplete="off">
+    <input id="licenseKeyInput" class="login-input" type="text" value="" placeholder="Örn: BT-ASSEN939239293" autocomplete="off">
     <div id="loginError" class="login-error hidden">Lütfen keyi giriniz</div>
     <button id="loginBtn" class="login-btn" onclick="handleLogin()">Giriş Yap</button>
   </div>
@@ -815,7 +815,7 @@
       </div>
 
       <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
-        <input id="customKeyInput" class="input" style="flex:1; min-width:190px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-AHMET98338">
+        <input id="customKeyInput" class="input" style="flex:1; min-width:190px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-ASSEN939239293">
         <button class="btn btn-admin" onclick="createCustomKey()">+ Key Ekle</button>
       </div>
 
@@ -874,7 +874,6 @@
   function sbHeaders() {
     return {
       'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY,
       'Content-Type': 'application/json'
     };
   }
@@ -1340,7 +1339,7 @@
   async function createCustomKey() {
     const input = document.getElementById('customKeyInput');
     const val = input.value.trim().toUpperCase();
-    if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-AHMET98338)', true);
+    if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
 
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys`, {
@@ -1361,7 +1360,7 @@
   }
 
   async function deleteKey(keyCode) {
-    if (keyCode === 'BT-ADMIN') return showToast('Ana admin keyi silinemez!', true);
+    if (keyCode === 'BT-ADMIN9XK2QM7LP4WZ') return showToast('Ana admin keyi silinemez!', true);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
         method: 'DELETE',
