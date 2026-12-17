@@ -209,11 +209,7 @@
     backdrop-filter: blur(12px);
   }
 
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
 
   .brand-mini {
     width: 44px;
@@ -225,13 +221,7 @@
     flex-shrink: 0;
   }
 
-  .brand-mini img, .brand-mini svg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
+  .brand-mini img, .brand-mini svg { width: 100%; height: 100%; object-fit: cover; display: block; }
   .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
   .brand-sub { font-size: 11px; color: var(--text-muted); }
 
@@ -246,13 +236,7 @@
     cursor: pointer;
   }
 
-  /* TABS */
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 16px;
-  }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
 
   .tab-btn {
     padding: 12px 8px;
@@ -271,11 +255,8 @@
   .tab-btn.active[data-tab="wa"] { background: var(--wa-bg); border-color: var(--wa); color: #bbf7d0; }
   .tab-btn.active[data-tab="admin"] { background: var(--admin-bg); border-color: var(--admin); color: #cffafe; }
 
-  @media (max-width: 560px) {
-    .tabs { grid-template-columns: repeat(2, 1fr); }
-  }
+  @media (max-width: 560px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
 
-  /* CARDS & SECTIONS */
   .panel { display: none; }
   .panel.active { display: block; }
 
@@ -420,6 +401,28 @@
   }
 
   .account-name { font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; word-break: break-all; }
+
+  .delay-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #c4b5fd;
+  }
+
+  .delay-mini input {
+    width: 62px;
+    padding: 5px 7px;
+    border-radius: 8px;
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    background: rgba(15, 12, 24, 0.95);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
 
   .line-counter {
     font-size: 11px;
@@ -587,7 +590,7 @@
     </div>
 
     <label class="login-label" for="licenseKeyInput">Lisans Anahtarı (Key)</label>
-    <input id="licenseKeyInput" class="login-input" type="text" value="" placeholder="Lisans anahtarınızı giriniz..." autocomplete="off">
+    <input id="licenseKeyInput" class="login-input" type="text" value="" placeholder="Örn: BT-XXXX-XXXX" autocomplete="off">
     <div id="loginError" class="login-error hidden">Lütfen keyi giriniz</div>
     <button id="loginBtn" class="login-btn" onclick="handleLogin()">Giriş Yap</button>
   </div>
@@ -624,7 +627,7 @@
   <div id="panel-tg" class="panel active">
     <div class="card tg-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları & .txt Mesaj Kuyrukları</div>
+        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları, Ayrı Süreler & .txt Kuyrukları</div>
         <span class="badge tg" id="tgCountBadge">0 / 30 Hesap</span>
       </div>
 
@@ -664,7 +667,7 @@
 
       <div class="grid-2" style="margin-top:14px;">
         <div>
-          <label class="field-label" for="tgDelay">Gecikme (Saniye)</label>
+          <label class="field-label" for="tgDelay">Varsayılan Gecikme (Saniye)</label>
           <input id="tgDelay" class="input" type="number" min="1" value="3">
         </div>
       </div>
@@ -696,7 +699,7 @@
   <div id="panel-dc" class="panel">
     <div class="card dc-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#fef08a;">Discord Tokenler & .txt Mesaj Kuyrukları</div>
+        <div class="card-title" style="color:#fef08a;">Discord Tokenler, Ayrı Süreler & .txt Kuyrukları</div>
         <span class="badge dc" id="dcCountBadge">0 / 30 Token</span>
       </div>
 
@@ -734,7 +737,7 @@
 
       <div class="grid-2" style="margin-top:14px;">
         <div>
-          <label class="field-label" for="dcDelay">Gecikme (Saniye)</label>
+          <label class="field-label" for="dcDelay">Varsayılan Gecikme (Saniye)</label>
           <input id="dcDelay" class="input" type="number" min="1" value="3">
         </div>
       </div>
@@ -766,7 +769,7 @@
   <div id="panel-wa" class="panel">
     <div class="card wa-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme & Hesaplar</div>
+        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme, Ayrı Süreler & Hesaplar</div>
         <span class="badge wa" id="waCountBadge">0 / 30 Hesap</span>
       </div>
 
@@ -798,7 +801,7 @@
 
       <div class="grid-2" style="margin-top:14px;">
         <div>
-          <label class="field-label" for="waDelay">Gecikme (Saniye)</label>
+          <label class="field-label" for="waDelay">Varsayılan Gecikme (Saniye)</label>
           <input id="waDelay" class="input" type="number" min="1" value="5">
         </div>
       </div>
@@ -1039,11 +1042,12 @@
     document.getElementById(plat + 'AccWarn').classList.add('hidden');
     const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
     const pairCode = plat === 'wa' ? generatePairCode() : null;
-    state.accounts[plat].push({ value: val, mode, pairCode, messages: '' });
+    const defaultDelay = Math.max(1, Number(document.getElementById(plat + 'Delay').value) || 3);
+    state.accounts[plat].push({ value: val, mode, pairCode, delaySec: defaultDelay, messages: '' });
     input.value = '';
     renderAccounts(plat);
     if (plat === 'wa') addLog('wa', `Eşleştirme kodu üretildi (${val}): ${pairCode}`);
-    else addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()}).`);
+    else addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()} - ${defaultDelay} sn).`);
   }
 
   function generatePairCode() {
@@ -1060,6 +1064,10 @@
     state.accounts[plat].splice(idx, 1);
     document.getElementById(plat + 'AccWarn').classList.add('hidden');
     renderAccounts(plat);
+  }
+
+  function updateDelay(plat, idx, val) {
+    state.accounts[plat][idx].delaySec = Math.max(1, Number(val) || 1);
   }
 
   function updateMessages(plat, idx, text) {
@@ -1097,7 +1105,10 @@
       div.innerHTML = `
         <div class="account-top">
           <div class="account-name">${idx + 1}. ${escapeHtml(maskToken(acc.value))} <span style="color:#a78bfa;">${tag}</span></div>
-          <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label class="delay-mini">Süre (sn): <input type="number" min="1" value="${acc.delaySec}" oninput="updateDelay('${plat}', ${idx}, this.value)"></label>
+            <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
+          </div>
         </div>
         <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages)}</textarea>
         <div class="line-counter">
@@ -1217,6 +1228,7 @@
     const payloadAccounts = state.accounts[plat].map(acc => ({
       token: acc.value.trim(),
       mode: acc.mode,
+      delaySec: Math.max(1, Number(acc.delaySec) || 3),
       messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
     }));
 
