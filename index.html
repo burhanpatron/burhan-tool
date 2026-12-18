@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BURHAN TOOL</title>
+<title>HASDEDELER TOOL</title>
 <style>
   :root {
     --bg-main: #050408;
@@ -286,6 +286,9 @@
   .delay-mini { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #c4b5fd; }
   .delay-mini input { width: 62px; padding: 5px 7px; border-radius: 8px; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(15, 12, 24, 0.95); color: #fff; font-size: 12px; font-weight: 700; text-align: center; outline: none; }
 
+  .chatid-row { margin-bottom: 8px; }
+  .chatid-row .input { padding: 8px 11px; font-size: 12px; font-family: ui-monospace, monospace; }
+
   .line-counter { font-size: 11px; font-weight: 700; color: #c4b5fd; margin-top: 5px; display: flex; justify-content: space-between; }
   .line-warn { color: #fca5a5; }
 
@@ -316,8 +319,24 @@
   th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   th { color: #67e8f9; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
-  .modal-card { width: 100%; max-width: 480px; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
+  .admin-key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .admin-key-box { background: rgba(6, 5, 11, 0.85); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 12px; padding: 12px; }
+  .admin-key-box .field-label { color: #67e8f9; margin-bottom: 8px; }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 200; }
+  .modal-card { width: 100%; max-width: 740px; max-height: 88vh; overflow-y: auto; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
+
+  .mon-plat { background: rgba(6, 5, 11, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .mon-plat.tg { border-color: rgba(168, 85, 247, 0.35); }
+  .mon-plat.dc { border-color: rgba(234, 179, 8, 0.35); }
+  .mon-plat.wa { border-color: rgba(34, 197, 94, 0.35); }
+  .mon-plat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .mon-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .mon-toggle { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #94a3b8; cursor: pointer; }
+  .mon-toggle.on { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); color: #86efac; }
+  .mon-bot { background: rgba(15, 12, 24, 0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; margin-top: 8px; }
+  .mon-bot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; margin-bottom: 6px; }
+  .mon-msg-box { width: 100%; min-height: 58px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #05040a; color: #cbd5e1; font-family: ui-monospace, monospace; font-size: 11.5px; resize: vertical; }
 
   #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
   #toast.danger { background: #450a0a; border-color: #ef4444; color: #fecaca; }
@@ -331,7 +350,7 @@
 
   <div class="login-card" id="loginCard">
     <div class="banner-box" id="loginBannerBox">
-      <img src="banner.jpg" alt="BURHAN TOOL" onerror="this.remove(); document.getElementById('loginBannerSvg').classList.remove('hidden');">
+      <img src="banner.jpg" alt="HASDEDELER TOOL" onerror="this.remove(); document.getElementById('loginBannerSvg').classList.remove('hidden');">
       <svg id="loginBannerSvg" class="hidden" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="smokeG" cx="50%" cy="45%" r="60%">
@@ -349,7 +368,7 @@
         <circle cx="320" cy="180" r="145" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
         <path d="M238 148 L254 92 L288 122 L320 74 L352 122 L386 92 L402 148 Z" fill="url(#metalG)" stroke="#fff" stroke-width="2"/>
         <rect x="242" y="150" width="156" height="14" rx="5" fill="url(#metalG)"/>
-        <text x="320" y="232" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="68" letter-spacing="6" font-style="italic">BURHAN</text>
+        <text x="320" y="232" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="56" letter-spacing="4" font-style="italic">HASDEDELER</text>
         <text x="320" y="286" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="44" letter-spacing="12" font-style="italic">— TOOL —</text>
       </svg>
     </div>
@@ -365,15 +384,15 @@
   <div class="topbar">
     <div class="brand-row">
       <div class="brand-mini">
-        <img src="banner.jpg" alt="BT" onerror="this.remove(); document.getElementById('miniBannerSvg').classList.remove('hidden');">
+        <img src="banner.jpg" alt="HT" onerror="this.remove(); document.getElementById('miniBannerSvg').classList.remove('hidden');">
         <svg id="miniBannerSvg" class="hidden" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
           <rect width="120" height="80" fill="#09070f"/>
           <path d="M35 32 L42 15 L52 24 L60 11 L68 24 L78 15 L85 32 Z" fill="#e2e8f0"/>
-          <text x="60" y="60" text-anchor="middle" fill="#fff" font-family="Arial Black, sans-serif" font-size="22">BT</text>
+          <text x="60" y="60" text-anchor="middle" fill="#fff" font-family="Arial Black, sans-serif" font-size="22">HT</text>
         </svg>
       </div>
       <div>
-        <div class="brand-title">BURHAN TOOL</div>
+        <div class="brand-title">HASDEDELER TOOL</div>
         <div class="brand-sub" id="activeKeyLabel">Key: -</div>
       </div>
     </div>
@@ -565,13 +584,28 @@
         <div class="card-title" style="color:#cffafe;">Lisans Key Yönetimi (Supabase Canlı)</div>
         <button class="btn btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="loadKeysFromSupabase()">Yenile</button>
       </div>
-      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
-        <input id="customKeyInput" class="input" style="flex:1; min-width:190px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-ASSEN939239293">
-        <button class="btn btn-admin" onclick="createCustomKey()">+ Key Ekle</button>
+
+      <div class="admin-key-grid">
+        <div class="admin-key-box">
+          <label class="field-label" for="customKeyInput">Normal Kullanıcı Key Ekle</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="customKeyInput" class="input" style="flex:1; min-width:150px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-ASSEN939239293">
+            <button class="btn btn-admin" onclick="createCustomKey(false)">+ Key Ekle</button>
+          </div>
+        </div>
+
+        <div class="admin-key-box" style="border-color: rgba(168, 85, 247, 0.4);">
+          <label class="field-label" style="color:#e9d5ff;" for="customAdminKeyInput">Admin Key Ekle (BT-ADMİN / BR-ADMİN)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="customAdminKeyInput" class="input" style="flex:1; min-width:150px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-ADMİNAHMET">
+            <button class="btn btn-tg" onclick="createCustomKey(true)">+ Admin Key</button>
+          </div>
+        </div>
       </div>
+
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Key</th><th>Durum</th><th>Cihaz</th><th>İşlem</th></tr></thead>
+          <thead><tr><th>Key</th><th>Yetki</th><th>Durum</th><th>Cihaz</th><th>İşlem</th></tr></thead>
           <tbody id="adminTableBody"></tbody>
         </table>
       </div>
@@ -585,7 +619,7 @@
       <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme</div>
       <button class="btn btn-ghost" onclick="closeMonitor()">Kapat</button>
     </div>
-    <div id="monitorBody" style="font-size:13px; color:#e2e8f0; line-height:1.7;"></div>
+    <div id="monitorBody" style="font-size:13px; color:#e2e8f0; line-height:1.6;"></div>
   </div>
 </div>
 
@@ -604,6 +638,12 @@
   const RANDOM_EMOJIS = ['🚀', '🔥', '💫', '🏆', '🎁', '🔞', '🔊', '🏴‍☠️'];
   const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
 
+  function isAdminKey(key) {
+    if (!key) return false;
+    const norm = key.toString().trim().toUpperCase().replace(/İ/g, 'I');
+    return norm === ADMIN_KEY || norm.startsWith('BT-ADMIN') || norm.startsWith('BR-ADMIN');
+  }
+
   const state = {
     accessKey: '',
     tgMode: 'bot',
@@ -612,7 +652,8 @@
     targets: { tg: [], dc: [], wa: [] },
     photos: { tg: null, dc: null, wa: null },
     pollers: { tg: null, dc: null, wa: null },
-    keys: []
+    keys: [],
+    monitoredKey: ''
   };
 
   function sbHeaders() {
@@ -630,8 +671,8 @@
   }
 
   /* ==================== KALICI HAFIZA (LOCAL STORAGE) ==================== */
-  function storageKey() {
-    return `burhan_tool_data_${state.accessKey || 'default'}`;
+  function storageKey(forKey) {
+    return `burhan_tool_data_${forKey || state.accessKey || 'default'}`;
   }
 
   function saveLocalData() {
@@ -646,6 +687,8 @@
         data.options[p] = {
           randomTag: document.getElementById(p + 'RandomTag').checked,
           loop: document.getElementById(p + 'Loop').checked,
+          photoOn: document.getElementById(p + 'PhotoToggle').checked,
+          photoName: state.photos[p] ? state.photos[p].name : '',
           randomEmoji: document.getElementById(p + 'RandomEmoji').checked
         };
       });
@@ -755,7 +798,7 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  /* ==================== LOGIN (CİHAZ KİLİTLİ) ==================== */
+  /* ==================== LOGIN (CİHAZ KİLİTLİ + OTOMATİK ADMİN) ==================== */
   const keyInput = document.getElementById('licenseKeyInput');
   const loginError = document.getElementById('loginError');
   const loginBtn = document.getElementById('loginBtn');
@@ -793,7 +836,7 @@
       if (!Array.isArray(rows) || rows.length === 0) return showLoginErr('Geçersiz lisans anahtarı!');
       if (rows[0].is_active === false) return showLoginErr('Bu key devre dışı bırakılmış!');
 
-      const isAdmin = (val === ADMIN_KEY);
+      const isAdmin = isAdminKey(val);
       const myDeviceId = getDeviceId();
       const savedDeviceId = rows[0].device_id;
 
@@ -812,7 +855,7 @@
 
       state.accessKey = val;
       localStorage.setItem('burhan_last_key', val);
-      document.getElementById('activeKeyLabel').textContent = 'Key: ' + val;
+      document.getElementById('activeKeyLabel').textContent = 'Key: ' + val + (isAdmin ? ' (ADMIN)' : '');
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
 
@@ -846,7 +889,7 @@
   });
 
   function switchTab(tab) {
-    if (tab === 'admin' && state.accessKey !== ADMIN_KEY) return;
+    if (tab === 'admin' && !isAdminKey(state.accessKey)) return;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tab).classList.add('active');
@@ -880,7 +923,7 @@
     showToast(text, true);
   }
 
-  /* ==================== ACCOUNTS (GERÇEK WA EŞLEŞTİRME DAHİL) ==================== */
+  /* ==================== ACCOUNTS (GERÇEK WA EŞLEŞTİRME + ÖZEL CHAT ID) ==================== */
   async function addAccount(plat) {
     const input = document.getElementById(plat + 'TokenInput');
     const val = input.value.trim();
@@ -904,7 +947,7 @@
           return showToast(data.error || 'Kod alınamadı!', true);
         }
         const pairCode = data.alreadyPaired ? 'BAGLI' : data.code;
-        state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, messages: '' });
+        state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, chatId: '', messages: '' });
         input.value = '';
         saveLocalData();
         renderAccounts(plat);
@@ -922,7 +965,7 @@
       return;
     }
 
-    state.accounts[plat].push({ value: val, mode, pairCode: null, delaySec: DEFAULT_DELAY_SEC, messages: '' });
+    state.accounts[plat].push({ value: val, mode, pairCode: null, delaySec: DEFAULT_DELAY_SEC, chatId: '', messages: '' });
     input.value = '';
     saveLocalData();
     renderAccounts(plat);
@@ -938,6 +981,11 @@
 
   function updateDelay(plat, idx, val) {
     state.accounts[plat][idx].delaySec = Math.max(1, Number(val) || 1);
+    saveLocalData();
+  }
+
+  function updateChatId(plat, idx, val) {
+    state.accounts[plat][idx].chatId = val;
     saveLocalData();
   }
 
@@ -969,8 +1017,10 @@
     badge.textContent = `${state.accounts[plat].length} / ${MAX_ACCOUNTS} ${labelWord}`;
     list.innerHTML = '';
 
+    const chatPh = plat === 'dc' ? 'Bu tokene özel Kanal ID (isteğe bağlı)...' : (plat === 'wa' ? 'Bu hesaba özel Grup İsmi / JID (isteğe bağlı)...' : 'Bu tokene özel Chat ID (Örn: -1001234567890)...');
+
     state.accounts[plat].forEach((acc, idx) => {
-      const count = acc.messages.trim() === '' ? 0 : acc.messages.split('\n').filter(l => l.trim() !== '').length;
+      const count = (acc.messages || '').trim() === '' ? 0 : acc.messages.split('\n').filter(l => l.trim() !== '').length;
       const div = document.createElement('div');
       div.className = 'account-item';
       const tag = acc.mode === 'user' ? '[USERBOT]' : (acc.mode === 'bot' ? '[BOT]' : `[KOD: ${acc.pairCode}]`);
@@ -982,7 +1032,10 @@
             <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
           </div>
         </div>
-        <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages)}</textarea>
+        <div class="chatid-row">
+          <input class="input" type="text" value="${escapeHtml(acc.chatId || '')}" placeholder="${chatPh}" oninput="updateChatId('${plat}', ${idx}, this.value)">
+        </div>
+        <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages || '')}</textarea>
         <div class="line-counter">
           <span>Ayrı .txt kuyruğu</span>
           <span id="${plat}-line-${idx}">${count.toLocaleString('tr-TR')} / 95.000 satır</span>
@@ -1031,6 +1084,7 @@
   function togglePhotoBox(plat) {
     const checked = document.getElementById(plat + 'PhotoToggle').checked;
     document.getElementById(plat + 'PhotoBox').classList.toggle('hidden', !checked);
+    saveLocalData();
   }
 
   function handlePhotoSelect(plat, input) {
@@ -1047,6 +1101,7 @@
         <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removePhoto('${plat}')">Kaldır</button>
       `;
       prev.classList.remove('hidden');
+      saveLocalData();
       addLog(plat, `Fotoğraf yüklendi: ${file.name}`);
     };
     reader.readAsDataURL(file);
@@ -1058,6 +1113,7 @@
     const prev = document.getElementById(plat + 'PhotoPreview');
     prev.innerHTML = '';
     prev.classList.add('hidden');
+    saveLocalData();
   }
 
   function startPolling(plat) {
@@ -1088,7 +1144,10 @@
 
   async function startBot(plat) {
     if (state.accounts[plat].length === 0) return showToast('Önce en az 1 hesap/token ekleyin!', true);
-    if (state.targets[plat].length === 0) return showToast('Önce en az 1 hedef ekleyin!', true);
+    const hasIndividualChatId = state.accounts[plat].some(a => (a.chatId || '').trim() !== '');
+    if (state.targets[plat].length === 0 && !hasIndividualChatId) {
+      return showToast('Önce en az 1 hedef veya hesaba özel Chat ID ekleyin!', true);
+    }
 
     const loop = document.getElementById(plat + 'Loop').checked;
     const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
@@ -1098,8 +1157,9 @@
     const payloadAccounts = state.accounts[plat].map(acc => ({
       token: acc.value.trim(),
       mode: acc.mode,
+      chatId: (acc.chatId || '').trim(),
       delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
-      messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
+      messages: (acc.messages || '').split('\n').map(s => s.trim()).filter(Boolean)
     }));
 
     if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
@@ -1153,9 +1213,9 @@
     }
   }
 
-  /* ==================== ADMIN (CİHAZ KİLİDİ SIFIRLAMA DAHİL) ==================== */
+  /* ==================== ADMIN (CİHAZ KİLİDİ + ADMIN KEY + DETAYLI İZLE) ==================== */
   async function loadKeysFromSupabase() {
-    if (state.accessKey !== ADMIN_KEY) return;
+    if (!isAdminKey(state.accessKey)) return;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?select=*&order=created_at.desc`, { headers: sbHeaders() });
       if (!res.ok) throw new Error('Key listesi alınamadı');
@@ -1168,14 +1228,16 @@
     const tbody = document.getElementById('adminTableBody');
     tbody.innerHTML = '';
     if (state.keys.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz key yok</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Henüz key yok</td></tr>`;
       return;
     }
     state.keys.forEach((k, idx) => {
       const devLabel = k.device_id ? 'Kilitli' : 'Boş';
+      const adm = isAdminKey(k.key_code);
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="font-family:monospace; font-weight:700;">${escapeHtml(k.key_code)}</td>
+        <td><span class="badge ${adm ? 'tg' : 'admin'}">${adm ? 'ADMIN' : 'Kullanıcı'}</span></td>
         <td><span class="badge admin">${k.is_active ? 'Aktif' : 'Pasif'}</span></td>
         <td style="font-size:11px; color:${k.device_id ? '#86efac' : '#94a3b8'};">${devLabel}</td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1189,7 +1251,7 @@
   }
 
   async function resetDeviceLock(keyCode) {
-    if (state.accessKey !== ADMIN_KEY) return;
+    if (!isAdminKey(state.accessKey)) return;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
         method: 'PATCH',
@@ -1202,11 +1264,15 @@
     } catch (err) { showToast(err.message, true); }
   }
 
-  async function createCustomKey() {
-    if (state.accessKey !== ADMIN_KEY) return;
-    const input = document.getElementById('customKeyInput');
-    const val = input.value.trim().toUpperCase();
-    if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
+  async function createCustomKey(asAdmin = false) {
+    if (!isAdminKey(state.accessKey)) return;
+    const inputId = asAdmin ? 'customAdminKeyInput' : 'customKeyInput';
+    const input = document.getElementById(inputId);
+    let val = input.value.trim().toUpperCase();
+    if (!val) return showToast(asAdmin ? 'Lütfen bir admin key yazınız (Örn: BT-ADMİNAHMET)' : 'Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
+    if (asAdmin && !isAdminKey(val)) {
+      val = 'BT-ADMİN' + val.replace(/^(BT-|BR-)/i, '');
+    }
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys`, {
         method: 'POST',
@@ -1218,13 +1284,13 @@
         return showToast(err.message || 'Key eklenemedi (zaten var olabilir)', true);
       }
       input.value = '';
-      showToast(`Supabase'e kalıcı key eklendi: ${val}`);
+      showToast(asAdmin ? `Admin key eklendi: ${val}` : `Supabase'e kalıcı key eklendi: ${val}`);
       await loadKeysFromSupabase();
     } catch (err) { showToast('Bağlantı hatası: ' + err.message, true); }
   }
 
   async function deleteKey(keyCode) {
-    if (state.accessKey !== ADMIN_KEY) return;
+    if (!isAdminKey(state.accessKey)) return;
     if (keyCode === ADMIN_KEY) return showToast('Ana admin keyi silinemez!', true);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
@@ -1237,18 +1303,110 @@
     } catch (err) { showToast(err.message, true); }
   }
 
-  function openMonitor(idx) {
+  async function openMonitor(idx) {
     const k = state.keys[idx];
+    if (!k) return;
+    state.monitoredKey = k.key_code;
     document.getElementById('monitorTitle').textContent = `Canlı İzleme — ${k.key_code}`;
-    document.getElementById('monitorBody').innerHTML = `
-      <div><b>Durum:</b> ${k.is_active ? 'Aktif' : 'Pasif'}</div>
-      <div><b>Cihaz Kilidi:</b> ${k.device_id ? escapeHtml(k.device_id) : 'Henüz bağlanmadı'}</div>
-      <div><b>Telegram Hesap:</b> ${state.accounts.tg.length} / ${MAX_ACCOUNTS}</div>
-      <div><b>Discord Token:</b> ${state.accounts.dc.length} / ${MAX_ACCOUNTS}</div>
-      <div><b>WhatsApp Hesap:</b> ${state.accounts.wa.length} / ${MAX_ACCOUNTS}</div>
-      <div style="margin-top:8px; color:#94a3b8; font-size:12px;">Not: Güvenlik gereği tüm token ve oturum kodları maskeli gösterilir.</div>
-    `;
     document.getElementById('monitorModal').classList.remove('hidden');
+
+    const body = document.getElementById('monitorBody');
+    body.innerHTML = `<div style="color:#94a3b8;">Kullanıcı verileri yükleniyor...</div>`;
+
+    const savedRaw = localStorage.getItem(storageKey(k.key_code));
+    const saved = savedRaw ? JSON.parse(savedRaw) : { accounts: { tg: [], dc: [], wa: [] }, targets: { tg: [], dc: [], wa: [] }, options: {} };
+    if (k.key_code === state.accessKey) {
+      saved.accounts = state.accounts;
+      saved.targets = state.targets;
+    }
+
+    const statuses = { tg: {}, dc: {}, wa: {} };
+    await Promise.all(['tg', 'dc', 'wa'].map(async (p) => {
+      try {
+        const res = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(k.key_code)}&platform=${PLAT_API[p]}`);
+        if (res.ok) statuses[p] = await res.json();
+      } catch {}
+    }));
+
+    const platMeta = {
+      tg: { name: 'Telegram', color: '#e9d5ff' },
+      dc: { name: 'Discord', color: '#fef08a' },
+      wa: { name: 'WhatsApp', color: '#bbf7d0' }
+    };
+
+    let html = `
+      <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:12.5px; margin-bottom:8px;">
+        <div><b>Durum:</b> ${k.is_active ? 'Aktif' : 'Pasif'}</div>
+        <div><b>Yetki:</b> ${isAdminKey(k.key_code) ? 'ADMIN' : 'Kullanıcı'}</div>
+        <div><b>Cihaz Kilidi:</b> ${k.device_id ? escapeHtml(k.device_id) : 'Henüz bağlanmadı'}</div>
+      </div>
+      <div style="color:#94a3b8; font-size:11.5px; margin-bottom:6px;">🔒 Güvenlik: Tüm token ve oturum kodları gizlidir; Chat ID, mesajlar, süre ve tüm ayarlar aşağıdadır.</div>
+    `;
+
+    ['tg', 'dc', 'wa'].forEach(p => {
+      const accs = (saved.accounts && saved.accounts[p]) ? saved.accounts[p] : [];
+      const tgts = (saved.targets && saved.targets[p]) ? saved.targets[p] : [];
+      const opt = (saved.options && saved.options[p]) ? saved.options[p] : { loop: true, randomTag: false, photoOn: false, randomEmoji: false };
+      const st = statuses[p] || {};
+      const running = Boolean(st.isRunning);
+      const stLabel = st.countdownLabel ? `${st.statusLabel} (${st.countdownLabel})` : (st.statusLabel || (running ? 'Çalışıyor' : 'Durduruldu'));
+
+      html += `
+        <div class="mon-plat ${p}">
+          <div class="mon-plat-head">
+            <div style="font-weight:800; color:${platMeta[p].color};">${platMeta[p].name} — ${accs.length} Hesap / ${tgts.length} Ortak Hedef</div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="status-pill ${running ? 'running' : ''}">${escapeHtml(stLabel)}</span>
+              <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="monitorStop('${escapeHtml(k.key_code)}', '${p}')">Durdur</button>
+            </div>
+          </div>
+
+          <div class="mon-toggles">
+            <span class="mon-toggle ${opt.loop !== false ? 'on' : ''}">Döngü: ${opt.loop !== false ? 'AÇIK' : 'KAPALI'}</span>
+            <span class="mon-toggle ${opt.randomTag ? 'on' : ''}">Etiket (#): ${opt.randomTag ? 'AÇIK' : 'KAPALI'}</span>
+            <span class="mon-toggle ${opt.photoOn ? 'on' : ''}">Görsel: ${opt.photoOn ? ('AÇIK' + (opt.photoName ? ' (' + escapeHtml(opt.photoName) + ')' : '')) : 'KAPALI'}</span>
+            <span class="mon-toggle ${opt.randomEmoji ? 'on' : ''}">Emoji: ${opt.randomEmoji ? 'AÇIK' : 'KAPALI'}</span>
+          </div>
+
+          ${tgts.length ? `<div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;"><b>Ortak Hedefler:</b> ${tgts.map(escapeHtml).join(', ')}</div>` : ''}
+      `;
+
+      if (accs.length === 0) {
+        html += `<div style="font-size:12px; color:#64748b;">Bu platformda ekli bot/hesap yok.</div>`;
+      } else {
+        accs.forEach((acc, i) => {
+          const lineCount = (acc.messages || '').trim() === '' ? 0 : acc.messages.split('\n').filter(l => l.trim() !== '').length;
+          const modeTag = acc.mode === 'user' ? 'USERBOT' : (acc.mode === 'bot' ? 'BOT' : 'WA');
+          html += `
+            <div class="mon-bot">
+              <div class="mon-bot-row">
+                <div><b>#${i + 1} [${modeTag}]</b> <span style="color:#94a3b8;">🔒 Token Gizli</span></div>
+                <div style="color:#c4b5fd;"><b>Süre:</b> ${acc.delaySec || DEFAULT_DELAY_SEC} sn &nbsp;|&nbsp; <b>${lineCount}</b> satır</div>
+              </div>
+              <div style="font-size:11.5px; color:#e2e8f0; margin-bottom:6px;"><b>Özel Chat ID:</b> ${acc.chatId ? escapeHtml(acc.chatId) : '<span style="color:#64748b;">Ortak hedef kullanılıyor</span>'}</div>
+              <textarea class="mon-msg-box" readonly>${escapeHtml(acc.messages || '(Mesaj girilmemiş)')}</textarea>
+            </div>
+          `;
+        });
+      }
+
+      html += `</div>`;
+    });
+
+    body.innerHTML = html;
+  }
+
+  async function monitorStop(keyCode, plat) {
+    try {
+      await fetch(`${WORKER_URL}/stop`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: keyCode, platform: PLAT_API[plat] })
+      });
+      showToast(`${keyCode} (${plat.toUpperCase()}) durdurma komutu gönderildi`);
+    } catch (err) {
+      showToast('Durdurma hatası: ' + err.message, true);
+    }
   }
 
   function closeMonitor() {
