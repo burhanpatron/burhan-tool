@@ -133,6 +133,17 @@
     word-break: break-word;
   }
 
+  .login-error.uyanik {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ff4444;
+    background: rgba(127, 29, 29, 0.55);
+    border: 2px solid #ef4444;
+    letter-spacing: 0.04em;
+    padding: 14px 12px;
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+  }
+
   .shake { animation: shakeAnim 0.38s ease-in-out; }
   @keyframes shakeAnim {
     0%, 100% { transform: translateX(0); }
@@ -560,7 +571,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Key</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <thead><tr><th>Key</th><th>Durum</th><th>Cihaz</th><th>İşlem</th></tr></thead>
           <tbody id="adminTableBody"></tbody>
         </table>
       </div>
@@ -606,6 +617,16 @@
 
   function sbHeaders() {
     return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+  }
+
+  /* ==================== CİHAZ KİMLİĞİ (DEVICE ID) ==================== */
+  function getDeviceId() {
+    let id = localStorage.getItem('burhan_device_id');
+    if (!id) {
+      id = 'DEV-' + Math.random().toString(36).slice(2, 10).toUpperCase() + Date.now().toString(36).toUpperCase();
+      localStorage.setItem('burhan_device_id', id);
+    }
+    return id;
   }
 
   /* ==================== KALICI HAFIZA (LOCAL STORAGE) ==================== */
@@ -734,15 +755,19 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  /* ==================== LOGIN ==================== */
+  /* ==================== LOGIN (CİHAZ KİLİTLİ) ==================== */
   const keyInput = document.getElementById('licenseKeyInput');
   const loginError = document.getElementById('loginError');
   const loginBtn = document.getElementById('loginBtn');
-  keyInput.addEventListener('input', () => loginError.classList.add('hidden'));
+  keyInput.addEventListener('input', () => {
+    loginError.classList.add('hidden');
+    loginError.classList.remove('uyanik');
+  });
   keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
 
-  function showLoginErr(msg) {
+  function showLoginErr(msg, isUyanik = false) {
     loginError.textContent = msg;
+    loginError.classList.toggle('uyanik', isUyanik);
     loginError.classList.remove('hidden');
     const card = document.getElementById('loginCard');
     card.classList.remove('shake');
@@ -768,6 +793,25 @@
       if (!Array.isArray(rows) || rows.length === 0) return showLoginErr('Geçersiz lisans anahtarı!');
       if (rows[0].is_active === false) return showLoginErr('Bu key devre dışı bırakılmış!');
 
+      const isAdmin = (val === ADMIN_KEY);
+      const myDeviceId = getDeviceId();
+      const savedDeviceId = rows[0].device_id;
+
+      // Admin hariç tek cihaz kilidi
+      if (!isAdmin) {
+        if (!savedDeviceId) {
+          // İlk giriş: bu cihaza kilitle
+          await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}`, {
+            method: 'PATCH',
+            headers: sbHeaders(),
+            body: JSON.stringify({ device_id: myDeviceId })
+          });
+        } else if (savedDeviceId !== myDeviceId) {
+          // Başka cihaz denemesi!
+          return showLoginErr('SENİ GİDİ UYANIK SENİ XD', true);
+        }
+      }
+
       state.accessKey = val;
       localStorage.setItem('burhan_last_key', val);
       document.getElementById('activeKeyLabel').textContent = 'Key: ' + val;
@@ -776,7 +820,6 @@
 
       loadLocalData();
 
-      const isAdmin = (val === ADMIN_KEY);
       document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
       if (isAdmin) await loadKeysFromSupabase();
       else switchTab('tg');
@@ -1091,6 +1134,7 @@
     }
   }
 
+  /* ==================== ADMIN (CİHAZ KİLİDİ SIFIRLAMA DAHİL) ==================== */
   async function loadKeysFromSupabase() {
     if (state.accessKey !== ADMIN_KEY) return;
     try {
@@ -1105,21 +1149,38 @@
     const tbody = document.getElementById('adminTableBody');
     tbody.innerHTML = '';
     if (state.keys.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8;">Henüz key yok</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz key yok</td></tr>`;
       return;
     }
     state.keys.forEach((k, idx) => {
+      const devLabel = k.device_id ? 'Kilitli' : 'Boş';
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="font-family:monospace; font-weight:700;">${escapeHtml(k.key_code)}</td>
         <td><span class="badge admin">${k.is_active ? 'Aktif' : 'Pasif'}</span></td>
-        <td style="display:flex; gap:6px;">
-          <button class="btn btn-admin" style="padding:5px 10px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
-          <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>
+        <td style="font-size:11px; color:${k.device_id ? '#86efac' : '#94a3b8'};">${devLabel}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-admin" style="padding:5px 9px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
+          ${k.device_id ? `<button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="resetDeviceLock('${escapeHtml(k.key_code)}')">Kilidi Aç</button>` : ''}
+          <button class="btn btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>
         </td>
       `;
       tbody.appendChild(tr);
     });
+  }
+
+  async function resetDeviceLock(keyCode) {
+    if (state.accessKey !== ADMIN_KEY) return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
+        method: 'PATCH',
+        headers: sbHeaders(),
+        body: JSON.stringify({ device_id: null })
+      });
+      if (!res.ok) throw new Error('Cihaz kilidi sıfırlanamadı');
+      showToast(`${keyCode} cihaz kilidi açıldı!`);
+      await loadKeysFromSupabase();
+    } catch (err) { showToast(err.message, true); }
   }
 
   async function createCustomKey() {
@@ -1162,6 +1223,7 @@
     document.getElementById('monitorTitle').textContent = `Canlı İzleme — ${k.key_code}`;
     document.getElementById('monitorBody').innerHTML = `
       <div><b>Durum:</b> ${k.is_active ? 'Aktif' : 'Pasif'}</div>
+      <div><b>Cihaz Kilidi:</b> ${k.device_id ? escapeHtml(k.device_id) : 'Henüz bağlanmadı'}</div>
       <div><b>Telegram Hesap:</b> ${state.accounts.tg.length} / ${MAX_ACCOUNTS}</div>
       <div><b>Discord Token:</b> ${state.accounts.dc.length} / ${MAX_ACCOUNTS}</div>
       <div><b>WhatsApp Hesap:</b> ${state.accounts.wa.length} / ${MAX_ACCOUNTS}</div>
