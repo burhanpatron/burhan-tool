@@ -236,6 +236,28 @@
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .card-title { font-size: 14px; font-weight: 800; letter-spacing: 0.03em; }
 
+  .info-banner {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: rgba(168, 85, 247, 0.14);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    color: #e9d5ff;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .info-banner.dc {
+    background: rgba(234, 179, 8, 0.12);
+    border-color: rgba(234, 179, 8, 0.45);
+    color: #fef08a;
+  }
+  .info-banner.wa {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #bbf7d0;
+  }
+
   .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #fff; }
   .badge.tg { background: var(--tg-bg); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4); }
   .badge.dc { background: var(--dc-bg); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
@@ -287,6 +309,11 @@
   .delay-mini { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #c4b5fd; }
   .delay-mini input { width: 62px; padding: 5px 7px; border-radius: 8px; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(15, 12, 24, 0.95); color: #fff; font-size: 12px; font-weight: 700; text-align: center; outline: none; }
 
+  .acc-target-wrap { margin-bottom: 8px; }
+  .acc-target-label { display: block; font-size: 11px; font-weight: 700; color: #c4b5fd; margin-bottom: 4px; }
+  .acc-target-label.dc { color: #fef08a; }
+  .acc-target-label.wa { color: #bbf7d0; }
+
   .line-counter { font-size: 11px; font-weight: 700; color: #c4b5fd; margin-top: 5px; display: flex; justify-content: space-between; }
   .line-warn { color: #fca5a5; }
 
@@ -301,10 +328,6 @@
   .photo-preview { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.4); }
   .photo-preview img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); }
   .photo-name { font-size: 12px; color: #e2e8f0; word-break: break-all; flex: 1; }
-
-  .chip-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; font-weight: 600; font-family: ui-monospace, monospace; }
-  .chip button { background: none; border: none; color: #fca5a5; font-weight: 900; cursor: pointer; font-size: 13px; }
 
   .log-box { margin-top: 12px; background: #030206; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 12px; height: 155px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.55; color: #cbd5e1; }
   .log-line { margin-bottom: 3px; }
@@ -397,7 +420,7 @@
   <div id="panel-tg" class="panel active">
     <div class="card tg-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları, Ayrı Süreler & .txt Kuyrukları</div>
+        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları, Chat ID, Ayrı Süreler & .txt Kuyrukları</div>
         <span class="badge tg" id="tgCountBadge">0 / 30 Hesap</span>
       </div>
       <div class="mode-switch">
@@ -417,18 +440,10 @@
 
     <div class="card tg-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#e9d5ff;">Hedef Chat ID / Grup ID & Gönderim Ayarları</div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="status-pill" id="tgStatusPill">Hazır</span>
-          <span class="badge tg" id="tgTargetBadge">0 / 10 Hedef</span>
-        </div>
+        <div class="card-title" style="color:#e9d5ff;">Gönderim Ayarları & Kontrol Paneli</div>
+        <span class="status-pill" id="tgStatusPill">Hazır</span>
       </div>
-      <div style="display:flex; gap:8px;">
-        <input id="tgTargetInput" class="input" type="text" placeholder="Örn: -1001234567890 veya @grupadi">
-        <button class="btn btn-tg" onclick="addTarget('tg')">Ekle</button>
-      </div>
-      <div id="tgTargetWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="tgTargetList" class="chip-list"></div>
+      <div class="info-banner">Chat ID yeri her tokenin kendi içindedir.</div>
 
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="tgRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
@@ -457,7 +472,7 @@
   <div id="panel-dc" class="panel">
     <div class="card dc-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#fef08a;">Discord Tokenler, Ayrı Süreler & .txt Kuyrukları</div>
+        <div class="card-title" style="color:#fef08a;">Discord Tokenler, Kanal ID, Ayrı Süreler & .txt Kuyrukları</div>
         <span class="badge dc" id="dcCountBadge">0 / 30 Token</span>
       </div>
       <div class="mode-switch">
@@ -475,18 +490,10 @@
 
     <div class="card dc-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#fef08a;">Hedef Kanal ID & Gönderim Ayarları</div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="status-pill" id="dcStatusPill">Hazır</span>
-          <span class="badge dc" id="dcTargetBadge">0 / 10 Kanal</span>
-        </div>
+        <div class="card-title" style="color:#fef08a;">Gönderim Ayarları & Kontrol Paneli</div>
+        <span class="status-pill" id="dcStatusPill">Hazır</span>
       </div>
-      <div style="display:flex; gap:8px;">
-        <input id="dcTargetInput" class="input" type="text" placeholder="Örn: 123456789012345678">
-        <button class="btn btn-dc" onclick="addTarget('dc')">Ekle</button>
-      </div>
-      <div id="dcTargetWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="dcTargetList" class="chip-list"></div>
+      <div class="info-banner dc">Kanal ID / Chat ID yeri her tokenin kendi içindedir.</div>
 
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="dcRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
@@ -515,7 +522,7 @@
   <div id="panel-wa" class="panel">
     <div class="card wa-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme, Ayrı Süreler & Hesaplar</div>
+        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme, Grup İsmi, Ayrı Süreler & Hesaplar</div>
         <span class="badge wa" id="waCountBadge">0 / 30 Hesap</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -528,18 +535,10 @@
 
     <div class="card wa-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#bbf7d0;">Hedef Grup İsmi (JID Kilitlemeli) & Ayarlar</div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="status-pill" id="waStatusPill">Hazır</span>
-          <span class="badge wa" id="waTargetBadge">0 / 10 Grup</span>
-        </div>
+        <div class="card-title" style="color:#bbf7d0;">Gönderim Ayarları & Kontrol Paneli</div>
+        <span class="status-pill" id="waStatusPill">Hazır</span>
       </div>
-      <div style="display:flex; gap:8px;">
-        <input id="waTargetInput" class="input" type="text" placeholder="Grup ismini yazınız (Örn: VIP Sohbet)">
-        <button class="btn btn-wa" onclick="addTarget('wa')">Ekle</button>
-      </div>
-      <div id="waTargetWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="waTargetList" class="chip-list"></div>
+      <div class="info-banner wa">Grup ismi / Chat ID yeri her hesabın kendi içindedir.</div>
 
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="waRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
@@ -607,13 +606,12 @@
   const SUPABASE_KEY = 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
 
   const MAX_ACCOUNTS = 30;
-  const MAX_TARGETS = 10;
   const MAX_LINES = 95000;
   const DEFAULT_DELAY_SEC = 3;
 
   // SENİN ORİJİNAL KURUCU KEYİN (Korumalı - hiç kimse silemez/izleyemez)
   const OWNER_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
-  // İleride alt-admin yapmak istediğin keyleri buraya ekleyebilirsin (örn: ['BT-ARKADAS1'])
+  // Alt-adminler
   const ADMIN_KEYS = ['BT-ADMINKAGAN810372W1Z0'];
 
   function isOwnerKey(k) { return k === OWNER_KEY; }
@@ -627,7 +625,6 @@
     tgMode: 'bot',
     dcMode: 'bot',
     accounts: { tg: [], dc: [], wa: [] },
-    targets: { tg: [], dc: [], wa: [] },
     photos: { tg: null, dc: null, wa: null },
     pollers: { tg: null, dc: null, wa: null },
     monitorTimer: null,
@@ -659,7 +656,6 @@
     try {
       const data = {
         accounts: state.accounts,
-        targets: state.targets,
         options: {}
       };
       ['tg', 'dc', 'wa'].forEach(p => {
@@ -679,11 +675,9 @@
       const raw = localStorage.getItem(storageKey());
       if (!raw) {
         state.accounts = { tg: [], dc: [], wa: [] };
-        state.targets = { tg: [], dc: [], wa: [] };
       } else {
         const data = JSON.parse(raw);
         if (data.accounts) state.accounts = { tg: data.accounts.tg || [], dc: data.accounts.dc || [], wa: data.accounts.wa || [] };
-        if (data.targets) state.targets = { tg: data.targets.tg || [], dc: data.targets.dc || [], wa: data.targets.wa || [] };
         if (data.options) {
           ['tg', 'dc', 'wa'].forEach(p => {
             if (data.options[p]) {
@@ -694,10 +688,7 @@
           });
         }
       }
-      ['tg', 'dc', 'wa'].forEach(p => {
-        renderAccounts(p);
-        renderTargets(p);
-      });
+      ['tg', 'dc', 'wa'].forEach(p => renderAccounts(p));
     } catch {}
   }
 
@@ -817,7 +808,6 @@
       const myDeviceId = getDeviceId();
       const savedDeviceId = rows[0].device_id;
 
-      // Admin/Owner hariç tek cihaz kilidi
       if (!isAdmin) {
         if (!savedDeviceId) {
           await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}`, {
@@ -901,7 +891,7 @@
     showToast(text, true);
   }
 
-  /* ==================== ACCOUNTS (GERÇEK WA EŞLEŞTİRME DAHİL) ==================== */
+  /* ==================== ACCOUNTS (CHAT ID HER TOKENİN İÇİNDE) ==================== */
   async function addAccount(plat) {
     const input = document.getElementById(plat + 'TokenInput');
     const val = input.value.trim();
@@ -925,7 +915,7 @@
           return showToast(data.error || 'Kod alınamadı!', true);
         }
         const pairCode = data.alreadyPaired ? 'BAGLI' : data.code;
-        state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, messages: '' });
+        state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, target: '', messages: '' });
         input.value = '';
         saveLocalData();
         renderAccounts(plat);
@@ -943,7 +933,7 @@
       return;
     }
 
-    state.accounts[plat].push({ value: val, mode, pairCode: null, delaySec: DEFAULT_DELAY_SEC, messages: '' });
+    state.accounts[plat].push({ value: val, mode, pairCode: null, delaySec: DEFAULT_DELAY_SEC, target: '', messages: '' });
     input.value = '';
     saveLocalData();
     renderAccounts(plat);
@@ -959,6 +949,11 @@
 
   function updateDelay(plat, idx, val) {
     state.accounts[plat][idx].delaySec = Math.max(1, Number(val) || 1);
+    saveLocalData();
+  }
+
+  function updateAccountTarget(plat, idx, val) {
+    state.accounts[plat][idx].target = val;
     saveLocalData();
   }
 
@@ -990,6 +985,9 @@
     badge.textContent = `${state.accounts[plat].length} / ${MAX_ACCOUNTS} ${labelWord}`;
     list.innerHTML = '';
 
+    const targetLabel = plat === 'wa' ? 'Bu Hesabın Grup İsmi (virgülle birden fazla yazabilirsin)' : (plat === 'dc' ? 'Bu Tokenin Kanal IDsi (virgülle birden fazla yazabilirsin)' : 'Bu Tokenin Chat IDsi (virgülle birden fazla yazabilirsin)');
+    const targetPh = plat === 'wa' ? 'Örn: VIP Sohbet' : (plat === 'dc' ? 'Örn: 123456789012345678' : 'Örn: -1001234567890 veya @grupadi');
+
     state.accounts[plat].forEach((acc, idx) => {
       const count = acc.messages.trim() === '' ? 0 : acc.messages.split('\n').filter(l => l.trim() !== '').length;
       const div = document.createElement('div');
@@ -1003,6 +1001,10 @@
             <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
           </div>
         </div>
+        <div class="acc-target-wrap">
+          <label class="acc-target-label ${plat}">${targetLabel}</label>
+          <input class="input" type="text" value="${escapeHtml(acc.target || '')}" placeholder="${targetPh}" oninput="updateAccountTarget('${plat}', ${idx}, this.value)">
+        </div>
         <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages)}</textarea>
         <div class="line-counter">
           <span>Ayrı .txt kuyruğu</span>
@@ -1010,42 +1012,6 @@
         </div>
       `;
       list.appendChild(div);
-    });
-  }
-
-  /* ==================== TARGETS ==================== */
-  function addTarget(plat) {
-    const input = document.getElementById(plat + 'TargetInput');
-    const val = input.value.trim();
-    if (!val) return showToast('Lütfen hedef giriniz', true);
-    if (state.targets[plat].length >= MAX_TARGETS) return triggerLimitWarn(plat, plat + 'TargetWarn');
-
-    document.getElementById(plat + 'TargetWarn').classList.add('hidden');
-    state.targets[plat].push(val);
-    input.value = '';
-    saveLocalData();
-    renderTargets(plat);
-    if (plat === 'wa') addLog('wa', `Hedef grup eklendi: "${val}"`);
-  }
-
-  function removeTarget(plat, idx) {
-    state.targets[plat].splice(idx, 1);
-    document.getElementById(plat + 'TargetWarn').classList.add('hidden');
-    saveLocalData();
-    renderTargets(plat);
-  }
-
-  function renderTargets(plat) {
-    const list = document.getElementById(plat + 'TargetList');
-    const badge = document.getElementById(plat + 'TargetBadge');
-    const word = plat === 'wa' ? 'Grup' : (plat === 'dc' ? 'Kanal' : 'Hedef');
-    badge.textContent = `${state.targets[plat].length} / ${MAX_TARGETS} ${word}`;
-    list.innerHTML = '';
-    state.targets[plat].forEach((t, idx) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.innerHTML = `${escapeHtml(t)} <button onclick="removeTarget('${plat}', ${idx})">×</button>`;
-      list.appendChild(chip);
     });
   }
 
@@ -1109,20 +1075,25 @@
 
   async function startBot(plat) {
     if (state.accounts[plat].length === 0) return showToast('Önce en az 1 hesap/token ekleyin!', true);
-    if (state.targets[plat].length === 0) return showToast('Önce en az 1 hedef ekleyin!', true);
 
     const loop = document.getElementById(plat + 'Loop').checked;
     const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
     const randomEmoji = document.getElementById(plat + 'RandomEmoji').checked;
     const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
 
-    const payloadAccounts = state.accounts[plat].map(acc => ({
-      token: acc.value.trim(),
-      mode: acc.mode,
-      delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
-      messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
-    }));
+    const payloadAccounts = state.accounts[plat].map(acc => {
+      const accTargets = String(acc.target || '').split(',').map(s => s.trim()).filter(Boolean);
+      return {
+        token: acc.value.trim(),
+        mode: acc.mode,
+        delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
+        targets: accTargets,
+        messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
+      };
+    });
 
+    const allTargets = [...new Set(payloadAccounts.flatMap(a => a.targets))];
+    if (allTargets.length === 0) return showToast('Token içindeki Chat ID / Kanal ID / Grup alanını doldurun!', true);
     if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
 
     saveLocalData();
@@ -1136,7 +1107,7 @@
           key: state.accessKey,
           platform: PLAT_API[plat],
           accounts: payloadAccounts,
-          targets: state.targets[plat],
+          targets: allTargets,
           delaySec: DEFAULT_DELAY_SEC,
           loop,
           randomSuffix,
