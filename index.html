@@ -800,14 +800,12 @@
       // Admin hariç tek cihaz kilidi
       if (!isAdmin) {
         if (!savedDeviceId) {
-          // İlk giriş: bu cihaza kilitle
           await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}`, {
             method: 'PATCH',
             headers: sbHeaders(),
             body: JSON.stringify({ device_id: myDeviceId })
           });
         } else if (savedDeviceId !== myDeviceId) {
-          // Başka cihaz denemesi!
           return showLoginErr('SENİ GİDİ UYANIK SENİ XD', true);
         }
       }
@@ -1071,22 +1069,29 @@
     if (state.accounts[plat].length === 0) return showToast('Önce en az 1 hesap/token ekleyin!', true);
     if (state.targets[plat].length === 0) return showToast('Önce en az 1 hedef ekleyin!', true);
 
-    const payloadAccounts = state.accounts[plat].map(acc => ({
-      token: acc.value.trim(),
-      mode: acc.mode,
-      delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
-      messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
-    }));
-
-    if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
-
     const loop = document.getElementById(plat + 'Loop').checked;
     const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
     const randomEmoji = document.getElementById(plat + 'RandomEmoji').checked;
     const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
 
+    const payloadAccounts = state.accounts[plat].map(acc => ({
+      token: acc.value.trim(),
+      mode: acc.mode,
+      delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
+      messages: acc.messages
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(line => randomEmoji
+          ? `${line} ${RANDOM_EMOJIS[Math.floor(Math.random() * RANDOM_EMOJIS.length)]}`
+          : line
+        )
+    }));
+
+    if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
+
     saveLocalData();
-    addLog(plat, 'Render worker sunucusuna bağlanılıyor...');
+    addLog(plat, 'Ubuntu VPS sunucusuna bağlanılıyor...');
 
     try {
       const res = await fetch(`${WORKER_URL}/start`, {
@@ -1116,7 +1121,7 @@
       startPolling(plat);
     } catch (err) {
       addLog(plat, `Bağlantı hatası: ${err.message}`, 'error');
-      showToast('Render sunucusuna ulaşılamadı!', true);
+      showToast('Ubuntu VPS sunucusuna ulaşılamadı!', true);
     }
   }
 
