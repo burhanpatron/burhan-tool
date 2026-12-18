@@ -25,12 +25,7 @@
     --danger-bg: rgba(239, 68, 68, 0.15);
   }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   html, body {
     width: 100%;
@@ -43,7 +38,6 @@
 
   .hidden { display: none !important; }
 
-  /* ==================== ANIMATED NEBULA LOGIN ==================== */
   #loginScreen {
     position: fixed;
     inset: 0;
@@ -76,14 +70,7 @@
     100% { transform: scale(1.04) translate(2%, 2%); }
   }
 
-  #starCanvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    pointer-events: none;
-  }
+  #starCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
   .login-card {
     position: relative;
@@ -113,22 +100,9 @@
     justify-content: center;
   }
 
-  .banner-box img, .banner-box svg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
+  .banner-box img, .banner-box svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  .login-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #c4b5fd;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-  }
+  .login-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #c4b5fd; margin-bottom: 8px; text-transform: uppercase; }
 
   .login-input {
     width: 100%;
@@ -144,10 +118,7 @@
     transition: all 0.2s;
   }
 
-  .login-input:focus {
-    border-color: #a855f7;
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
-  }
+  .login-input:focus { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22); }
 
   .login-error {
     margin-top: 10px;
@@ -186,17 +157,11 @@
     box-shadow: 0 10px 26px rgba(109, 40, 217, 0.38);
     transition: transform 0.15s, filter 0.2s;
   }
-
   .login-btn:hover { filter: brightness(1.12); }
   .login-btn:active { transform: scale(0.98); }
   .login-btn:disabled { opacity: 0.6; cursor: wait; }
 
-  /* ==================== DASHBOARD ==================== */
-  #app {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 14px 14px 48px;
-  }
+  #app { max-width: 1080px; margin: 0 auto; padding: 14px 14px 48px; }
 
   .topbar {
     display: flex;
@@ -213,16 +178,7 @@
 
   .brand-row { display: flex; align-items: center; gap: 10px; }
 
-  .brand-mini {
-    width: 44px;
-    height: 30px;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid rgba(168, 85, 247, 0.35);
-    background: #08060d;
-    flex-shrink: 0;
-  }
-
+  .brand-mini { width: 44px; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(168, 85, 247, 0.35); background: #08060d; flex-shrink: 0; }
   .brand-mini img, .brand-mini svg { width: 100%; height: 100%; object-fit: cover; display: block; }
   .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
   .brand-sub { font-size: 11px; color: var(--text-muted); }
@@ -260,81 +216,28 @@
   .panel { display: none; }
   .panel.active { display: block; }
 
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 14px;
-  }
-
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
   .card.tg-accent { border-color: rgba(168, 85, 247, 0.35); }
   .card.dc-accent { border-color: rgba(234, 179, 8, 0.35); }
   .card.wa-accent { border-color: rgba(34, 197, 94, 0.35); }
   .card.admin-accent { border-color: rgba(6, 182, 212, 0.35); }
 
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .card-title { font-size: 14px; font-weight: 800; letter-spacing: 0.03em; }
 
-  .badge {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-  }
-
+  .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #fff; }
   .badge.tg { background: var(--tg-bg); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4); }
   .badge.dc { background: var(--dc-bg); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
   .badge.wa { background: var(--wa-bg); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.4); }
   .badge.admin { background: var(--admin-bg); color: #cffafe; border: 1px solid rgba(6, 182, 212, 0.4); }
 
-  .status-pill {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.06);
-    color: #cbd5e1;
-    border: 1px solid rgba(255,255,255,0.12);
-  }
+  .status-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); }
   .status-pill.running { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #86efac; }
 
-  .limit-warning {
-    margin: 10px 0;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: rgba(127, 29, 29, 0.42);
-    border: 1.5px solid #ef4444;
-    color: #fecaca;
-    font-size: 13px;
-    font-weight: 800;
-    text-align: center;
-    letter-spacing: 0.02em;
-  }
+  .limit-warning { margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: rgba(127, 29, 29, 0.42); border: 1.5px solid #ef4444; color: #fecaca; font-size: 13px; font-weight: 800; text-align: center; letter-spacing: 0.02em; }
 
   .mode-switch { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-
-  .mode-btn {
-    padding: 8px 14px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
+  .mode-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
   .mode-btn.active { background: rgba(168, 85, 247, 0.25); border-color: var(--tg); color: #fff; }
   .mode-btn.dc-active { background: rgba(234, 179, 8, 0.22); border-color: var(--dc); color: #fef08a; }
 
@@ -351,25 +254,10 @@
     outline: none;
     transition: border-color 0.2s;
   }
-
   .input:focus, .textarea:focus { border-color: #a855f7; }
+  .textarea { min-height: 82px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
 
-  .textarea {
-    min-height: 82px;
-    resize: vertical;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
-  }
-
-  .btn {
-    padding: 10px 15px;
-    border-radius: 11px;
-    border: none;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.12s, filter 0.2s;
-  }
+  .btn { padding: 10px 15px; border-radius: 11px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.12s, filter 0.2s; }
   .btn:hover { filter: brightness(1.1); }
   .btn:active { transform: scale(0.97); }
   .btn-tg { background: #7c3aed; color: #fff; }
@@ -380,133 +268,33 @@
   .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); }
 
   .item-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-
-  .account-item {
-    background: rgba(6, 5, 11, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 12px;
-  }
-
-  .account-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-  }
-
+  .account-item { background: rgba(6, 5, 11, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px; }
+  .account-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .account-name { font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; word-break: break-all; }
 
-  .delay-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #c4b5fd;
-  }
+  .delay-mini { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #c4b5fd; }
+  .delay-mini input { width: 62px; padding: 5px 7px; border-radius: 8px; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(15, 12, 24, 0.95); color: #fff; font-size: 12px; font-weight: 700; text-align: center; outline: none; }
 
-  .delay-mini input {
-    width: 62px;
-    padding: 5px 7px;
-    border-radius: 8px;
-    border: 1px solid rgba(168, 85, 247, 0.35);
-    background: rgba(15, 12, 24, 0.95);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-    outline: none;
-  }
-
-  .line-counter {
-    font-size: 11px;
-    font-weight: 700;
-    color: #c4b5fd;
-    margin-top: 5px;
-    display: flex;
-    justify-content: space-between;
-  }
+  .line-counter { font-size: 11px; font-weight: 700; color: #c4b5fd; margin-top: 5px; display: flex; justify-content: space-between; }
   .line-warn { color: #fca5a5; }
 
   .options-stack { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 12px; }
-
-  .check-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    user-select: none;
-  }
+  .check-row { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
   .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: #a855f7; cursor: pointer; }
 
-  .photo-box {
-    margin-top: 6px;
-    padding: 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(168, 85, 247, 0.45);
-  }
+  .photo-box { margin-top: 6px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(168, 85, 247, 0.45); }
   .photo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-  .file-label {
-    display: inline-block;
-    padding: 8px 13px;
-    border-radius: 10px;
-    background: rgba(168, 85, 247, 0.22);
-    border: 1px solid rgba(168, 85, 247, 0.5);
-    color: #f3e8ff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
+  .file-label { display: inline-block; padding: 8px 13px; border-radius: 10px; background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); color: #f3e8ff; font-size: 12px; font-weight: 700; cursor: pointer; }
   .file-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
-
-  .photo-preview {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-    padding: 8px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.4);
-  }
+  .photo-preview { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.4); }
   .photo-preview img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); }
   .photo-name { font-size: 12px; color: #e2e8f0; word-break: break-all; flex: 1; }
 
   .chip-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    font-size: 12px;
-    font-weight: 600;
-    font-family: ui-monospace, monospace;
-  }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; font-weight: 600; font-family: ui-monospace, monospace; }
   .chip button { background: none; border: none; color: #fca5a5; font-weight: 900; cursor: pointer; font-size: 13px; }
 
-  .log-box {
-    margin-top: 12px;
-    background: #030206;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 10px 12px;
-    height: 155px;
-    overflow-y: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11.5px;
-    line-height: 1.55;
-    color: #cbd5e1;
-  }
+  .log-box { margin-top: 12px; background: #030206; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 12px; height: 155px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.55; color: #cbd5e1; }
   .log-line { margin-bottom: 3px; }
   .log-time { color: #7c3aed; font-weight: 700; }
   .log-ok { color: #86efac; }
@@ -517,46 +305,15 @@
   th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   th { color: #67e8f9; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.78);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 200;
-  }
-  .modal-card {
-    width: 100%;
-    max-width: 480px;
-    background: #0d0a16;
-    border: 1px solid var(--admin);
-    border-radius: 16px;
-    padding: 18px;
-  }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+  .modal-card { width: 100%; max-width: 480px; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
 
-  #toast {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #1e1b2e;
-    border: 1px solid rgba(168, 85, 247, 0.5);
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    z-index: 300;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-  }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
   #toast.danger { background: #450a0a; border-color: #ef4444; color: #fecaca; }
 </style>
 </head>
 <body>
 
-<!-- ==================== GİRİŞ EKRANI ==================== -->
 <div id="loginScreen">
   <div class="nebula-bg"></div>
   <canvas id="starCanvas"></canvas>
@@ -593,7 +350,6 @@
   </div>
 </div>
 
-<!-- ==================== ANA PANEL ==================== -->
 <div id="app" class="hidden">
   <div class="topbar">
     <div class="brand-row">
@@ -620,19 +376,17 @@
     <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')">Key Yönetimi</button>
   </div>
 
-  <!-- ==================== TELEGRAM PANELİ ==================== -->
+  <!-- TELEGRAM -->
   <div id="panel-tg" class="panel active">
     <div class="card tg-accent">
       <div class="card-head">
         <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları, Ayrı Süreler & .txt Kuyrukları</div>
         <span class="badge tg" id="tgCountBadge">0 / 30 Hesap</span>
       </div>
-
       <div class="mode-switch">
         <button class="mode-btn active" id="tgModeBot" onclick="setTgMode('bot')">Bot Token</button>
         <button class="mode-btn" id="tgModeUser" onclick="setTgMode('user')">Normal Hesap (Userbot)</button>
       </div>
-
       <div id="tgInputArea">
         <label class="field-label" id="tgInputLabel" for="tgTokenInput">Bot Token (BotFather)</label>
         <div style="display:flex; gap:8px;">
@@ -640,7 +394,6 @@
           <button class="btn btn-tg" onclick="addAccount('tg')">Ekle</button>
         </div>
       </div>
-
       <div id="tgAccWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="tgAccountList" class="item-list"></div>
     </div>
@@ -653,18 +406,16 @@
           <span class="badge tg" id="tgTargetBadge">0 / 10 Hedef</span>
         </div>
       </div>
-
       <div style="display:flex; gap:8px;">
         <input id="tgTargetInput" class="input" type="text" placeholder="Örn: -1001234567890 veya @grupadi">
         <button class="btn btn-tg" onclick="addTarget('tg')">Ekle</button>
       </div>
-
       <div id="tgTargetWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="tgTargetList" class="chip-list"></div>
 
       <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="tgRandomTag"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="tgLoop" checked> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="tgRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
+        <label class="check-row"><input type="checkbox" id="tgLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
         <label class="check-row"><input type="checkbox" id="tgPhotoToggle" onchange="togglePhotoBox('tg')"> Fotoğraf ekle (Galeriden seç)</label>
         <div id="tgPhotoBox" class="photo-box hidden">
           <div class="photo-controls">
@@ -674,37 +425,33 @@
           <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
           <div id="tgPhotoPreview" class="photo-preview hidden"></div>
         </div>
-        <label class="check-row"><input type="checkbox" id="tgRandomEmoji"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
+        <label class="check-row"><input type="checkbox" id="tgRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn btn-tg" onclick="startBot('tg')">Gönderimi Başlat</button>
         <button class="btn btn-danger" onclick="stopBot('tg')">Durdur</button>
       </div>
-
       <div id="tgLog" class="log-box"></div>
     </div>
   </div>
 
-  <!-- ==================== DISCORD PANELİ ==================== -->
+  <!-- DISCORD -->
   <div id="panel-dc" class="panel">
     <div class="card dc-accent">
       <div class="card-head">
         <div class="card-title" style="color:#fef08a;">Discord Tokenler, Ayrı Süreler & .txt Kuyrukları</div>
         <span class="badge dc" id="dcCountBadge">0 / 30 Token</span>
       </div>
-
       <div class="mode-switch">
         <button class="mode-btn dc-active" id="dcModeBot" onclick="setDcMode('bot')">Bot Token</button>
         <button class="mode-btn" id="dcModeUser" onclick="setDcMode('user')">Normal Hesap (User Token)</button>
       </div>
-
       <label class="field-label" id="dcInputLabel" for="dcTokenInput">Discord Bot Token</label>
       <div style="display:flex; gap:8px;">
         <input id="dcTokenInput" class="input" type="text" placeholder="Token yapıştırınız...">
         <button class="btn btn-dc" onclick="addAccount('dc')">Ekle</button>
       </div>
-
       <div id="dcAccWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="dcAccountList" class="item-list"></div>
     </div>
@@ -717,18 +464,16 @@
           <span class="badge dc" id="dcTargetBadge">0 / 10 Kanal</span>
         </div>
       </div>
-
       <div style="display:flex; gap:8px;">
         <input id="dcTargetInput" class="input" type="text" placeholder="Örn: 123456789012345678">
         <button class="btn btn-dc" onclick="addTarget('dc')">Ekle</button>
       </div>
-
       <div id="dcTargetWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="dcTargetList" class="chip-list"></div>
 
       <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="dcRandomTag"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="dcLoop" checked> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="dcRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
+        <label class="check-row"><input type="checkbox" id="dcLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
         <label class="check-row"><input type="checkbox" id="dcPhotoToggle" onchange="togglePhotoBox('dc')"> Fotoğraf ekle (Galeriden seç)</label>
         <div id="dcPhotoBox" class="photo-box hidden" style="border-color: rgba(234,179,8,0.45);">
           <div class="photo-controls">
@@ -738,31 +483,28 @@
           <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
           <div id="dcPhotoPreview" class="photo-preview hidden"></div>
         </div>
-        <label class="check-row"><input type="checkbox" id="dcRandomEmoji"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
+        <label class="check-row"><input type="checkbox" id="dcRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn btn-dc" onclick="startBot('dc')">Gönderimi Başlat</button>
         <button class="btn btn-danger" onclick="stopBot('dc')">Durdur</button>
       </div>
-
       <div id="dcLog" class="log-box"></div>
     </div>
   </div>
 
-  <!-- ==================== WHATSAPP PANELİ ==================== -->
+  <!-- WHATSAPP -->
   <div id="panel-wa" class="panel">
     <div class="card wa-accent">
       <div class="card-head">
         <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme, Ayrı Süreler & Hesaplar</div>
         <span class="badge wa" id="waCountBadge">0 / 30 Hesap</span>
       </div>
-
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <input id="waTokenInput" class="input" style="flex:1; min-width:190px;" type="text" placeholder="Telefon No (Örn: 905551234567)">
         <button class="btn btn-wa" onclick="addAccount('wa')">Kod Al & Ekle</button>
       </div>
-
       <div id="waAccWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="waAccountList" class="item-list"></div>
     </div>
@@ -775,18 +517,16 @@
           <span class="badge wa" id="waTargetBadge">0 / 10 Grup</span>
         </div>
       </div>
-
       <div style="display:flex; gap:8px;">
         <input id="waTargetInput" class="input" type="text" placeholder="Grup ismini yazınız (Örn: VIP Sohbet)">
         <button class="btn btn-wa" onclick="addTarget('wa')">Ekle</button>
       </div>
-
       <div id="waTargetWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
       <div id="waTargetList" class="chip-list"></div>
 
       <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="waRandomTag"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="waLoop" checked> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="waRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
+        <label class="check-row"><input type="checkbox" id="waLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
         <label class="check-row"><input type="checkbox" id="waPhotoToggle" onchange="togglePhotoBox('wa')"> Fotoğraf ekle (Galeriden seç)</label>
         <div id="waPhotoBox" class="photo-box hidden" style="border-color: rgba(34,197,94,0.45);">
           <div class="photo-controls">
@@ -796,40 +536,31 @@
           <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
           <div id="waPhotoPreview" class="photo-preview hidden"></div>
         </div>
-        <label class="check-row"><input type="checkbox" id="waRandomEmoji"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
+        <label class="check-row"><input type="checkbox" id="waRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn btn-wa" onclick="startBot('wa')">Gönderimi Başlat</button>
         <button class="btn btn-danger" onclick="stopBot('wa')">Durdur</button>
       </div>
-
       <div id="waLog" class="log-box"></div>
     </div>
   </div>
 
-  <!-- ==================== KEY YÖNETİMİ (ADMIN - SUPABASE CANLI) ==================== -->
+  <!-- ADMIN -->
   <div id="panel-admin" class="panel">
     <div class="card admin-accent">
       <div class="card-head">
         <div class="card-title" style="color:#cffafe;">Lisans Key Yönetimi (Supabase Canlı)</div>
         <button class="btn btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="loadKeysFromSupabase()">Yenile</button>
       </div>
-
       <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
         <input id="customKeyInput" class="input" style="flex:1; min-width:190px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-ASSEN939239293">
         <button class="btn btn-admin" onclick="createCustomKey()">+ Key Ekle</button>
       </div>
-
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Key</th>
-              <th>Durum</th>
-              <th>İşlem</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Key</th><th>Durum</th><th>İşlem</th></tr></thead>
           <tbody id="adminTableBody"></tbody>
         </table>
       </div>
@@ -837,7 +568,6 @@
   </div>
 </div>
 
-<!-- İZLE MODALI -->
 <div id="monitorModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <div class="card-head">
@@ -861,7 +591,6 @@
   const DEFAULT_DELAY_SEC = 3;
   const ADMIN_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
   const RANDOM_EMOJIS = ['🚀', '🔥', '💫', '🏆', '🎁', '🔞', '🔊', '🏴‍☠️'];
-
   const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
 
   const state = {
@@ -876,10 +605,59 @@
   };
 
   function sbHeaders() {
-    return {
-      'apikey': SUPABASE_KEY,
-      'Content-Type': 'application/json'
-    };
+    return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+  }
+
+  /* ==================== KALICI HAFIZA (LOCAL STORAGE) ==================== */
+  function storageKey() {
+    return `burhan_tool_data_${state.accessKey || 'default'}`;
+  }
+
+  function saveLocalData() {
+    if (!state.accessKey) return;
+    try {
+      const data = {
+        accounts: state.accounts,
+        targets: state.targets,
+        options: {}
+      };
+      ['tg', 'dc', 'wa'].forEach(p => {
+        data.options[p] = {
+          randomTag: document.getElementById(p + 'RandomTag').checked,
+          loop: document.getElementById(p + 'Loop').checked,
+          randomEmoji: document.getElementById(p + 'RandomEmoji').checked
+        };
+      });
+      localStorage.setItem(storageKey(), JSON.stringify(data));
+    } catch {}
+  }
+
+  function loadLocalData() {
+    if (!state.accessKey) return;
+    try {
+      const raw = localStorage.getItem(storageKey());
+      if (!raw) {
+        state.accounts = { tg: [], dc: [], wa: [] };
+        state.targets = { tg: [], dc: [], wa: [] };
+      } else {
+        const data = JSON.parse(raw);
+        if (data.accounts) state.accounts = { tg: data.accounts.tg || [], dc: data.accounts.dc || [], wa: data.accounts.wa || [] };
+        if (data.targets) state.targets = { tg: data.targets.tg || [], dc: data.targets.dc || [], wa: data.targets.wa || [] };
+        if (data.options) {
+          ['tg', 'dc', 'wa'].forEach(p => {
+            if (data.options[p]) {
+              document.getElementById(p + 'RandomTag').checked = Boolean(data.options[p].randomTag);
+              document.getElementById(p + 'Loop').checked = data.options[p].loop !== false;
+              document.getElementById(p + 'RandomEmoji').checked = Boolean(data.options[p].randomEmoji);
+            }
+          });
+        }
+      }
+      ['tg', 'dc', 'wa'].forEach(p => {
+        renderAccounts(p);
+        renderTargets(p);
+      });
+    } catch {}
   }
 
   /* ==================== STARS CANVAS ==================== */
@@ -918,7 +696,6 @@
     draw();
   })();
 
-  /* ==================== HELPERS ==================== */
   let toastTimer = null;
   function showToast(msg, isDanger = false) {
     const el = document.getElementById('toast');
@@ -957,7 +734,7 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  /* ==================== SUPABASE LOGIN ==================== */
+  /* ==================== LOGIN ==================== */
   const keyInput = document.getElementById('licenseKeyInput');
   const loginError = document.getElementById('loginError');
   const loginBtn = document.getElementById('loginBtn');
@@ -988,31 +765,23 @@
         throw new Error(`HTTP ${res.status}: ${errText}`);
       }
       const rows = await res.json();
-
-      if (!Array.isArray(rows) || rows.length === 0) {
-        return showLoginErr('Geçersiz lisans anahtarı!');
-      }
-      if (rows[0].is_active === false) {
-        return showLoginErr('Bu key devre dışı bırakılmış!');
-      }
+      if (!Array.isArray(rows) || rows.length === 0) return showLoginErr('Geçersiz lisans anahtarı!');
+      if (rows[0].is_active === false) return showLoginErr('Bu key devre dışı bırakılmış!');
 
       state.accessKey = val;
+      localStorage.setItem('burhan_last_key', val);
       document.getElementById('activeKeyLabel').textContent = 'Key: ' + val;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
 
+      loadLocalData();
+
       const isAdmin = (val === ADMIN_KEY);
       document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
-      if (isAdmin) {
-        await loadKeysFromSupabase();
-      } else {
-        switchTab('tg');
-      }
+      if (isAdmin) await loadKeysFromSupabase();
+      else switchTab('tg');
 
-      ['tg', 'dc', 'wa'].forEach(p => {
-        pollStatus(p);
-        startPolling(p);
-      });
+      ['tg', 'dc', 'wa'].forEach(p => { pollStatus(p); startPolling(p); });
     } catch (err) {
       showLoginErr('Bağlantı hatası: ' + err.message);
     } finally {
@@ -1022,6 +791,7 @@
   }
 
   function handleLogout() {
+    saveLocalData();
     ['tg', 'dc', 'wa'].forEach(stopPolling);
     state.accessKey = '';
     document.getElementById('adminTabBtn').classList.add('hidden');
@@ -1029,7 +799,11 @@
     document.getElementById('loginScreen').classList.remove('hidden');
   }
 
-  /* ==================== TABS & MODES ==================== */
+  window.addEventListener('DOMContentLoaded', () => {
+    const lastKey = localStorage.getItem('burhan_last_key');
+    if (lastKey) keyInput.value = lastKey;
+  });
+
   function switchTab(tab) {
     if (tab === 'admin' && state.accessKey !== ADMIN_KEY) return;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1077,6 +851,7 @@
     const pairCode = plat === 'wa' ? generatePairCode() : null;
     state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, messages: '' });
     input.value = '';
+    saveLocalData();
     renderAccounts(plat);
     if (plat === 'wa') addLog('wa', `Eşleştirme kodu üretildi (${val}): ${pairCode}`);
     else addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()} - ${DEFAULT_DELAY_SEC} sn).`);
@@ -1095,11 +870,13 @@
   function removeAccount(plat, idx) {
     state.accounts[plat].splice(idx, 1);
     document.getElementById(plat + 'AccWarn').classList.add('hidden');
+    saveLocalData();
     renderAccounts(plat);
   }
 
   function updateDelay(plat, idx, val) {
     state.accounts[plat][idx].delaySec = Math.max(1, Number(val) || 1);
+    saveLocalData();
   }
 
   function updateMessages(plat, idx, text) {
@@ -1109,6 +886,7 @@
       showToast('Maksimum 95.000 satır sınırı!', true);
     }
     state.accounts[plat][idx].messages = text;
+    saveLocalData();
     const count = text.trim() === '' ? 0 : text.split('\n').filter(l => l.trim() !== '').length;
     const counter = document.getElementById(`${plat}-line-${idx}`);
     if (counter) {
@@ -1162,6 +940,7 @@
     document.getElementById(plat + 'TargetWarn').classList.add('hidden');
     state.targets[plat].push(val);
     input.value = '';
+    saveLocalData();
     renderTargets(plat);
     if (plat === 'wa') addLog('wa', `Grup JID kilitlendi: "${val}" -> ${Math.floor(120363000000000 + Math.random()*99999999)}@g.us`);
   }
@@ -1169,6 +948,7 @@
   function removeTarget(plat, idx) {
     state.targets[plat].splice(idx, 1);
     document.getElementById(plat + 'TargetWarn').classList.add('hidden');
+    saveLocalData();
     renderTargets(plat);
   }
 
@@ -1186,7 +966,6 @@
     });
   }
 
-  /* ==================== PHOTO PICKER (BASE64) ==================== */
   function togglePhotoBox(plat) {
     const checked = document.getElementById(plat + 'PhotoToggle').checked;
     document.getElementById(plat + 'PhotoBox').classList.toggle('hidden', !checked);
@@ -1219,17 +998,13 @@
     prev.classList.add('hidden');
   }
 
-  /* ==================== LIVE BACKEND CONNECTION ==================== */
   function startPolling(plat) {
     stopPolling(plat);
     state.pollers[plat] = setInterval(() => pollStatus(plat), 2500);
   }
 
   function stopPolling(plat) {
-    if (state.pollers[plat]) {
-      clearInterval(state.pollers[plat]);
-      state.pollers[plat] = null;
-    }
+    if (state.pollers[plat]) { clearInterval(state.pollers[plat]); state.pollers[plat] = null; }
   }
 
   async function pollStatus(plat) {
@@ -1244,12 +1019,8 @@
         pill.textContent = label;
         pill.classList.toggle('running', Boolean(data.isRunning));
       }
-      if (Array.isArray(data.logs) && data.logs.length > 0) {
-        renderServerLogs(plat, data.logs);
-      }
-      if (data.alert && data.alert.message) {
-        showToast(data.alert.message, true);
-      }
+      if (Array.isArray(data.logs) && data.logs.length > 0) renderServerLogs(plat, data.logs);
+      if (data.alert && data.alert.message) showToast(data.alert.message, true);
     } catch {}
   }
 
@@ -1264,15 +1035,14 @@
       messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
     }));
 
-    if (payloadAccounts.every(a => a.messages.length === 0)) {
-      return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
-    }
+    if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
 
     const loop = document.getElementById(plat + 'Loop').checked;
     const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
     const randomEmoji = document.getElementById(plat + 'RandomEmoji').checked;
     const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
 
+    saveLocalData();
     addLog(plat, 'Render worker sunucusuna bağlanılıyor...');
 
     try {
@@ -1321,19 +1091,14 @@
     }
   }
 
-  /* ==================== ADMIN TABLE (SUPABASE CANLI) ==================== */
   async function loadKeysFromSupabase() {
     if (state.accessKey !== ADMIN_KEY) return;
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?select=*&order=created_at.desc`, {
-        headers: sbHeaders()
-      });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?select=*&order=created_at.desc`, { headers: sbHeaders() });
       if (!res.ok) throw new Error('Key listesi alınamadı');
       state.keys = await res.json();
       renderAdminTable();
-    } catch (err) {
-      showToast(err.message, true);
-    }
+    } catch (err) { showToast(err.message, true); }
   }
 
   function renderAdminTable() {
@@ -1344,11 +1109,10 @@
       return;
     }
     state.keys.forEach((k, idx) => {
-      const statusText = k.is_active ? 'Aktif' : 'Pasif';
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="font-family:monospace; font-weight:700;">${escapeHtml(k.key_code)}</td>
-        <td><span class="badge admin">${statusText}</span></td>
+        <td><span class="badge admin">${k.is_active ? 'Aktif' : 'Pasif'}</span></td>
         <td style="display:flex; gap:6px;">
           <button class="btn btn-admin" style="padding:5px 10px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
           <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>
@@ -1363,7 +1127,6 @@
     const input = document.getElementById('customKeyInput');
     const val = input.value.trim().toUpperCase();
     if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
-
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys`, {
         method: 'POST',
@@ -1377,9 +1140,7 @@
       input.value = '';
       showToast(`Supabase'e kalıcı key eklendi: ${val}`);
       await loadKeysFromSupabase();
-    } catch (err) {
-      showToast('Bağlantı hatası: ' + err.message, true);
-    }
+    } catch (err) { showToast('Bağlantı hatası: ' + err.message, true); }
   }
 
   async function deleteKey(keyCode) {
@@ -1393,9 +1154,7 @@
       if (!res.ok) throw new Error('Key silinemedi');
       showToast(`Key silindi: ${keyCode}`, true);
       await loadKeysFromSupabase();
-    } catch (err) {
-      showToast(err.message, true);
-    }
+    } catch (err) { showToast(err.message, true); }
   }
 
   function openMonitor(idx) {
