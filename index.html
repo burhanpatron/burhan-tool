@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BURHAN TOOL</title>
+<title>HASDEDELER TOOL</title>
 <style>
   :root {
     --bg-main: #050408;
@@ -241,6 +241,7 @@
   .badge.dc { background: var(--dc-bg); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
   .badge.wa { background: var(--wa-bg); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.4); }
   .badge.admin { background: var(--admin-bg); color: #cffafe; border: 1px solid rgba(6, 182, 212, 0.4); }
+  .badge.owner { background: rgba(234, 179, 8, 0.22); color: #fef08a; border: 1px solid #eab308; }
 
   .status-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); }
   .status-pill.running { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #86efac; }
@@ -316,8 +317,13 @@
   th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   th { color: #67e8f9; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
-  .modal-card { width: 100%; max-width: 480px; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 200; }
+  .modal-card { width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
+  .mon-plat { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .mon-plat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+  .mon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; font-size: 12px; margin-bottom: 8px; }
+  .mon-stat { background: rgba(0,0,0,0.4); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07); }
+  .mon-log { background: #030206; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px; max-height: 150px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.5; }
 
   #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
   #toast.danger { background: #450a0a; border-color: #ef4444; color: #fecaca; }
@@ -331,7 +337,7 @@
 
   <div class="login-card" id="loginCard">
     <div class="banner-box" id="loginBannerBox">
-      <img src="banner.jpg" alt="BURHAN TOOL" onerror="this.remove(); document.getElementById('loginBannerSvg').classList.remove('hidden');">
+      <img src="banner.jpg" alt="HASDEDELER TOOL" onerror="this.remove(); document.getElementById('loginBannerSvg').classList.remove('hidden');">
       <svg id="loginBannerSvg" class="hidden" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="smokeG" cx="50%" cy="45%" r="60%">
@@ -349,7 +355,7 @@
         <circle cx="320" cy="180" r="145" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
         <path d="M238 148 L254 92 L288 122 L320 74 L352 122 L386 92 L402 148 Z" fill="url(#metalG)" stroke="#fff" stroke-width="2"/>
         <rect x="242" y="150" width="156" height="14" rx="5" fill="url(#metalG)"/>
-        <text x="320" y="232" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="68" letter-spacing="6" font-style="italic">BURHAN</text>
+        <text x="320" y="232" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="54" letter-spacing="4" font-style="italic">HASDEDELER</text>
         <text x="320" y="286" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="44" letter-spacing="12" font-style="italic">— TOOL —</text>
       </svg>
     </div>
@@ -365,15 +371,15 @@
   <div class="topbar">
     <div class="brand-row">
       <div class="brand-mini">
-        <img src="banner.jpg" alt="BT" onerror="this.remove(); document.getElementById('miniBannerSvg').classList.remove('hidden');">
+        <img src="banner.jpg" alt="HT" onerror="this.remove(); document.getElementById('miniBannerSvg').classList.remove('hidden');">
         <svg id="miniBannerSvg" class="hidden" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
           <rect width="120" height="80" fill="#09070f"/>
           <path d="M35 32 L42 15 L52 24 L60 11 L68 24 L78 15 L85 32 Z" fill="#e2e8f0"/>
-          <text x="60" y="60" text-anchor="middle" fill="#fff" font-family="Arial Black, sans-serif" font-size="22">BT</text>
+          <text x="60" y="60" text-anchor="middle" fill="#fff" font-family="Arial Black, sans-serif" font-size="22">HT</text>
         </svg>
       </div>
       <div>
-        <div class="brand-title">BURHAN TOOL</div>
+        <div class="brand-title">HASDEDELER TOOL</div>
         <div class="brand-sub" id="activeKeyLabel">Key: -</div>
       </div>
     </div>
@@ -579,13 +585,17 @@
   </div>
 </div>
 
+<!-- CANLI DETAYLI İZLEME MODALI -->
 <div id="monitorModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <div class="card-head">
-      <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme</div>
+      <div>
+        <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme</div>
+        <div style="font-size:11px; color:#94a3b8;" id="monitorSub">Railway sunucusundan 3 saniyede bir canlı yenileniyor...</div>
+      </div>
       <button class="btn btn-ghost" onclick="closeMonitor()">Kapat</button>
     </div>
-    <div id="monitorBody" style="font-size:13px; color:#e2e8f0; line-height:1.7;"></div>
+    <div id="monitorBody" style="font-size:13px; color:#e2e8f0; line-height:1.6;"></div>
   </div>
 </div>
 
@@ -600,7 +610,15 @@
   const MAX_TARGETS = 10;
   const MAX_LINES = 95000;
   const DEFAULT_DELAY_SEC = 3;
-  const ADMIN_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
+
+  // SENİN ORİJİNAL KURUCU KEYİN (Korumalı - hiç kimse silemez/izleyemez)
+  const OWNER_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
+  // İleride alt-admin yapmak istediğin keyleri buraya ekleyebilirsin (örn: ['BT-ARKADAS1'])
+  const ADMIN_KEYS = [];
+
+  function isOwnerKey(k) { return k === OWNER_KEY; }
+  function isAdminKey(k) { return k === OWNER_KEY || ADMIN_KEYS.includes(k); }
+
   const RANDOM_EMOJIS = ['🚀', '🔥', '💫', '🏆', '🎁', '🔞', '🔊', '🏴‍☠️'];
   const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
 
@@ -612,6 +630,8 @@
     targets: { tg: [], dc: [], wa: [] },
     photos: { tg: null, dc: null, wa: null },
     pollers: { tg: null, dc: null, wa: null },
+    monitorTimer: null,
+    monitorKey: '',
     keys: []
   };
 
@@ -793,11 +813,11 @@
       if (!Array.isArray(rows) || rows.length === 0) return showLoginErr('Geçersiz lisans anahtarı!');
       if (rows[0].is_active === false) return showLoginErr('Bu key devre dışı bırakılmış!');
 
-      const isAdmin = (val === ADMIN_KEY);
+      const isAdmin = isAdminKey(val);
       const myDeviceId = getDeviceId();
       const savedDeviceId = rows[0].device_id;
 
-      // Admin hariç tek cihaz kilidi
+      // Admin/Owner hariç tek cihaz kilidi
       if (!isAdmin) {
         if (!savedDeviceId) {
           await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}`, {
@@ -812,7 +832,7 @@
 
       state.accessKey = val;
       localStorage.setItem('burhan_last_key', val);
-      document.getElementById('activeKeyLabel').textContent = 'Key: ' + val;
+      document.getElementById('activeKeyLabel').textContent = `Key: ${val}${isOwnerKey(val) ? ' (OWNER)' : (isAdmin ? ' (ADMIN)' : '')}`;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
 
@@ -833,6 +853,7 @@
 
   function handleLogout() {
     saveLocalData();
+    closeMonitor();
     ['tg', 'dc', 'wa'].forEach(stopPolling);
     state.accessKey = '';
     document.getElementById('adminTabBtn').classList.add('hidden');
@@ -846,7 +867,7 @@
   });
 
   function switchTab(tab) {
-    if (tab === 'admin' && state.accessKey !== ADMIN_KEY) return;
+    if (tab === 'admin' && !isAdminKey(state.accessKey)) return;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tab).classList.add('active');
@@ -891,7 +912,7 @@
     const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
 
     if (plat === 'wa') {
-      addLog('wa', `Ubuntu VPS üzerinden gerçek eşleştirme kodu alınıyor (${val})...`);
+      addLog('wa', `Railway üzerinden gerçek eşleştirme kodu alınıyor (${val})...`);
       try {
         const res = await fetch(`${WORKER_URL}/wa/pair`, {
           method: 'POST',
@@ -917,7 +938,7 @@
         }
       } catch (err) {
         addLog('wa', `Bağlantı hatası: ${err.message}`, 'error');
-        showToast('Ubuntu VPS sunucusuna ulaşılamadı!', true);
+        showToast('Sunucuya ulaşılamadı!', true);
       }
       return;
     }
@@ -1105,7 +1126,7 @@
     if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
 
     saveLocalData();
-    addLog(plat, 'Ubuntu VPS sunucusuna bağlanılıyor...');
+    addLog(plat, 'Railway sunucusuna bağlanılıyor...');
 
     try {
       const res = await fetch(`${WORKER_URL}/start`, {
@@ -1135,7 +1156,7 @@
       startPolling(plat);
     } catch (err) {
       addLog(plat, `Bağlantı hatası: ${err.message}`, 'error');
-      showToast('Ubuntu VPS sunucusuna ulaşılamadı!', true);
+      showToast('Sunucuya ulaşılamadı!', true);
     }
   }
 
@@ -1153,9 +1174,9 @@
     }
   }
 
-  /* ==================== ADMIN (CİHAZ KİLİDİ SIFIRLAMA DAHİL) ==================== */
+  /* ==================== ADMIN (OWNER KORUMALI + CANLI DETAYLI İZLEME) ==================== */
   async function loadKeysFromSupabase() {
-    if (state.accessKey !== ADMIN_KEY) return;
+    if (!isAdminKey(state.accessKey)) return;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?select=*&order=created_at.desc`, { headers: sbHeaders() });
       if (!res.ok) throw new Error('Key listesi alınamadı');
@@ -1171,25 +1192,40 @@
       tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz key yok</td></tr>`;
       return;
     }
+    const iAmOwner = isOwnerKey(state.accessKey);
     state.keys.forEach((k, idx) => {
+      const targetIsOwner = isOwnerKey(k.key_code);
       const devLabel = k.device_id ? 'Kilitli' : 'Boş';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="font-family:monospace; font-weight:700;">${escapeHtml(k.key_code)}</td>
-        <td><span class="badge admin">${k.is_active ? 'Aktif' : 'Pasif'}</span></td>
-        <td style="font-size:11px; color:${k.device_id ? '#86efac' : '#94a3b8'};">${devLabel}</td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+      const protectedForMe = targetIsOwner && !iAmOwner;
+
+      let actionsHtml = '';
+      if (protectedForMe) {
+        actionsHtml = `<span class="badge owner">OWNER (Korumalı)</span>`;
+      } else {
+        actionsHtml = `
           <button class="btn btn-admin" style="padding:5px 9px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
           ${k.device_id ? `<button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="resetDeviceLock('${escapeHtml(k.key_code)}')">Kilidi Aç</button>` : ''}
-          <button class="btn btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>
+          ${!targetIsOwner ? `<button class="btn btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>` : ''}
+        `;
+      }
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-family:monospace; font-weight:700;">
+          ${escapeHtml(k.key_code)}
+          ${targetIsOwner ? '<span class="badge owner" style="margin-left:5px;">OWNER</span>' : (ADMIN_KEYS.includes(k.key_code) ? '<span class="badge admin" style="margin-left:5px;">ADMIN</span>' : '')}
         </td>
+        <td><span class="badge admin">${k.is_active ? 'Aktif' : 'Pasif'}</span></td>
+        <td style="font-size:11px; color:${k.device_id ? '#86efac' : '#94a3b8'};">${devLabel}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">${actionsHtml}</td>
       `;
       tbody.appendChild(tr);
     });
   }
 
   async function resetDeviceLock(keyCode) {
-    if (state.accessKey !== ADMIN_KEY) return;
+    if (!isAdminKey(state.accessKey)) return;
+    if (isOwnerKey(keyCode) && !isOwnerKey(state.accessKey)) return showToast('Owner keyine dokunulamaz!', true);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
         method: 'PATCH',
@@ -1203,7 +1239,7 @@
   }
 
   async function createCustomKey() {
-    if (state.accessKey !== ADMIN_KEY) return;
+    if (!isAdminKey(state.accessKey)) return;
     const input = document.getElementById('customKeyInput');
     const val = input.value.trim().toUpperCase();
     if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
@@ -1224,8 +1260,8 @@
   }
 
   async function deleteKey(keyCode) {
-    if (state.accessKey !== ADMIN_KEY) return;
-    if (keyCode === ADMIN_KEY) return showToast('Ana admin keyi silinemez!', true);
+    if (!isAdminKey(state.accessKey)) return;
+    if (isOwnerKey(keyCode)) return showToast('Owner keyi silinemez!', true);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
         method: 'DELETE',
@@ -1237,21 +1273,97 @@
     } catch (err) { showToast(err.message, true); }
   }
 
+  async function fetchLiveMonitorData(keyCode) {
+    const body = document.getElementById('monitorBody');
+    const keyInfo = state.keys.find(x => x.key_code === keyCode);
+    const platforms = [
+      { id: 'tg', api: 'telegram', name: 'Telegram', color: '#e9d5ff' },
+      { id: 'dc', api: 'discord', name: 'Discord', color: '#fef08a' },
+      { id: 'wa', api: 'whatsapp', name: 'WhatsApp', color: '#bbf7d0' }
+    ];
+
+    try {
+      const results = await Promise.all(
+        platforms.map(p =>
+          fetch(`${WORKER_URL}/status?key=${encodeURIComponent(keyCode)}&platform=${p.api}`)
+            .then(r => r.ok ? r.json() : null)
+            .catch(() => null)
+        )
+      );
+
+      let html = `
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+          <span class="badge admin">Durum: ${keyInfo?.is_active ? 'Aktif' : 'Pasif'}</span>
+          <span class="badge ${keyInfo?.device_id ? 'wa' : ''}">Cihaz: ${keyInfo?.device_id ? escapeHtml(keyInfo.device_id) : 'Henüz bağlanmadı'}</span>
+        </div>
+      `;
+
+      platforms.forEach((p, i) => {
+        const d = results[i];
+        const running = Boolean(d?.isRunning);
+        const statusLabel = d?.statusLabel || 'Hazır / Veri Yok';
+        const targets = d?.monitor?.targets || [];
+        const accounts = d?.monitor?.accounts || [];
+        const logs = Array.isArray(d?.logs) ? d.logs : [];
+
+        html += `
+          <div class="mon-plat">
+            <div class="mon-plat-head">
+              <strong style="color:${p.color}; font-size:13.5px;">${p.name}</strong>
+              <span class="status-pill ${running ? 'running' : ''}">${escapeHtml(statusLabel)}</span>
+            </div>
+            <div class="mon-grid">
+              <div class="mon-stat"><b>Başarılı:</b> <span style="color:#86efac;">${d?.successCount || 0}</span></div>
+              <div class="mon-stat"><b>Hata:</b> <span style="color:#fca5a5;">${d?.errorCount || 0}</span></div>
+              <div class="mon-stat"><b>İşlenen:</b> ${d?.processed || 0} / ${d?.total || 0}</div>
+              <div class="mon-stat"><b>Hesap:</b> ${accounts.length}</div>
+            </div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;">
+              <b>Hedefler:</b> ${targets.length ? targets.map(t => escapeHtml(t)).join(', ') : '<span style="color:#64748b;">Yok</span>'}
+            </div>
+            ${accounts.length ? `
+              <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;">
+                <b>Hesap Detayı:</b> ${accounts.map((a, idx) => `#${idx + 1} [${a.mode.toUpperCase()}] ${a.delaySec}sn (${a.lineCount} satır)`).join(' • ')}
+              </div>
+            ` : ''}
+            <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;"><b>Canlı Loglar (Saat • Mesaj • Chat):</b></div>
+            <div class="mon-log">
+              ${logs.length ? logs.slice(0, 30).map(l => {
+                const cls = l.type === 'success' ? 'log-ok' : (l.type === 'error' ? 'log-err' : '');
+                return `<div><span class="log-time">[${escapeHtml(l.time)}]</span> <span class="${cls}">${escapeHtml(l.message)}</span></div>`;
+              }).join('') : '<div style="color:#64748b;">Henüz gönderim logu yok.</div>'}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `<div style="margin-top:8px; color:#94a3b8; font-size:11.5px;">Güvenlik: Token ve oturum kodları gizlenir.</div>`;
+      body.innerHTML = html;
+    } catch (err) {
+      body.innerHTML = `<div style="color:#fca5a5;">Canlı veri alınamadı: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
   function openMonitor(idx) {
     const k = state.keys[idx];
-    document.getElementById('monitorTitle').textContent = `Canlı İzleme — ${k.key_code}`;
-    document.getElementById('monitorBody').innerHTML = `
-      <div><b>Durum:</b> ${k.is_active ? 'Aktif' : 'Pasif'}</div>
-      <div><b>Cihaz Kilidi:</b> ${k.device_id ? escapeHtml(k.device_id) : 'Henüz bağlanmadı'}</div>
-      <div><b>Telegram Hesap:</b> ${state.accounts.tg.length} / ${MAX_ACCOUNTS}</div>
-      <div><b>Discord Token:</b> ${state.accounts.dc.length} / ${MAX_ACCOUNTS}</div>
-      <div><b>WhatsApp Hesap:</b> ${state.accounts.wa.length} / ${MAX_ACCOUNTS}</div>
-      <div style="margin-top:8px; color:#94a3b8; font-size:12px;">Not: Güvenlik gereği tüm token ve oturum kodları maskeli gösterilir.</div>
-    `;
+    if (!k) return;
+    if (isOwnerKey(k.key_code) && !isOwnerKey(state.accessKey)) {
+      return showToast('Owner hesabını izleyemezsiniz!', true);
+    }
+    state.monitorKey = k.key_code;
+    document.getElementById('monitorTitle').textContent = `Canlı Kontrol Paneli — ${k.key_code}`;
+    document.getElementById('monitorBody').innerHTML = `<div style="color:#94a3b8;">Railway sunucusundan canlı veriler çekiliyor...</div>`;
     document.getElementById('monitorModal').classList.remove('hidden');
+
+    fetchLiveMonitorData(k.key_code);
+    clearInterval(state.monitorTimer);
+    state.monitorTimer = setInterval(() => fetchLiveMonitorData(state.monitorKey), 3000);
   }
 
   function closeMonitor() {
+    clearInterval(state.monitorTimer);
+    state.monitorTimer = null;
+    state.monitorKey = '';
     document.getElementById('monitorModal').classList.add('hidden');
   }
 </script>
