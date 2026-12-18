@@ -238,7 +238,7 @@
     cursor: pointer;
   }
 
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 16px; }
 
   .tab-btn {
     padding: 12px 8px;
@@ -256,8 +256,6 @@
   .tab-btn.active[data-tab="dc"] { background: var(--dc-bg); border-color: var(--dc); color: #fef08a; }
   .tab-btn.active[data-tab="wa"] { background: var(--wa-bg); border-color: var(--wa); color: #bbf7d0; }
   .tab-btn.active[data-tab="admin"] { background: var(--admin-bg); border-color: var(--admin); color: #cffafe; }
-
-  @media (max-width: 560px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
 
   .panel { display: none; }
   .panel.active { display: block; }
@@ -619,7 +617,7 @@
     <button class="tab-btn active" data-tab="tg" onclick="switchTab('tg')">Telegram</button>
     <button class="tab-btn" data-tab="dc" onclick="switchTab('dc')">Discord</button>
     <button class="tab-btn" data-tab="wa" onclick="switchTab('wa')">WhatsApp</button>
-    <button class="tab-btn" data-tab="admin" onclick="switchTab('admin')">Key Yönetimi</button>
+    <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')">Key Yönetimi</button>
   </div>
 
   <!-- ==================== TELEGRAM PANELİ ==================== -->
@@ -861,6 +859,7 @@
   const MAX_TARGETS = 10;
   const MAX_LINES = 95000;
   const DEFAULT_DELAY_SEC = 3;
+  const ADMIN_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
   const RANDOM_EMOJIS = ['🚀', '🔥', '💫', '🏆', '🎁', '🔞', '🔊', '🏴‍☠️'];
 
   const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
@@ -1001,7 +1000,15 @@
       document.getElementById('activeKeyLabel').textContent = 'Key: ' + val;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
-      await loadKeysFromSupabase();
+
+      const isAdmin = (val === ADMIN_KEY);
+      document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) {
+        await loadKeysFromSupabase();
+      } else {
+        switchTab('tg');
+      }
+
       ['tg', 'dc', 'wa'].forEach(p => {
         pollStatus(p);
         startPolling(p);
@@ -1016,12 +1023,15 @@
 
   function handleLogout() {
     ['tg', 'dc', 'wa'].forEach(stopPolling);
+    state.accessKey = '';
+    document.getElementById('adminTabBtn').classList.add('hidden');
     document.getElementById('app').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
   }
 
   /* ==================== TABS & MODES ==================== */
   function switchTab(tab) {
+    if (tab === 'admin' && state.accessKey !== ADMIN_KEY) return;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tab).classList.add('active');
@@ -1313,6 +1323,7 @@
 
   /* ==================== ADMIN TABLE (SUPABASE CANLI) ==================== */
   async function loadKeysFromSupabase() {
+    if (state.accessKey !== ADMIN_KEY) return;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?select=*&order=created_at.desc`, {
         headers: sbHeaders()
@@ -1348,6 +1359,7 @@
   }
 
   async function createCustomKey() {
+    if (state.accessKey !== ADMIN_KEY) return;
     const input = document.getElementById('customKeyInput');
     const val = input.value.trim().toUpperCase();
     if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
@@ -1371,7 +1383,8 @@
   }
 
   async function deleteKey(keyCode) {
-    if (keyCode === 'BT-ADMIN9XK2QM7LP4WZ') return showToast('Ana admin keyi silinemez!', true);
+    if (state.accessKey !== ADMIN_KEY) return;
+    if (keyCode === ADMIN_KEY) return showToast('Ana admin keyi silinemez!', true);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
         method: 'DELETE',
