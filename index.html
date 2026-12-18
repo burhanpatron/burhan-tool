@@ -1,1417 +1,687 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>HASDEDELER TOOL</title>
-<style>
-  :root {
-    --bg-main: #050408;
-    --bg-card: rgba(13, 10, 22, 0.86);
-    --bg-input: rgba(7, 5, 13, 0.92);
-    --border: rgba(139, 92, 246, 0.22);
-    --text: #f3f1ff;
-    --text-muted: #9892b5;
+const express = require('express');
+const cors = require('cors');
+const fs = require('fs');
+const path = require('path');
+const pino = require('pino');
+const { TelegramClient } = require('telegram');
+const { StringSession } = require('telegram/sessions');
+const { CustomFile } = require('telegram/client/uploads');
+const {
+  default: makeWASocket,
+  useMultiFileAuthState,
+  DisconnectReason,
+  fetchLatestBaileysVersion,
+} = require('@whiskeysockets/baileys');
 
-    --tg: #a855f7;
-    --tg-bg: rgba(168, 85, 247, 0.14);
-    --dc: #eab308;
-    --dc-bg: rgba(234, 179, 8, 0.14);
-    --wa: #22c55e;
-    --wa-bg: rgba(34, 197, 94, 0.14);
-    --admin: #06b6d4;
-    --admin-bg: rgba(6, 182, 212, 0.14);
-    --danger: #ef4444;
-    --danger-bg: rgba(239, 68, 68, 0.15);
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: '50mb' }));
+
+const PORT = process.env.PORT || 3000;
+const RENDER_URL = process.env.RENDER_EXTERNAL_URL || 'https://burhan-worker-production.up.railway.app';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://umbdtlrknqqxcxqmzdjv.supabase.co';
+const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
+
+const TG_API_ID = parseInt(process.env.TG_API_ID || '39356601', 10);
+const TG_API_HASH = process.env.TG_API_HASH || '1c90ca135411336c51bcc1e15693c846';
+
+const MAX_ACCOUNTS = 30;
+const MAX_TARGETS = 10;
+const MAX_LINES = 95000;
+const DEFAULT_EMOJIS = ['🚀', '🔥', '💫', '🏆', '🎁', '🔞', '🔊', '🏴‍☠️'];
+const JOBS_FILE = path.join(__dirname, 'active_jobs.json');
+const WA_AUTH_DIR = path.join(__dirname, 'wa_auth');
+
+if (!fs.existsSync(WA_AUTH_DIR)) fs.mkdirSync(WA_AUTH_DIR, { recursive: true });
+
+const jobs = new Map();
+const waSessions = new Map(); // phone -> { sock, ready, reconnecting }
+
+function cleanPhone(raw) {
+  return String(raw || '').replace(/\D/g, '');
+}
+
+async function clearWaSession(rawPhone) {
+  const phone = cleanPhone(rawPhone);
+  const existing = waSessions.get(phone);
+  if (existing && existing.sock) {
+    try { existing.sock.ev.removeAllListeners(); } catch {}
+    try { existing.sock.end(); } catch {}
+  }
+  waSessions.delete(phone);
+  const authPath = path.join(WA_AUTH_DIR, phone);
+  try { fs.rmSync(authPath, { recursive: true, force: true }); } catch {}
+}
+
+async function getOrCreateWaSocket(rawPhone, forceNew = false) {
+  const phone = cleanPhone(rawPhone);
+  if (!phone) throw new Error('Geçersiz telefon numarası');
+
+  if (forceNew) {
+    await clearWaSession(phone);
+  } else {
+    const existing = waSessions.get(phone);
+    if (existing && existing.sock && existing.ready) {
+      return existing;
+    }
+    if (existing && existing.sock && !existing.ready) {
+      try { existing.sock.ev.removeAllListeners(); } catch {}
+      try { existing.sock.end(); } catch {}
+      waSessions.delete(phone);
+    }
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  const authPath = path.join(WA_AUTH_DIR, phone);
+  const { state, saveCreds } = await useMultiFileAuthState(authPath);
+  const { version } = await fetchLatestBaileysVersion();
 
-  html, body {
-    width: 100%;
-    min-height: 100vh;
-    background: var(--bg-main);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    overflow-x: hidden;
+  const sessionObj = { sock: null, ready: false, reconnecting: false };
+  const sock = makeWASocket({
+    version,
+    logger: pino({ level: 'silent' }),
+    printQRInTerminal: false,
+    auth: state,
+    browser: ['Ubuntu', 'Chrome', '20.0.04'],
+    markOnlineOnConnect: false,
+    connectTimeoutMs: 60000,
+    keepAliveIntervalMs: 25000,
+  });
+
+  sessionObj.sock = sock;
+  waSessions.set(phone, sessionObj);
+
+  sock.ev.on('creds.update', saveCreds);
+  sock.ev.on('connection.update', async (update) => {
+    const { connection, lastDisconnect } = update;
+    if (connection === 'open') {
+      sessionObj.ready = true;
+      sessionObj.reconnecting = false;
+      console.log(`[WA] ${phone} bağlandı.`);
+    } else if (connection === 'close') {
+      sessionObj.ready = false;
+      const statusCode = lastDisconnect?.error?.output?.statusCode;
+      console.log(`[WA] ${phone} kapandı. Kod:`, statusCode);
+
+      if (statusCode === DisconnectReason.loggedOut) {
+        waSessions.delete(phone);
+        try { fs.rmSync(authPath, { recursive: true, force: true }); } catch {}
+      } else if (!sessionObj.reconnecting) {
+        sessionObj.reconnecting = true;
+        setTimeout(() => {
+          getOrCreateWaSocket(phone, false).catch((e) => {
+            console.log(`[WA] ${phone} yeniden bağlanma hatası:`, e.message);
+          });
+        }, 3000);
+      }
+    }
+  });
+
+  return sessionObj;
+}
+
+async function waitForWaOpen(sessionObj, timeoutMs = 15000) {
+  if (sessionObj.ready) return true;
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (sessionObj.ready) return true;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return sessionObj.ready;
+}
+
+async function sendWhatsAppMessage(rawPhone, targetNameOrJid, text, imageData, imageName) {
+  const phone = cleanPhone(rawPhone);
+  const session = await getOrCreateWaSocket(phone, false);
+  const isOpen = await waitForWaOpen(session, 15000);
+  if (!isOpen) {
+    throw new Error('WhatsApp bağlantısı açık değil. Lütfen yeniden eşleştirin.');
+  }
+  const sock = session.sock;
+
+  let jid = targetNameOrJid.trim();
+  if (!jid.includes('@')) {
+    const groups = await sock.groupFetchAllParticipating();
+    const targetLower = jid.toLowerCase();
+    const found = Object.values(groups).find(
+      (g) => (g.subject || '').toLowerCase() === targetLower
+    ) || Object.values(groups).find(
+      (g) => (g.subject || '').toLowerCase().includes(targetLower)
+    );
+    if (!found) {
+      throw new Error(`WhatsApp grubu bulunamadı: "${jid}"`);
+    }
+    jid = found.id;
   }
 
-  .hidden { display: none !important; }
+  const parsed = parseDataUrl(imageData, imageName);
+  if (parsed) {
+    await sock.sendMessage(jid, {
+      image: parsed.buffer,
+      caption: text,
+      mimetype: parsed.mime,
+    });
+  } else {
+    await sock.sendMessage(jid, { text });
+  }
+}
 
-  #loginScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    background: #050408;
-    overflow: hidden;
+function getJobKey(key, platform) {
+  return `${key}::${platform}`;
+}
+
+function saveActiveJobs() {
+  try {
+    const data = {};
+    for (const [k, job] of jobs.entries()) {
+      if (job.isRunning && !job.shouldStop) {
+        data[k] = job.config;
+      }
+    }
+    fs.writeFileSync(JOBS_FILE, JSON.stringify(data));
+  } catch {}
+}
+
+function restoreActiveJobs() {
+  try {
+    if (!fs.existsSync(JOBS_FILE)) return;
+    const raw = fs.readFileSync(JOBS_FILE, 'utf8');
+    const saved = JSON.parse(raw || '{}');
+    for (const [jobKey, config] of Object.entries(saved)) {
+      if (!config || !Array.isArray(config.accounts) || config.accounts.length === 0) continue;
+      const job = {
+        isRunning: false,
+        shouldStop: false,
+        status: 'starting',
+        statusLabel: 'Otomatik Kurtarıldı',
+        processed: 0,
+        total: 0,
+        successCount: 0,
+        errorCount: 0,
+        countdownLabel: '',
+        alert: null,
+        logs: [],
+        lastKeyCheck: Date.now(),
+        config,
+      };
+      jobs.set(jobKey, job);
+      addJobLog(job, 'VPS bakım/restart sonrası iş otomatik olarak yeniden başlatıldı!', 'info');
+      runJobLoop(job);
+    }
+  } catch {}
+}
+
+function addJobLog(job, message, type = 'info') {
+  const time = new Date().toLocaleTimeString('tr-TR', { hour12: false });
+  job.logs.unshift({ time, message, type });
+  if (job.logs.length > 100) job.logs.pop();
+}
+
+function applyDecorations(text, useRandomSuffix, useRandomEmoji, emojiList) {
+  let out = text;
+  if (useRandomEmoji) {
+    const list = Array.isArray(emojiList) && emojiList.length > 0 ? emojiList : DEFAULT_EMOJIS;
+    const emoji = list[Math.floor(Math.random() * list.length)];
+    out = `${out} ${emoji}`;
+  }
+  if (useRandomSuffix) {
+    const code = Math.floor(10000 + Math.random() * 90000);
+    out = `${out} #${code}`;
+  }
+  return out;
+}
+
+function parseDataUrl(dataUrl, fallbackName = 'image.png') {
+  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
+  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) return null;
+  const mime = match[1];
+  const buffer = Buffer.from(match[2], 'base64');
+  const ext = (mime.split('/')[1] || 'png').replace(/[^a-z0-9]/gi, '');
+  return { mime, buffer, filename: fallbackName || `image.${ext}` };
+}
+
+async function verifyKeyAlive(accessKey) {
+  if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('your-project')) {
+    return true;
+  }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/verify_and_lock_key`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+      },
+      body: JSON.stringify({ input_key: accessKey }),
+    });
+    if (!res.ok) return true;
+    const data = await res.json();
+    if (typeof data === 'boolean') return data;
+    if (data && typeof data.valid === 'boolean') return data.valid;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+async function sendTelegramBot(token, chatId, text, imageData, imageName, imageUrl) {
+  const base = `https://api.telegram.org/bot${token}`;
+  const parsed = parseDataUrl(imageData, imageName);
+
+  if (parsed) {
+    const form = new FormData();
+    form.append('chat_id', chatId);
+    form.append('caption', text);
+    form.append('photo', new Blob([parsed.buffer], { type: parsed.mime }), parsed.filename);
+    const res = await fetch(`${base}/sendPhoto`, { method: 'POST', body: form });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.description || 'TG Bot fotoğraf hatası');
+    return;
   }
 
-  .nebula-bg {
-    position: absolute;
-    inset: -15%;
-    background:
-      url('bg.jpg') center/cover no-repeat,
-      radial-gradient(ellipse at 25% 20%, rgba(107, 33, 168, 0.42), transparent 55%),
-      radial-gradient(ellipse at 75% 80%, rgba(76, 29, 149, 0.36), transparent 50%),
-      radial-gradient(ellipse at 50% 50%, rgba(30, 15, 52, 0.8), #050408 75%),
-      linear-gradient(180deg, #120820 0%, #07050c 55%, #030205 100%);
-    animation: nebulaDrift 26s ease-in-out infinite alternate;
-    filter: saturate(1.15) brightness(0.75);
-    z-index: 0;
+  if (imageUrl) {
+    const res = await fetch(`${base}/sendPhoto`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, photo: imageUrl, caption: text }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.description || 'TG Bot fotoğraf hatası');
+    return;
   }
 
-  @keyframes nebulaDrift {
-    0% { transform: scale(1) translate(0, 0); }
-    50% { transform: scale(1.08) translate(-2%, -3%); }
-    100% { transform: scale(1.04) translate(2%, 2%); }
+  const res = await fetch(`${base}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text }),
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.description || 'TG Bot mesaj hatası');
+}
+
+async function sendDiscord(token, channelId, text, imageData, imageName) {
+  const authHeader = token.startsWith('Bot ') ? token : token;
+  const parsed = parseDataUrl(imageData, imageName);
+
+  if (parsed) {
+    const form = new FormData();
+    form.append('payload_json', JSON.stringify({ content: text }));
+    form.append('files[0]', new Blob([parsed.buffer], { type: parsed.mime }), parsed.filename);
+    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: authHeader },
+      body: form,
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Discord ${res.status}: ${errText.slice(0, 120)}`);
+    }
+    return;
   }
 
-  #starCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: authHeader,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ content: text }),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Discord ${res.status}: ${errText.slice(0, 120)}`);
+  }
+}
 
-  .login-card {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 400px;
-    background: rgba(9, 7, 15, 0.84);
-    border: 1px solid rgba(168, 85, 247, 0.32);
-    border-radius: 22px;
-    padding: 22px;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 38px rgba(139, 92, 246, 0.16);
+/* TOKEN HARİÇ GÜVENLİ İZLEME VERİSİ */
+function buildMonitorSnapshot(config) {
+  if (!config) return null;
+  return {
+    targets: Array.isArray(config.targets) ? config.targets : [],
+    loop: Boolean(config.loop),
+    randomSuffix: Boolean(config.randomSuffix),
+    randomEmoji: Boolean(config.randomEmoji),
+    hasImage: Boolean(config.imageData || config.imageUrl),
+    imageName: config.imageName || '',
+    accounts: (config.accounts || []).map((a) => ({
+      mode: a.mode || 'bot',
+      chatId: String(a.chatId || '').trim(),
+      delaySec: Math.max(1, Number(a.delaySec) || Number(config.delaySec) || 2),
+      lineCount: Array.isArray(a.messages) ? a.messages.length : 0,
+      messages: Array.isArray(a.messages) ? a.messages.join('\n') : '',
+    })),
+  };
+}
+
+async function runJobLoop(job) {
+  const {
+    platform,
+    accounts,
+    targets,
+    delaySec,
+    loop,
+    randomSuffix,
+    randomEmoji,
+    randomEmojis,
+    imageUrl,
+    imageData,
+    imageName,
+    accessKey,
+  } = job.config;
+
+  job.isRunning = true;
+  job.shouldStop = false;
+  job.status = 'running';
+  job.statusLabel = 'Çalışıyor';
+  job.processed = 0;
+  job.total = accounts.reduce((sum, a) => sum + (a.messages?.length || 0), 0);
+  job.countdownLabel = '';
+  job.alert = null;
+  job.lastKeyCheck = Date.now();
+  saveActiveJobs();
+
+  addJobLog(job, `Başlatıldı (Özel Chat ID & Bağımsız Süreler): ${accounts.length} Hesap, ${targets.length} Ortak Hedef`, 'info');
+
+  const tgClients = new Map();
+  if (platform === 'telegram') {
+    for (let i = 0; i < accounts.length; i++) {
+      if (job.shouldStop) break;
+      const acc = accounts[i];
+      if (acc.mode !== 'user') continue;
+      const sessionStr = acc.token.trim();
+      try {
+        const client = new TelegramClient(new StringSession(sessionStr), TG_API_ID, TG_API_HASH, {
+          connectionRetries: 5,
+        });
+        await client.connect();
+        tgClients.set(sessionStr, client);
+        addJobLog(job, `Hesap #${i + 1} (StringSession) bağlandı.`, 'success');
+      } catch (err) {
+        addJobLog(job, `Hesap #${i + 1} bağlanamadı: ${err.message}`, 'error');
+      }
+    }
   }
 
-  .banner-box {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: 15px;
-    overflow: hidden;
-    background: #08060d;
-    border: 1px solid rgba(168, 85, 247, 0.28);
-    margin-bottom: 18px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  let successCount = 0;
+  let errorCount = 0;
+
+  async function runAccountWorker(acc, accIdx) {
+    if (!acc.messages || acc.messages.length === 0) return;
+    const accDelay = Math.max(1, Number(acc.delaySec) || Number(delaySec) || 2);
+    const customChatId = String(acc.chatId || '').trim();
+    const accTargets = customChatId ? [customChatId] : targets;
+
+    if (!accTargets || accTargets.length === 0) {
+      addJobLog(job, `Hesap #${accIdx + 1} için hedef / özel Chat ID yok, atlandı.`, 'error');
+      return;
+    }
+
+    addJobLog(
+      job,
+      `Hesap #${accIdx + 1} başlatıldı (${accDelay} sn, ${acc.messages.length} mesaj, hedef: ${customChatId ? 'Özel ' + customChatId : accTargets.length + ' ortak'})`,
+      'info'
+    );
+
+    do {
+      for (let mIdx = 0; mIdx < acc.messages.length; mIdx++) {
+        if (job.shouldStop) break;
+
+        if (Date.now() - job.lastKeyCheck > 20000) {
+          job.lastKeyCheck = Date.now();
+          const alive = await verifyKeyAlive(accessKey);
+          if (!alive) {
+            job.shouldStop = true;
+            job.statusLabel = 'Key Kapatıldı';
+            job.alert = { message: 'Erişim anahtarınız yönetici tarafından kapatıldığı için gönderim durduruldu.' };
+            addJobLog(job, '7/24 Kill-Switch: Key pasif edildi, durduruluyor.', 'error');
+            break;
+          }
+        }
+
+        const rawMsg = acc.messages[mIdx];
+        const finalMsg = applyDecorations(rawMsg, randomSuffix, randomEmoji, randomEmojis);
+
+        for (let tIdx = 0; tIdx < accTargets.length; tIdx++) {
+          if (job.shouldStop) break;
+          const target = accTargets[tIdx].trim();
+          if (!target) continue;
+
+          try {
+            if (platform === 'telegram' && acc.mode === 'user') {
+              const client = tgClients.get(acc.token.trim());
+              if (!client) throw new Error('Bağlı StringSession oturumu yok');
+              const parsed = parseDataUrl(imageData, imageName);
+              if (parsed) {
+                const fileObj = new CustomFile(parsed.filename, parsed.buffer.length, '', parsed.buffer);
+                await client.sendFile(target, { file: fileObj, caption: finalMsg });
+              } else if (imageUrl) {
+                await client.sendFile(target, { file: imageUrl, caption: finalMsg });
+              } else {
+                await client.sendMessage(target, { message: finalMsg });
+              }
+            } else if (platform === 'telegram') {
+              await sendTelegramBot(acc.token.trim(), target, finalMsg, imageData, imageName, imageUrl);
+            } else if (platform === 'discord') {
+              await sendDiscord(acc.token.trim(), target, finalMsg, imageData, imageName);
+            } else if (platform === 'whatsapp') {
+              await sendWhatsAppMessage(acc.token.trim(), target, finalMsg, imageData, imageName);
+            }
+            successCount++;
+            addJobLog(job, `[OK #${accIdx + 1}] -> ${target}: "${finalMsg.slice(0, 40)}"`, 'success');
+          } catch (err) {
+            errorCount++;
+            addJobLog(job, `[HATA #${accIdx + 1}] -> ${target}: ${err.message}`, 'error');
+          }
+        }
+
+        job.processed++;
+        job.successCount = successCount;
+        job.errorCount = errorCount;
+
+        if (!job.shouldStop && (mIdx < acc.messages.length - 1 || loop)) {
+          for (let s = accDelay; s > 0; s--) {
+            if (job.shouldStop) break;
+            await new Promise((r) => setTimeout(r, 1000));
+          }
+        }
+      }
+    } while (loop && !job.shouldStop);
   }
 
-  .banner-box img, .banner-box svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  try {
+    await Promise.all(accounts.map((acc, idx) => runAccountWorker(acc, idx)));
+  } finally {
+    for (const client of tgClients.values()) {
+      try {
+        await client.disconnect();
+      } catch {}
+    }
+    job.isRunning = false;
+    job.countdownLabel = '';
+    saveActiveJobs();
+    if (job.statusLabel !== 'Key Kapatıldı') {
+      job.status = 'stopped';
+      job.statusLabel = job.shouldStop ? 'Durduruldu' : 'Tamamlandı';
+    }
+    addJobLog(job, `Bitti. Başarılı: ${successCount}, Hata: ${errorCount}`, 'info');
+  }
+}
 
-  .login-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #c4b5fd; margin-bottom: 8px; text-transform: uppercase; }
+/* ==================== WHATSAPP EŞLEŞTİRME ENDPOINT ==================== */
+app.post('/wa/pair', async (req, res) => {
+  try {
+    const phone = cleanPhone(req.body?.phone);
+    if (!phone || phone.length < 10) {
+      return res.status(400).json({ ok: false, error: 'Geçerli bir telefon numarası giriniz (Örn: 905551234567)' });
+    }
 
-  .login-input {
-    width: 100%;
-    padding: 14px 16px;
-    border-radius: 13px;
-    border: 1px solid rgba(168, 85, 247, 0.32);
-    background: rgba(5, 4, 10, 0.9);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    outline: none;
-    transition: all 0.2s;
+    const session = await getOrCreateWaSocket(phone, true);
+
+    await new Promise((r) => setTimeout(r, 2000));
+    const code = await session.sock.requestPairingCode(phone);
+    const formatted = code.match(/.{1,4}/g)?.join('-') || code;
+    res.json({ ok: true, alreadyPaired: false, code: formatted });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message || 'Eşleştirme kodu alınamadı' });
+  }
+});
+
+app.post('/wa/logout', async (req, res) => {
+  try {
+    const phone = cleanPhone(req.body?.phone);
+    if (phone) await clearWaSession(phone);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/ping', (_req, res) => {
+  res.json({ ok: true, gramjs: true, baileys: true, time: new Date().toISOString() });
+});
+
+app.post('/start', (req, res) => {
+  const {
+    key,
+    platform = 'telegram',
+    accounts = [],
+    mode = 'bot',
+    tokens = [],
+    targets = [],
+    messages = [],
+    delaySec = 2,
+    loop = false,
+    randomSuffix = false,
+    randomEmoji = false,
+    randomEmojis = DEFAULT_EMOJIS,
+    imageUrl = '',
+    imageData = '',
+    imageName = '',
+  } = req.body || {};
+
+  if (!key) return res.status(400).json({ ok: false, error: 'Key gerekli.' });
+
+  let normalizedAccounts = [];
+  if (Array.isArray(accounts) && accounts.length > 0) {
+    normalizedAccounts = accounts.slice(0, MAX_ACCOUNTS).map((a) => ({
+      token: String(a.token || '').trim(),
+      mode: a.mode || mode || 'bot',
+      chatId: String(a.chatId || '').trim(),
+      delaySec: Math.max(1, Number(a.delaySec) || Number(delaySec) || 2),
+      messages: Array.isArray(a.messages)
+        ? a.messages.map((m) => String(m).trim()).filter(Boolean).slice(0, MAX_LINES)
+        : [],
+    })).filter((a) => a.token);
+  } else if (Array.isArray(tokens) && tokens.length > 0) {
+    const cleanMsgs = Array.isArray(messages)
+      ? messages.map((m) => String(m).trim()).filter(Boolean).slice(0, MAX_LINES)
+      : [];
+    normalizedAccounts = tokens.slice(0, MAX_ACCOUNTS).map((t) => ({
+      token: String(t).trim(),
+      mode: mode || 'bot',
+      chatId: '',
+      delaySec: Math.max(1, Number(delaySec) || 2),
+      messages: cleanMsgs,
+    })).filter((a) => a.token);
   }
 
-  .login-input:focus { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22); }
+  const normalizedTargets = Array.isArray(targets)
+    ? targets.map((t) => String(t).trim()).filter(Boolean).slice(0, MAX_TARGETS)
+    : [];
 
-  .login-error {
-    margin-top: 10px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--danger-bg);
-    border: 1px solid rgba(239, 68, 68, 0.55);
-    color: #fca5a5;
-    font-size: 12.5px;
-    font-weight: 700;
-    text-align: center;
-    word-break: break-word;
+  const hasCustomChatId = normalizedAccounts.some((a) => a.chatId);
+
+  if (!normalizedAccounts.length || (!normalizedTargets.length && !hasCustomChatId)) {
+    return res.status(400).json({ ok: false, error: 'Hesap/Token ve en az 1 hedef veya özel Chat ID gerekli.' });
   }
 
-  .login-error.uyanik {
-    font-size: 15px;
-    font-weight: 900;
-    color: #ff4444;
-    background: rgba(127, 29, 29, 0.55);
-    border: 2px solid #ef4444;
-    letter-spacing: 0.04em;
-    padding: 14px 12px;
-    text-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+  const jobKey = getJobKey(key, platform);
+  const existing = jobs.get(jobKey);
+  if (existing && existing.isRunning) {
+    existing.shouldStop = true;
   }
 
-  .shake { animation: shakeAnim 0.38s ease-in-out; }
-  @keyframes shakeAnim {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-8px); }
-    40% { transform: translateX(8px); }
-    60% { transform: translateX(-5px); }
-    80% { transform: translateX(5px); }
-  }
-
-  .login-btn {
-    width: 100%;
-    margin-top: 16px;
-    padding: 14px;
-    border: none;
-    border-radius: 13px;
-    background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #1e1b4b 100%);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    cursor: pointer;
-    box-shadow: 0 10px 26px rgba(109, 40, 217, 0.38);
-    transition: transform 0.15s, filter 0.2s;
-  }
-  .login-btn:hover { filter: brightness(1.12); }
-  .login-btn:active { transform: scale(0.98); }
-  .login-btn:disabled { opacity: 0.6; cursor: wait; }
-
-  #app { max-width: 1080px; margin: 0 auto; padding: 14px 14px 48px; }
-
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-    backdrop-filter: blur(12px);
-  }
-
-  .brand-row { display: flex; align-items: center; gap: 10px; }
-
-  .brand-mini { width: 44px; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(168, 85, 247, 0.35); background: #08060d; flex-shrink: 0; }
-  .brand-mini img, .brand-mini svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
-  .brand-sub { font-size: 11px; color: var(--text-muted); }
-
-  .logout-btn {
-    padding: 8px 13px;
-    border-radius: 10px;
-    border: 1px solid rgba(239, 68, 68, 0.4);
-    background: rgba(239, 68, 68, 0.12);
-    color: #fca5a5;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 16px; }
-
-  .tab-btn {
-    padding: 12px 8px;
-    border-radius: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(15, 12, 24, 0.85);
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .tab-btn.active[data-tab="tg"] { background: var(--tg-bg); border-color: var(--tg); color: #e9d5ff; }
-  .tab-btn.active[data-tab="dc"] { background: var(--dc-bg); border-color: var(--dc); color: #fef08a; }
-  .tab-btn.active[data-tab="wa"] { background: var(--wa-bg); border-color: var(--wa); color: #bbf7d0; }
-  .tab-btn.active[data-tab="admin"] { background: var(--admin-bg); border-color: var(--admin); color: #cffafe; }
-
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  .card.tg-accent { border-color: rgba(168, 85, 247, 0.35); }
-  .card.dc-accent { border-color: rgba(234, 179, 8, 0.35); }
-  .card.wa-accent { border-color: rgba(34, 197, 94, 0.35); }
-  .card.admin-accent { border-color: rgba(6, 182, 212, 0.35); }
-
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .card-title { font-size: 14px; font-weight: 800; letter-spacing: 0.03em; }
-
-  .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #fff; }
-  .badge.tg { background: var(--tg-bg); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4); }
-  .badge.dc { background: var(--dc-bg); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
-  .badge.wa { background: var(--wa-bg); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.4); }
-  .badge.admin { background: var(--admin-bg); color: #cffafe; border: 1px solid rgba(6, 182, 212, 0.4); }
-
-  .status-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); }
-  .status-pill.running { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #86efac; }
-
-  .limit-warning { margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: rgba(127, 29, 29, 0.42); border: 1.5px solid #ef4444; color: #fecaca; font-size: 13px; font-weight: 800; text-align: center; letter-spacing: 0.02em; }
-
-  .mode-switch { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .mode-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
-  .mode-btn.active { background: rgba(168, 85, 247, 0.25); border-color: var(--tg); color: #fff; }
-  .mode-btn.dc-active { background: rgba(234, 179, 8, 0.22); border-color: var(--dc); color: #fef08a; }
-
-  .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-
-  .input, .textarea {
-    width: 100%;
-    padding: 11px 13px;
-    border-radius: 11px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: var(--bg-input);
-    color: #fff;
-    font-size: 13px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .input:focus, .textarea:focus { border-color: #a855f7; }
-  .textarea { min-height: 82px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
-
-  .btn { padding: 10px 15px; border-radius: 11px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.12s, filter 0.2s; }
-  .btn:hover { filter: brightness(1.1); }
-  .btn:active { transform: scale(0.97); }
-  .btn-tg { background: #7c3aed; color: #fff; }
-  .btn-dc { background: #ca8a04; color: #0b0903; }
-  .btn-wa { background: #16a34a; color: #fff; }
-  .btn-admin { background: #0891b2; color: #fff; }
-  .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
-  .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); }
-
-  .item-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .account-item { background: rgba(6, 5, 11, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px; }
-  .account-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-  .account-name { font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; word-break: break-all; }
-
-  .delay-mini { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #c4b5fd; }
-  .delay-mini input { width: 62px; padding: 5px 7px; border-radius: 8px; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(15, 12, 24, 0.95); color: #fff; font-size: 12px; font-weight: 700; text-align: center; outline: none; }
-
-  .chatid-row { margin-bottom: 8px; }
-  .chatid-row .input { padding: 8px 11px; font-size: 12px; font-family: ui-monospace, monospace; }
-
-  .line-counter { font-size: 11px; font-weight: 700; color: #c4b5fd; margin-top: 5px; display: flex; justify-content: space-between; }
-  .line-warn { color: #fca5a5; }
-
-  .options-stack { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 12px; }
-  .check-row { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
-  .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: #a855f7; cursor: pointer; }
-
-  .photo-box { margin-top: 6px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(168, 85, 247, 0.45); }
-  .photo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .file-label { display: inline-block; padding: 8px 13px; border-radius: 10px; background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); color: #f3e8ff; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .file-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
-  .photo-preview { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.4); }
-  .photo-preview img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); }
-  .photo-name { font-size: 12px; color: #e2e8f0; word-break: break-all; flex: 1; }
-
-  .chip-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; font-weight: 600; font-family: ui-monospace, monospace; }
-  .chip button { background: none; border: none; color: #fca5a5; font-weight: 900; cursor: pointer; font-size: 13px; }
-
-  .log-box { margin-top: 12px; background: #030206; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 12px; height: 155px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.55; color: #cbd5e1; }
-  .log-line { margin-bottom: 3px; }
-  .log-time { color: #7c3aed; font-weight: 700; }
-  .log-ok { color: #86efac; }
-  .log-err { color: #fca5a5; }
-
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-  th { color: #67e8f9; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
-
-  .admin-key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .admin-key-box { background: rgba(6, 5, 11, 0.85); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 12px; padding: 12px; }
-  .admin-key-box .field-label { color: #67e8f9; margin-bottom: 8px; }
-
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 200; }
-  .modal-card { width: 100%; max-width: 740px; max-height: 88vh; overflow-y: auto; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
-
-  .mon-plat { background: rgba(6, 5, 11, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-top: 12px; }
-  .mon-plat.tg { border-color: rgba(168, 85, 247, 0.35); }
-  .mon-plat.dc { border-color: rgba(234, 179, 8, 0.35); }
-  .mon-plat.wa { border-color: rgba(34, 197, 94, 0.35); }
-  .mon-plat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .mon-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .mon-toggle { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #94a3b8; cursor: pointer; }
-  .mon-toggle.on { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); color: #86efac; }
-  .mon-bot { background: rgba(15, 12, 24, 0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; margin-top: 8px; }
-  .mon-bot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; margin-bottom: 6px; }
-  .mon-msg-box { width: 100%; min-height: 58px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #05040a; color: #cbd5e1; font-family: ui-monospace, monospace; font-size: 11.5px; resize: vertical; }
-
-  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
-  #toast.danger { background: #450a0a; border-color: #ef4444; color: #fecaca; }
-</style>
-</head>
-<body>
-
-<div id="loginScreen">
-  <div class="nebula-bg"></div>
-  <canvas id="starCanvas"></canvas>
-
-  <div class="login-card" id="loginCard">
-    <div class="banner-box" id="loginBannerBox">
-      <img src="banner.jpg" alt="HASDEDELER TOOL" onerror="this.remove(); document.getElementById('loginBannerSvg').classList.remove('hidden');">
-      <svg id="loginBannerSvg" class="hidden" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="smokeG" cx="50%" cy="45%" r="60%">
-            <stop offset="0%" stop-color="#3a3345" stop-opacity="0.75"/>
-            <stop offset="55%" stop-color="#120e1a" stop-opacity="0.92"/>
-            <stop offset="100%" stop-color="#050408" stop-opacity="1"/>
-          </radialGradient>
-          <linearGradient id="metalG" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="45%" stop-color="#cbd5e1"/>
-            <stop offset="100%" stop-color="#64748b"/>
-          </linearGradient>
-        </defs>
-        <rect width="640" height="360" fill="url(#smokeG)"/>
-        <circle cx="320" cy="180" r="145" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
-        <path d="M238 148 L254 92 L288 122 L320 74 L352 122 L386 92 L402 148 Z" fill="url(#metalG)" stroke="#fff" stroke-width="2"/>
-        <rect x="242" y="150" width="156" height="14" rx="5" fill="url(#metalG)"/>
-        <text x="320" y="232" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="56" letter-spacing="4" font-style="italic">HASDEDELER</text>
-        <text x="320" y="286" text-anchor="middle" fill="url(#metalG)" font-family="Impact, Arial Black, sans-serif" font-size="44" letter-spacing="12" font-style="italic">— TOOL —</text>
-      </svg>
-    </div>
-
-    <label class="login-label" for="licenseKeyInput">Lisans Anahtarı (Key)</label>
-    <input id="licenseKeyInput" class="login-input" type="text" value="" placeholder="Örn: BT-ASSEN939239293" autocomplete="off">
-    <div id="loginError" class="login-error hidden">Lütfen keyi giriniz</div>
-    <button id="loginBtn" class="login-btn" onclick="handleLogin()">Giriş Yap</button>
-  </div>
-</div>
-
-<div id="app" class="hidden">
-  <div class="topbar">
-    <div class="brand-row">
-      <div class="brand-mini">
-        <img src="banner.jpg" alt="HT" onerror="this.remove(); document.getElementById('miniBannerSvg').classList.remove('hidden');">
-        <svg id="miniBannerSvg" class="hidden" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
-          <rect width="120" height="80" fill="#09070f"/>
-          <path d="M35 32 L42 15 L52 24 L60 11 L68 24 L78 15 L85 32 Z" fill="#e2e8f0"/>
-          <text x="60" y="60" text-anchor="middle" fill="#fff" font-family="Arial Black, sans-serif" font-size="22">HT</text>
-        </svg>
-      </div>
-      <div>
-        <div class="brand-title">HASDEDELER TOOL</div>
-        <div class="brand-sub" id="activeKeyLabel">Key: -</div>
-      </div>
-    </div>
-    <button class="logout-btn" onclick="handleLogout()">Çıkış Yap</button>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="tg" onclick="switchTab('tg')">Telegram</button>
-    <button class="tab-btn" data-tab="dc" onclick="switchTab('dc')">Discord</button>
-    <button class="tab-btn" data-tab="wa" onclick="switchTab('wa')">WhatsApp</button>
-    <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')">Key Yönetimi</button>
-  </div>
-
-  <!-- TELEGRAM -->
-  <div id="panel-tg" class="panel active">
-    <div class="card tg-accent">
-      <div class="card-head">
-        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları, Ayrı Süreler & .txt Kuyrukları</div>
-        <span class="badge tg" id="tgCountBadge">0 / 30 Hesap</span>
-      </div>
-      <div class="mode-switch">
-        <button class="mode-btn active" id="tgModeBot" onclick="setTgMode('bot')">Bot Token</button>
-        <button class="mode-btn" id="tgModeUser" onclick="setTgMode('user')">Normal Hesap (Userbot)</button>
-      </div>
-      <div id="tgInputArea">
-        <label class="field-label" id="tgInputLabel" for="tgTokenInput">Bot Token (BotFather)</label>
-        <div style="display:flex; gap:8px;">
-          <input id="tgTokenInput" class="input" type="text" placeholder="Örn: 7123456789:AAH...">
-          <button class="btn btn-tg" onclick="addAccount('tg')">Ekle</button>
-        </div>
-      </div>
-      <div id="tgAccWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="tgAccountList" class="item-list"></div>
-    </div>
-
-    <div class="card tg-accent">
-      <div class="card-head">
-        <div class="card-title" style="color:#e9d5ff;">Hedef Chat ID / Grup ID & Gönderim Ayarları</div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="status-pill" id="tgStatusPill">Hazır</span>
-          <span class="badge tg" id="tgTargetBadge">0 / 10 Hedef</span>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input id="tgTargetInput" class="input" type="text" placeholder="Örn: -1001234567890 veya @grupadi">
-        <button class="btn btn-tg" onclick="addTarget('tg')">Ekle</button>
-      </div>
-      <div id="tgTargetWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="tgTargetList" class="chip-list"></div>
-
-      <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="tgRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="tgLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
-        <label class="check-row"><input type="checkbox" id="tgPhotoToggle" onchange="togglePhotoBox('tg')"> Fotoğraf ekle (Galeriden seç)</label>
-        <div id="tgPhotoBox" class="photo-box hidden">
-          <div class="photo-controls">
-            <label class="file-label" for="tgPhotoInput">Galeriden Fotoğraf Seç</label>
-            <input id="tgPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('tg', this)">
-          </div>
-          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
-          <div id="tgPhotoPreview" class="photo-preview hidden"></div>
-        </div>
-        <label class="check-row"><input type="checkbox" id="tgRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <button class="btn btn-tg" onclick="startBot('tg')">Gönderimi Başlat</button>
-        <button class="btn btn-danger" onclick="stopBot('tg')">Durdur</button>
-      </div>
-      <div id="tgLog" class="log-box"></div>
-    </div>
-  </div>
-
-  <!-- DISCORD -->
-  <div id="panel-dc" class="panel">
-    <div class="card dc-accent">
-      <div class="card-head">
-        <div class="card-title" style="color:#fef08a;">Discord Tokenler, Ayrı Süreler & .txt Kuyrukları</div>
-        <span class="badge dc" id="dcCountBadge">0 / 30 Token</span>
-      </div>
-      <div class="mode-switch">
-        <button class="mode-btn dc-active" id="dcModeBot" onclick="setDcMode('bot')">Bot Token</button>
-        <button class="mode-btn" id="dcModeUser" onclick="setDcMode('user')">Normal Hesap (User Token)</button>
-      </div>
-      <label class="field-label" id="dcInputLabel" for="dcTokenInput">Discord Bot Token</label>
-      <div style="display:flex; gap:8px;">
-        <input id="dcTokenInput" class="input" type="text" placeholder="Token yapıştırınız...">
-        <button class="btn btn-dc" onclick="addAccount('dc')">Ekle</button>
-      </div>
-      <div id="dcAccWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="dcAccountList" class="item-list"></div>
-    </div>
-
-    <div class="card dc-accent">
-      <div class="card-head">
-        <div class="card-title" style="color:#fef08a;">Hedef Kanal ID & Gönderim Ayarları</div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="status-pill" id="dcStatusPill">Hazır</span>
-          <span class="badge dc" id="dcTargetBadge">0 / 10 Kanal</span>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input id="dcTargetInput" class="input" type="text" placeholder="Örn: 123456789012345678">
-        <button class="btn btn-dc" onclick="addTarget('dc')">Ekle</button>
-      </div>
-      <div id="dcTargetWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="dcTargetList" class="chip-list"></div>
-
-      <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="dcRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="dcLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
-        <label class="check-row"><input type="checkbox" id="dcPhotoToggle" onchange="togglePhotoBox('dc')"> Fotoğraf ekle (Galeriden seç)</label>
-        <div id="dcPhotoBox" class="photo-box hidden" style="border-color: rgba(234,179,8,0.45);">
-          <div class="photo-controls">
-            <label class="file-label" style="background:rgba(234,179,8,0.2); border-color:rgba(234,179,8,0.5); color:#fef08a;" for="dcPhotoInput">Galeriden Fotoğraf Seç</label>
-            <input id="dcPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('dc', this)">
-          </div>
-          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
-          <div id="dcPhotoPreview" class="photo-preview hidden"></div>
-        </div>
-        <label class="check-row"><input type="checkbox" id="dcRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <button class="btn btn-dc" onclick="startBot('dc')">Gönderimi Başlat</button>
-        <button class="btn btn-danger" onclick="stopBot('dc')">Durdur</button>
-      </div>
-      <div id="dcLog" class="log-box"></div>
-    </div>
-  </div>
-
-  <!-- WHATSAPP -->
-  <div id="panel-wa" class="panel">
-    <div class="card wa-accent">
-      <div class="card-head">
-        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme, Ayrı Süreler & Hesaplar</div>
-        <span class="badge wa" id="waCountBadge">0 / 30 Hesap</span>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <input id="waTokenInput" class="input" style="flex:1; min-width:190px;" type="text" placeholder="Telefon No (Örn: 905551234567)">
-        <button class="btn btn-wa" onclick="addAccount('wa')">Kod Al & Ekle</button>
-      </div>
-      <div id="waAccWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="waAccountList" class="item-list"></div>
-    </div>
-
-    <div class="card wa-accent">
-      <div class="card-head">
-        <div class="card-title" style="color:#bbf7d0;">Hedef Grup İsmi (JID Kilitlemeli) & Ayarlar</div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="status-pill" id="waStatusPill">Hazır</span>
-          <span class="badge wa" id="waTargetBadge">0 / 10 Grup</span>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input id="waTargetInput" class="input" type="text" placeholder="Grup ismini yazınız (Örn: VIP Sohbet)">
-        <button class="btn btn-wa" onclick="addTarget('wa')">Ekle</button>
-      </div>
-      <div id="waTargetWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
-      <div id="waTargetList" class="chip-list"></div>
-
-      <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="waRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="waLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
-        <label class="check-row"><input type="checkbox" id="waPhotoToggle" onchange="togglePhotoBox('wa')"> Fotoğraf ekle (Galeriden seç)</label>
-        <div id="waPhotoBox" class="photo-box hidden" style="border-color: rgba(34,197,94,0.45);">
-          <div class="photo-controls">
-            <label class="file-label" style="background:rgba(34,197,94,0.2); border-color:rgba(34,197,94,0.5); color:#bbf7d0;" for="waPhotoInput">Galeriden Fotoğraf Seç</label>
-            <input id="waPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('wa', this)">
-          </div>
-          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
-          <div id="waPhotoPreview" class="photo-preview hidden"></div>
-        </div>
-        <label class="check-row"><input type="checkbox" id="waRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <button class="btn btn-wa" onclick="startBot('wa')">Gönderimi Başlat</button>
-        <button class="btn btn-danger" onclick="stopBot('wa')">Durdur</button>
-      </div>
-      <div id="waLog" class="log-box"></div>
-    </div>
-  </div>
-
-  <!-- ADMIN -->
-  <div id="panel-admin" class="panel">
-    <div class="card admin-accent">
-      <div class="card-head">
-        <div class="card-title" style="color:#cffafe;">Lisans Key Yönetimi (Supabase Canlı)</div>
-        <button class="btn btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="loadKeysFromSupabase()">Yenile</button>
-      </div>
-
-      <div class="admin-key-grid">
-        <div class="admin-key-box">
-          <label class="field-label" for="customKeyInput">Normal Kullanıcı Key Ekle</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="customKeyInput" class="input" style="flex:1; min-width:150px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-ASSEN939239293">
-            <button class="btn btn-admin" onclick="createCustomKey(false)">+ Key Ekle</button>
-          </div>
-        </div>
-
-        <div class="admin-key-box" style="border-color: rgba(168, 85, 247, 0.4);">
-          <label class="field-label" style="color:#e9d5ff;" for="customAdminKeyInput">Admin Key Ekle (BT-ADMİN / BR-ADMİN)</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="customAdminKeyInput" class="input" style="flex:1; min-width:150px; font-family:monospace; font-weight:700;" type="text" placeholder="Örn: BT-ADMİNAHMET">
-            <button class="btn btn-tg" onclick="createCustomKey(true)">+ Admin Key</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Key</th><th>Yetki</th><th>Durum</th><th>Cihaz</th><th>İşlem</th></tr></thead>
-          <tbody id="adminTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="monitorModal" class="modal-backdrop hidden">
-  <div class="modal-card">
-    <div class="card-head">
-      <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme</div>
-      <button class="btn btn-ghost" onclick="closeMonitor()">Kapat</button>
-    </div>
-    <div id="monitorBody" style="font-size:13px; color:#e2e8f0; line-height:1.6;"></div>
-  </div>
-</div>
-
-<div id="toast" class="hidden"></div>
-
-<script>
-  const WORKER_URL = 'https://burhan-worker.onrender.com';
-  const SUPABASE_URL = 'https://umbdtlrknqqxcxqmzdjv.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_LAGLD75oxa3zpmUZk-GolA_Ictsn7Ck';
-
-  const MAX_ACCOUNTS = 30;
-  const MAX_TARGETS = 10;
-  const MAX_LINES = 95000;
-  const DEFAULT_DELAY_SEC = 3;
-  const ADMIN_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
-  const RANDOM_EMOJIS = ['🚀', '🔥', '💫', '🏆', '🎁', '🔞', '🔊', '🏴‍☠️'];
-  const PLAT_API = { tg: 'telegram', dc: 'discord', wa: 'whatsapp' };
-
-  function isAdminKey(key) {
-    if (!key) return false;
-    const norm = key.toString().trim().toUpperCase().replace(/İ/g, 'I');
-    return norm === ADMIN_KEY || norm.startsWith('BT-ADMIN') || norm.startsWith('BR-ADMIN');
-  }
-
-  const state = {
-    accessKey: '',
-    tgMode: 'bot',
-    dcMode: 'bot',
-    accounts: { tg: [], dc: [], wa: [] },
-    targets: { tg: [], dc: [], wa: [] },
-    photos: { tg: null, dc: null, wa: null },
-    pollers: { tg: null, dc: null, wa: null },
-    keys: [],
-    monitoredKey: ''
+  const job = {
+    isRunning: false,
+    shouldStop: false,
+    status: 'starting',
+    statusLabel: 'Başlatılıyor',
+    processed: 0,
+    total: 0,
+    successCount: 0,
+    errorCount: 0,
+    countdownLabel: '',
+    alert: null,
+    logs: [],
+    lastKeyCheck: Date.now(),
+    config: {
+      accessKey: key,
+      platform,
+      accounts: normalizedAccounts,
+      targets: normalizedTargets,
+      delaySec: Math.max(1, Number(delaySec) || 2),
+      loop: Boolean(loop),
+      randomSuffix: Boolean(randomSuffix),
+      randomEmoji: Boolean(randomEmoji),
+      randomEmojis: Array.isArray(randomEmojis) && randomEmojis.length > 0 ? randomEmojis : DEFAULT_EMOJIS,
+      imageUrl: imageUrl || '',
+      imageData: imageData || '',
+      imageName: imageName || 'photo.png',
+    },
   };
 
-  function sbHeaders() {
-    return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+  jobs.set(jobKey, job);
+  runJobLoop(job);
+  res.json({ ok: true, status: 'started' });
+});
+
+app.post('/stop', (req, res) => {
+  const { key, platform = 'telegram' } = req.body || {};
+  const job = jobs.get(getJobKey(key, platform));
+  if (job) {
+    job.shouldStop = true;
+    saveActiveJobs();
+    addJobLog(job, 'Kullanıcı tarafından durdurma istendi.', 'info');
   }
+  res.json({ ok: true });
+});
 
-  /* ==================== CİHAZ KİMLİĞİ (DEVICE ID) ==================== */
-  function getDeviceId() {
-    let id = localStorage.getItem('burhan_device_id');
-    if (!id) {
-      id = 'DEV-' + Math.random().toString(36).slice(2, 10).toUpperCase() + Date.now().toString(36).toUpperCase();
-      localStorage.setItem('burhan_device_id', id);
-    }
-    return id;
+app.get('/status', (req, res) => {
+  const key = req.query.key;
+  const platform = req.query.platform || 'telegram';
+  const job = jobs.get(getJobKey(key, platform));
+  if (!job) {
+    return res.json({
+      ok: true,
+      isRunning: false,
+      status: 'idle',
+      statusLabel: 'Hazır',
+      processed: 0,
+      total: 0,
+      logs: [],
+      monitor: null,
+    });
   }
-
-  /* ==================== KALICI HAFIZA (LOCAL STORAGE) ==================== */
-  function storageKey(forKey) {
-    return `burhan_tool_data_${forKey || state.accessKey || 'default'}`;
-  }
-
-  function saveLocalData() {
-    if (!state.accessKey) return;
-    try {
-      const data = {
-        accounts: state.accounts,
-        targets: state.targets,
-        options: {}
-      };
-      ['tg', 'dc', 'wa'].forEach(p => {
-        data.options[p] = {
-          randomTag: document.getElementById(p + 'RandomTag').checked,
-          loop: document.getElementById(p + 'Loop').checked,
-          photoOn: document.getElementById(p + 'PhotoToggle').checked,
-          photoName: state.photos[p] ? state.photos[p].name : '',
-          randomEmoji: document.getElementById(p + 'RandomEmoji').checked
-        };
-      });
-      localStorage.setItem(storageKey(), JSON.stringify(data));
-    } catch {}
-  }
-
-  function loadLocalData() {
-    if (!state.accessKey) return;
-    try {
-      const raw = localStorage.getItem(storageKey());
-      if (!raw) {
-        state.accounts = { tg: [], dc: [], wa: [] };
-        state.targets = { tg: [], dc: [], wa: [] };
-      } else {
-        const data = JSON.parse(raw);
-        if (data.accounts) state.accounts = { tg: data.accounts.tg || [], dc: data.accounts.dc || [], wa: data.accounts.wa || [] };
-        if (data.targets) state.targets = { tg: data.targets.tg || [], dc: data.targets.dc || [], wa: data.targets.wa || [] };
-        if (data.options) {
-          ['tg', 'dc', 'wa'].forEach(p => {
-            if (data.options[p]) {
-              document.getElementById(p + 'RandomTag').checked = Boolean(data.options[p].randomTag);
-              document.getElementById(p + 'Loop').checked = data.options[p].loop !== false;
-              document.getElementById(p + 'RandomEmoji').checked = Boolean(data.options[p].randomEmoji);
-            }
-          });
-        }
-      }
-      ['tg', 'dc', 'wa'].forEach(p => {
-        renderAccounts(p);
-        renderTargets(p);
-      });
-    } catch {}
-  }
-
-  /* ==================== STARS CANVAS ==================== */
-  (function initStars() {
-    const canvas = document.getElementById('starCanvas');
-    const ctx = canvas.getContext('2d');
-    let stars = [];
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      stars = Array.from({ length: 180 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.6 + 0.3,
-        speed: Math.random() * 0.28 + 0.06,
-        alpha: Math.random() * 0.75 + 0.25,
-        color: Math.random() > 0.7 ? '#c4b5fd' : '#ffffff'
-      }));
-    }
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const s of stars) {
-        s.y -= s.speed;
-        if (s.y < -4) { s.y = canvas.height + 4; s.x = Math.random() * canvas.width; }
-        ctx.globalAlpha = s.alpha;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(draw);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-    draw();
-  })();
-
-  let toastTimer = null;
-  function showToast(msg, isDanger = false) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.className = isDanger ? 'danger' : '';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-
-  function addLog(plat, msg, type = 'info') {
-    const box = document.getElementById(plat + 'Log');
-    const now = new Date().toLocaleTimeString('tr-TR', { hour12: false });
-    const cls = type === 'success' ? 'log-ok' : (type === 'error' ? 'log-err' : '');
-    const div = document.createElement('div');
-    div.className = 'log-line';
-    div.innerHTML = `<span class="log-time">[${now}]</span> <span class="${cls}">${escapeHtml(msg)}</span>`;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function renderServerLogs(plat, logs) {
-    const box = document.getElementById(plat + 'Log');
-    if (!Array.isArray(logs) || logs.length === 0) return;
-    box.innerHTML = '';
-    for (const entry of [...logs].reverse()) {
-      const cls = entry.type === 'success' ? 'log-ok' : (entry.type === 'error' ? 'log-err' : '');
-      const div = document.createElement('div');
-      div.className = 'log-line';
-      div.innerHTML = `<span class="log-time">[${escapeHtml(entry.time)}]</span> <span class="${cls}">${escapeHtml(entry.message)}</span>`;
-      box.appendChild(div);
-    }
-    box.scrollTop = box.scrollHeight;
-  }
-
-  /* ==================== LOGIN (CİHAZ KİLİTLİ + OTOMATİK ADMİN) ==================== */
-  const keyInput = document.getElementById('licenseKeyInput');
-  const loginError = document.getElementById('loginError');
-  const loginBtn = document.getElementById('loginBtn');
-  keyInput.addEventListener('input', () => {
-    loginError.classList.add('hidden');
-    loginError.classList.remove('uyanik');
+  res.json({
+    ok: true,
+    isRunning: job.isRunning,
+    status: job.status,
+    statusLabel: job.statusLabel,
+    processed: job.processed,
+    total: job.total,
+    successCount: job.successCount || 0,
+    errorCount: job.errorCount || 0,
+    countdownLabel: job.countdownLabel,
+    alert: job.alert,
+    logs: job.logs,
+    monitor: buildMonitorSnapshot(job.config),
   });
-  keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
-
-  function showLoginErr(msg, isUyanik = false) {
-    loginError.textContent = msg;
-    loginError.classList.toggle('uyanik', isUyanik);
-    loginError.classList.remove('hidden');
-    const card = document.getElementById('loginCard');
-    card.classList.remove('shake');
-    void card.offsetWidth;
-    card.classList.add('shake');
-  }
-
-  async function handleLogin() {
-    const val = keyInput.value.trim().toUpperCase();
-    if (!val) return showLoginErr('Lütfen keyi giriniz');
-
-    loginBtn.disabled = true;
-    loginBtn.textContent = 'Kontrol ediliyor...';
-
-    try {
-      const url = `${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}&select=*`;
-      const res = await fetch(url, { headers: sbHeaders() });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText}`);
-      }
-      const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0) return showLoginErr('Geçersiz lisans anahtarı!');
-      if (rows[0].is_active === false) return showLoginErr('Bu key devre dışı bırakılmış!');
-
-      const isAdmin = isAdminKey(val);
-      const myDeviceId = getDeviceId();
-      const savedDeviceId = rows[0].device_id;
-
-      // Admin hariç tek cihaz kilidi
-      if (!isAdmin) {
-        if (!savedDeviceId) {
-          await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}`, {
-            method: 'PATCH',
-            headers: sbHeaders(),
-            body: JSON.stringify({ device_id: myDeviceId })
-          });
-        } else if (savedDeviceId !== myDeviceId) {
-          return showLoginErr('SENİ GİDİ UYANIK SENİ XD', true);
-        }
-      }
-
-      state.accessKey = val;
-      localStorage.setItem('burhan_last_key', val);
-      document.getElementById('activeKeyLabel').textContent = 'Key: ' + val + (isAdmin ? ' (ADMIN)' : '');
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('app').classList.remove('hidden');
-
-      loadLocalData();
-
-      document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
-      if (isAdmin) await loadKeysFromSupabase();
-      else switchTab('tg');
-
-      ['tg', 'dc', 'wa'].forEach(p => { pollStatus(p); startPolling(p); });
-    } catch (err) {
-      showLoginErr('Bağlantı hatası: ' + err.message);
-    } finally {
-      loginBtn.disabled = false;
-      loginBtn.textContent = 'Giriş Yap';
-    }
-  }
-
-  function handleLogout() {
-    saveLocalData();
-    ['tg', 'dc', 'wa'].forEach(stopPolling);
-    state.accessKey = '';
-    document.getElementById('adminTabBtn').classList.add('hidden');
-    document.getElementById('app').classList.add('hidden');
-    document.getElementById('loginScreen').classList.remove('hidden');
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const lastKey = localStorage.getItem('burhan_last_key');
-    if (lastKey) keyInput.value = lastKey;
-  });
-
-  function switchTab(tab) {
-    if (tab === 'admin' && !isAdminKey(state.accessKey)) return;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.getElementById('panel-' + tab).classList.add('active');
-    if (tab === 'admin') loadKeysFromSupabase();
-  }
-
-  function setTgMode(mode) {
-    state.tgMode = mode;
-    document.getElementById('tgModeBot').classList.toggle('active', mode === 'bot');
-    document.getElementById('tgModeUser').classList.toggle('active', mode === 'user');
-    document.getElementById('tgInputLabel').textContent = mode === 'bot' ? 'Bot Token (BotFather)' : 'String Session (Normal Hesap / Userbot)';
-    document.getElementById('tgTokenInput').placeholder = mode === 'bot' ? 'Örn: 7123456789:AAH...' : 'String Session kodunu yapıştırınız...';
-  }
-
-  function setDcMode(mode) {
-    state.dcMode = mode;
-    document.getElementById('dcModeBot').classList.toggle('dc-active', mode === 'bot');
-    document.getElementById('dcModeUser').classList.toggle('dc-active', mode === 'user');
-    document.getElementById('dcInputLabel').textContent = mode === 'bot' ? 'Discord Bot Token' : 'Discord User Token (Normal Hesap)';
-  }
-
-  function triggerLimitWarn(plat, elId) {
-    const names = { tg: 'TELEGRAM', dc: 'DİSCORD', wa: 'WHATSAPP' };
-    const text = `HOP BİRADER ! ${names[plat]} CAMİASI İLE VS ENMİ VAR ?`;
-    const box = document.getElementById(elId);
-    box.textContent = text;
-    box.classList.remove('hidden');
-    box.classList.remove('shake');
-    void box.offsetWidth;
-    box.classList.add('shake');
-    showToast(text, true);
-  }
-
-  /* ==================== ACCOUNTS (GERÇEK WA EŞLEŞTİRME + ÖZEL CHAT ID) ==================== */
-  async function addAccount(plat) {
-    const input = document.getElementById(plat + 'TokenInput');
-    const val = input.value.trim();
-    if (!val) return showToast('Lütfen bilgi giriniz', true);
-    if (state.accounts[plat].length >= MAX_ACCOUNTS) return triggerLimitWarn(plat, plat + 'AccWarn');
-
-    document.getElementById(plat + 'AccWarn').classList.add('hidden');
-    const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
-
-    if (plat === 'wa') {
-      addLog('wa', `Ubuntu VPS üzerinden gerçek eşleştirme kodu alınıyor (${val})...`);
-      try {
-        const res = await fetch(`${WORKER_URL}/wa/pair`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: val })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          addLog('wa', `Eşleştirme hatası: ${data.error || 'Bilinmeyen hata'}`, 'error');
-          return showToast(data.error || 'Kod alınamadı!', true);
-        }
-        const pairCode = data.alreadyPaired ? 'BAGLI' : data.code;
-        state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, chatId: '', messages: '' });
-        input.value = '';
-        saveLocalData();
-        renderAccounts(plat);
-        if (data.alreadyPaired) {
-          addLog('wa', `${val} zaten WhatsApp'a bağlı!`, 'success');
-          showToast('WhatsApp zaten bağlı!');
-        } else {
-          addLog('wa', `GERÇEK Eşleştirme Kodu (${val}): ${pairCode}`, 'success');
-          showToast(`Kod: ${pairCode} — WhatsApp'ta Bağlı Cihazlar'dan gir!`);
-        }
-      } catch (err) {
-        addLog('wa', `Bağlantı hatası: ${err.message}`, 'error');
-        showToast('Ubuntu VPS sunucusuna ulaşılamadı!', true);
-      }
-      return;
-    }
-
-    state.accounts[plat].push({ value: val, mode, pairCode: null, delaySec: DEFAULT_DELAY_SEC, chatId: '', messages: '' });
-    input.value = '';
-    saveLocalData();
-    renderAccounts(plat);
-    addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()} - ${DEFAULT_DELAY_SEC} sn).`);
-  }
-
-  function removeAccount(plat, idx) {
-    state.accounts[plat].splice(idx, 1);
-    document.getElementById(plat + 'AccWarn').classList.add('hidden');
-    saveLocalData();
-    renderAccounts(plat);
-  }
-
-  function updateDelay(plat, idx, val) {
-    state.accounts[plat][idx].delaySec = Math.max(1, Number(val) || 1);
-    saveLocalData();
-  }
-
-  function updateChatId(plat, idx, val) {
-    state.accounts[plat][idx].chatId = val;
-    saveLocalData();
-  }
-
-  function updateMessages(plat, idx, text) {
-    const lines = text.split('\n');
-    if (lines.length > MAX_LINES) {
-      text = lines.slice(0, MAX_LINES).join('\n');
-      showToast('Maksimum 95.000 satır sınırı!', true);
-    }
-    state.accounts[plat][idx].messages = text;
-    saveLocalData();
-    const count = text.trim() === '' ? 0 : text.split('\n').filter(l => l.trim() !== '').length;
-    const counter = document.getElementById(`${plat}-line-${idx}`);
-    if (counter) {
-      counter.textContent = `${count.toLocaleString('tr-TR')} / 95.000 satır`;
-      counter.classList.toggle('line-warn', count >= MAX_LINES);
-    }
-  }
-
-  function maskToken(t) {
-    if (t.length <= 10) return '••••••';
-    return t.slice(0, 6) + '••••' + t.slice(-4);
-  }
-
-  function renderAccounts(plat) {
-    const list = document.getElementById(plat + 'AccountList');
-    const badge = document.getElementById(plat + 'CountBadge');
-    const labelWord = plat === 'dc' ? 'Token' : 'Hesap';
-    badge.textContent = `${state.accounts[plat].length} / ${MAX_ACCOUNTS} ${labelWord}`;
-    list.innerHTML = '';
-
-    const chatPh = plat === 'dc' ? 'Bu tokene özel Kanal ID (isteğe bağlı)...' : (plat === 'wa' ? 'Bu hesaba özel Grup İsmi / JID (isteğe bağlı)...' : 'Bu tokene özel Chat ID (Örn: -1001234567890)...');
-
-    state.accounts[plat].forEach((acc, idx) => {
-      const count = (acc.messages || '').trim() === '' ? 0 : acc.messages.split('\n').filter(l => l.trim() !== '').length;
-      const div = document.createElement('div');
-      div.className = 'account-item';
-      const tag = acc.mode === 'user' ? '[USERBOT]' : (acc.mode === 'bot' ? '[BOT]' : `[KOD: ${acc.pairCode}]`);
-      div.innerHTML = `
-        <div class="account-top">
-          <div class="account-name">${idx + 1}. ${escapeHtml(maskToken(acc.value))} <span style="color:#a78bfa;">${tag}</span></div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label class="delay-mini">Süre (sn): <input type="number" min="1" value="${acc.delaySec}" oninput="updateDelay('${plat}', ${idx}, this.value)"></label>
-            <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
-          </div>
-        </div>
-        <div class="chatid-row">
-          <input class="input" type="text" value="${escapeHtml(acc.chatId || '')}" placeholder="${chatPh}" oninput="updateChatId('${plat}', ${idx}, this.value)">
-        </div>
-        <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages || '')}</textarea>
-        <div class="line-counter">
-          <span>Ayrı .txt kuyruğu</span>
-          <span id="${plat}-line-${idx}">${count.toLocaleString('tr-TR')} / 95.000 satır</span>
-        </div>
-      `;
-      list.appendChild(div);
-    });
-  }
-
-  /* ==================== TARGETS ==================== */
-  function addTarget(plat) {
-    const input = document.getElementById(plat + 'TargetInput');
-    const val = input.value.trim();
-    if (!val) return showToast('Lütfen hedef giriniz', true);
-    if (state.targets[plat].length >= MAX_TARGETS) return triggerLimitWarn(plat, plat + 'TargetWarn');
-
-    document.getElementById(plat + 'TargetWarn').classList.add('hidden');
-    state.targets[plat].push(val);
-    input.value = '';
-    saveLocalData();
-    renderTargets(plat);
-    if (plat === 'wa') addLog('wa', `Hedef grup eklendi: "${val}"`);
-  }
-
-  function removeTarget(plat, idx) {
-    state.targets[plat].splice(idx, 1);
-    document.getElementById(plat + 'TargetWarn').classList.add('hidden');
-    saveLocalData();
-    renderTargets(plat);
-  }
-
-  function renderTargets(plat) {
-    const list = document.getElementById(plat + 'TargetList');
-    const badge = document.getElementById(plat + 'TargetBadge');
-    const word = plat === 'wa' ? 'Grup' : (plat === 'dc' ? 'Kanal' : 'Hedef');
-    badge.textContent = `${state.targets[plat].length} / ${MAX_TARGETS} ${word}`;
-    list.innerHTML = '';
-    state.targets[plat].forEach((t, idx) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.innerHTML = `${escapeHtml(t)} <button onclick="removeTarget('${plat}', ${idx})">×</button>`;
-      list.appendChild(chip);
-    });
-  }
-
-  function togglePhotoBox(plat) {
-    const checked = document.getElementById(plat + 'PhotoToggle').checked;
-    document.getElementById(plat + 'PhotoBox').classList.toggle('hidden', !checked);
-    saveLocalData();
-  }
-
-  function handlePhotoSelect(plat, input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      const dataUrl = e.target.result;
-      state.photos[plat] = { name: file.name, dataUrl };
-      const prev = document.getElementById(plat + 'PhotoPreview');
-      prev.innerHTML = `
-        <img src="${dataUrl}" alt="önizleme">
-        <div class="photo-name">${escapeHtml(file.name)}</div>
-        <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removePhoto('${plat}')">Kaldır</button>
-      `;
-      prev.classList.remove('hidden');
-      saveLocalData();
-      addLog(plat, `Fotoğraf yüklendi: ${file.name}`);
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function removePhoto(plat) {
-    state.photos[plat] = null;
-    document.getElementById(plat + 'PhotoInput').value = '';
-    const prev = document.getElementById(plat + 'PhotoPreview');
-    prev.innerHTML = '';
-    prev.classList.add('hidden');
-    saveLocalData();
-  }
-
-  function startPolling(plat) {
-    stopPolling(plat);
-    state.pollers[plat] = setInterval(() => pollStatus(plat), 2500);
-  }
-
-  function stopPolling(plat) {
-    if (state.pollers[plat]) { clearInterval(state.pollers[plat]); state.pollers[plat] = null; }
-  }
-
-  async function pollStatus(plat) {
-    if (!state.accessKey) return;
-    try {
-      const res = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(state.accessKey)}&platform=${PLAT_API[plat]}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const pill = document.getElementById(plat + 'StatusPill');
-      if (pill) {
-        const label = data.countdownLabel ? `${data.statusLabel} (${data.countdownLabel})` : (data.statusLabel || 'Hazır');
-        pill.textContent = label;
-        pill.classList.toggle('running', Boolean(data.isRunning));
-      }
-      if (Array.isArray(data.logs) && data.logs.length > 0) renderServerLogs(plat, data.logs);
-      if (data.alert && data.alert.message) showToast(data.alert.message, true);
-    } catch {}
-  }
-
-  async function startBot(plat) {
-    if (state.accounts[plat].length === 0) return showToast('Önce en az 1 hesap/token ekleyin!', true);
-    const hasIndividualChatId = state.accounts[plat].some(a => (a.chatId || '').trim() !== '');
-    if (state.targets[plat].length === 0 && !hasIndividualChatId) {
-      return showToast('Önce en az 1 hedef veya hesaba özel Chat ID ekleyin!', true);
-    }
-
-    const loop = document.getElementById(plat + 'Loop').checked;
-    const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
-    const randomEmoji = document.getElementById(plat + 'RandomEmoji').checked;
-    const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
-
-    const payloadAccounts = state.accounts[plat].map(acc => ({
-      token: acc.value.trim(),
-      mode: acc.mode,
-      chatId: (acc.chatId || '').trim(),
-      delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
-      messages: (acc.messages || '').split('\n').map(s => s.trim()).filter(Boolean)
-    }));
-
-    if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
-
-    saveLocalData();
-    addLog(plat, 'Ubuntu VPS sunucusuna bağlanılıyor...');
-
-    try {
-      const res = await fetch(`${WORKER_URL}/start`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          key: state.accessKey,
-          platform: PLAT_API[plat],
-          accounts: payloadAccounts,
-          targets: state.targets[plat],
-          delaySec: DEFAULT_DELAY_SEC,
-          loop,
-          randomSuffix,
-          randomEmoji,
-          randomEmojis: RANDOM_EMOJIS,
-          imageData: photoOn ? state.photos[plat].dataUrl : '',
-          imageName: photoOn ? state.photos[plat].name : ''
-        })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        addLog(plat, `Başlatma hatası: ${data.error || 'Bilinmeyen hata'}`, 'error');
-        return showToast(data.error || 'Sunucu hatası', true);
-      }
-      showToast('7/24 Gönderim başlatıldı!');
-      pollStatus(plat);
-      startPolling(plat);
-    } catch (err) {
-      addLog(plat, `Bağlantı hatası: ${err.message}`, 'error');
-      showToast('Ubuntu VPS sunucusuna ulaşılamadı!', true);
-    }
-  }
-
-  async function stopBot(plat) {
-    try {
-      await fetch(`${WORKER_URL}/stop`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: state.accessKey, platform: PLAT_API[plat] })
-      });
-      showToast('Durdurma komutu gönderildi');
-      pollStatus(plat);
-    } catch (err) {
-      addLog(plat, `Durdurma hatası: ${err.message}`, 'error');
-    }
-  }
-
-  /* ==================== ADMIN (CİHAZ KİLİDİ + ADMIN KEY + DETAYLI İZLE) ==================== */
-  async function loadKeysFromSupabase() {
-    if (!isAdminKey(state.accessKey)) return;
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?select=*&order=created_at.desc`, { headers: sbHeaders() });
-      if (!res.ok) throw new Error('Key listesi alınamadı');
-      state.keys = await res.json();
-      renderAdminTable();
-    } catch (err) { showToast(err.message, true); }
-  }
-
-  function renderAdminTable() {
-    const tbody = document.getElementById('adminTableBody');
-    tbody.innerHTML = '';
-    if (state.keys.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Henüz key yok</td></tr>`;
-      return;
-    }
-    state.keys.forEach((k, idx) => {
-      const devLabel = k.device_id ? 'Kilitli' : 'Boş';
-      const adm = isAdminKey(k.key_code);
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="font-family:monospace; font-weight:700;">${escapeHtml(k.key_code)}</td>
-        <td><span class="badge ${adm ? 'tg' : 'admin'}">${adm ? 'ADMIN' : 'Kullanıcı'}</span></td>
-        <td><span class="badge admin">${k.is_active ? 'Aktif' : 'Pasif'}</span></td>
-        <td style="font-size:11px; color:${k.device_id ? '#86efac' : '#94a3b8'};">${devLabel}</td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-admin" style="padding:5px 9px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
-          ${k.device_id ? `<button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="resetDeviceLock('${escapeHtml(k.key_code)}')">Kilidi Aç</button>` : ''}
-          <button class="btn btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  async function resetDeviceLock(keyCode) {
-    if (!isAdminKey(state.accessKey)) return;
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
-        method: 'PATCH',
-        headers: sbHeaders(),
-        body: JSON.stringify({ device_id: null })
-      });
-      if (!res.ok) throw new Error('Cihaz kilidi sıfırlanamadı');
-      showToast(`${keyCode} cihaz kilidi açıldı!`);
-      await loadKeysFromSupabase();
-    } catch (err) { showToast(err.message, true); }
-  }
-
-  async function createCustomKey(asAdmin = false) {
-    if (!isAdminKey(state.accessKey)) return;
-    const inputId = asAdmin ? 'customAdminKeyInput' : 'customKeyInput';
-    const input = document.getElementById(inputId);
-    let val = input.value.trim().toUpperCase();
-    if (!val) return showToast(asAdmin ? 'Lütfen bir admin key yazınız (Örn: BT-ADMİNAHMET)' : 'Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
-    if (asAdmin && !isAdminKey(val)) {
-      val = 'BT-ADMİN' + val.replace(/^(BT-|BR-)/i, '');
-    }
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys`, {
-        method: 'POST',
-        headers: { ...sbHeaders(), 'Prefer': 'return=representation' },
-        body: JSON.stringify({ key_code: val, is_active: true })
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        return showToast(err.message || 'Key eklenemedi (zaten var olabilir)', true);
-      }
-      input.value = '';
-      showToast(asAdmin ? `Admin key eklendi: ${val}` : `Supabase'e kalıcı key eklendi: ${val}`);
-      await loadKeysFromSupabase();
-    } catch (err) { showToast('Bağlantı hatası: ' + err.message, true); }
-  }
-
-  async function deleteKey(keyCode) {
-    if (!isAdminKey(state.accessKey)) return;
-    if (keyCode === ADMIN_KEY) return showToast('Ana admin keyi silinemez!', true);
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
-        method: 'DELETE',
-        headers: sbHeaders()
-      });
-      if (!res.ok) throw new Error('Key silinemedi');
-      showToast(`Key silindi: ${keyCode}`, true);
-      await loadKeysFromSupabase();
-    } catch (err) { showToast(err.message, true); }
-  }
-
-  async function openMonitor(idx) {
-    const k = state.keys[idx];
-    if (!k) return;
-    state.monitoredKey = k.key_code;
-    document.getElementById('monitorTitle').textContent = `Canlı İzleme — ${k.key_code}`;
-    document.getElementById('monitorModal').classList.remove('hidden');
-
-    const body = document.getElementById('monitorBody');
-    body.innerHTML = `<div style="color:#94a3b8;">Kullanıcı verileri yükleniyor...</div>`;
-
-    const savedRaw = localStorage.getItem(storageKey(k.key_code));
-    const saved = savedRaw ? JSON.parse(savedRaw) : { accounts: { tg: [], dc: [], wa: [] }, targets: { tg: [], dc: [], wa: [] }, options: {} };
-    if (k.key_code === state.accessKey) {
-      saved.accounts = state.accounts;
-      saved.targets = state.targets;
-    }
-
-    const statuses = { tg: {}, dc: {}, wa: {} };
-    await Promise.all(['tg', 'dc', 'wa'].map(async (p) => {
-      try {
-        const res = await fetch(`${WORKER_URL}/status?key=${encodeURIComponent(k.key_code)}&platform=${PLAT_API[p]}`);
-        if (res.ok) statuses[p] = await res.json();
-      } catch {}
-    }));
-
-    const platMeta = {
-      tg: { name: 'Telegram', color: '#e9d5ff' },
-      dc: { name: 'Discord', color: '#fef08a' },
-      wa: { name: 'WhatsApp', color: '#bbf7d0' }
-    };
-
-    let html = `
-      <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:12.5px; margin-bottom:8px;">
-        <div><b>Durum:</b> ${k.is_active ? 'Aktif' : 'Pasif'}</div>
-        <div><b>Yetki:</b> ${isAdminKey(k.key_code) ? 'ADMIN' : 'Kullanıcı'}</div>
-        <div><b>Cihaz Kilidi:</b> ${k.device_id ? escapeHtml(k.device_id) : 'Henüz bağlanmadı'}</div>
-      </div>
-      <div style="color:#94a3b8; font-size:11.5px; margin-bottom:6px;">🔒 Güvenlik: Tüm token ve oturum kodları gizlidir; Chat ID, mesajlar, süre ve tüm ayarlar aşağıdadır.</div>
-    `;
-
-    ['tg', 'dc', 'wa'].forEach(p => {
-      const accs = (saved.accounts && saved.accounts[p]) ? saved.accounts[p] : [];
-      const tgts = (saved.targets && saved.targets[p]) ? saved.targets[p] : [];
-      const opt = (saved.options && saved.options[p]) ? saved.options[p] : { loop: true, randomTag: false, photoOn: false, randomEmoji: false };
-      const st = statuses[p] || {};
-      const running = Boolean(st.isRunning);
-      const stLabel = st.countdownLabel ? `${st.statusLabel} (${st.countdownLabel})` : (st.statusLabel || (running ? 'Çalışıyor' : 'Durduruldu'));
-
-      html += `
-        <div class="mon-plat ${p}">
-          <div class="mon-plat-head">
-            <div style="font-weight:800; color:${platMeta[p].color};">${platMeta[p].name} — ${accs.length} Hesap / ${tgts.length} Ortak Hedef</div>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="status-pill ${running ? 'running' : ''}">${escapeHtml(stLabel)}</span>
-              <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="monitorStop('${escapeHtml(k.key_code)}', '${p}')">Durdur</button>
-            </div>
-          </div>
-
-          <div class="mon-toggles">
-            <span class="mon-toggle ${opt.loop !== false ? 'on' : ''}">Döngü: ${opt.loop !== false ? 'AÇIK' : 'KAPALI'}</span>
-            <span class="mon-toggle ${opt.randomTag ? 'on' : ''}">Etiket (#): ${opt.randomTag ? 'AÇIK' : 'KAPALI'}</span>
-            <span class="mon-toggle ${opt.photoOn ? 'on' : ''}">Görsel: ${opt.photoOn ? ('AÇIK' + (opt.photoName ? ' (' + escapeHtml(opt.photoName) + ')' : '')) : 'KAPALI'}</span>
-            <span class="mon-toggle ${opt.randomEmoji ? 'on' : ''}">Emoji: ${opt.randomEmoji ? 'AÇIK' : 'KAPALI'}</span>
-          </div>
-
-          ${tgts.length ? `<div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;"><b>Ortak Hedefler:</b> ${tgts.map(escapeHtml).join(', ')}</div>` : ''}
-      `;
-
-      if (accs.length === 0) {
-        html += `<div style="font-size:12px; color:#64748b;">Bu platformda ekli bot/hesap yok.</div>`;
-      } else {
-        accs.forEach((acc, i) => {
-          const lineCount = (acc.messages || '').trim() === '' ? 0 : acc.messages.split('\n').filter(l => l.trim() !== '').length;
-          const modeTag = acc.mode === 'user' ? 'USERBOT' : (acc.mode === 'bot' ? 'BOT' : 'WA');
-          html += `
-            <div class="mon-bot">
-              <div class="mon-bot-row">
-                <div><b>#${i + 1} [${modeTag}]</b> <span style="color:#94a3b8;">🔒 Token Gizli</span></div>
-                <div style="color:#c4b5fd;"><b>Süre:</b> ${acc.delaySec || DEFAULT_DELAY_SEC} sn &nbsp;|&nbsp; <b>${lineCount}</b> satır</div>
-              </div>
-              <div style="font-size:11.5px; color:#e2e8f0; margin-bottom:6px;"><b>Özel Chat ID:</b> ${acc.chatId ? escapeHtml(acc.chatId) : '<span style="color:#64748b;">Ortak hedef kullanılıyor</span>'}</div>
-              <textarea class="mon-msg-box" readonly>${escapeHtml(acc.messages || '(Mesaj girilmemiş)')}</textarea>
-            </div>
-          `;
-        });
-      }
-
-      html += `</div>`;
-    });
-
-    body.innerHTML = html;
-  }
-
-  async function monitorStop(keyCode, plat) {
-    try {
-      await fetch(`${WORKER_URL}/stop`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: keyCode, platform: PLAT_API[plat] })
-      });
-      showToast(`${keyCode} (${plat.toUpperCase()}) durdurma komutu gönderildi`);
-    } catch (err) {
-      showToast('Durdurma hatası: ' + err.message, true);
-    }
-  }
-
-  function closeMonitor() {
-    document.getElementById('monitorModal').classList.add('hidden');
-  }
-</script>
-</body>
-</html>
+});
+
+app.listen(PORT, () => {
+  console.log(`HASDEDELER TOOL worker ${PORT} portunda çalışıyor.`);
+  restoreActiveJobs();
+  setInterval(() => {
+    fetch(`${RENDER_URL}/ping`).catch(() => {});
+  }, 10 * 60 * 1000);
+});
