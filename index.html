@@ -880,8 +880,8 @@
     showToast(text, true);
   }
 
-  /* ==================== ACCOUNTS ==================== */
-  function addAccount(plat) {
+  /* ==================== ACCOUNTS (GERÇEK WA EŞLEŞTİRME DAHİL) ==================== */
+  async function addAccount(plat) {
     const input = document.getElementById(plat + 'TokenInput');
     const val = input.value.trim();
     if (!val) return showToast('Lütfen bilgi giriniz', true);
@@ -889,23 +889,44 @@
 
     document.getElementById(plat + 'AccWarn').classList.add('hidden');
     const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
-    const pairCode = plat === 'wa' ? generatePairCode() : null;
-    state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, messages: '' });
+
+    if (plat === 'wa') {
+      addLog('wa', `Ubuntu VPS üzerinden gerçek eşleştirme kodu alınıyor (${val})...`);
+      try {
+        const res = await fetch(`${WORKER_URL}/wa/pair`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: val })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          addLog('wa', `Eşleştirme hatası: ${data.error || 'Bilinmeyen hata'}`, 'error');
+          return showToast(data.error || 'Kod alınamadı!', true);
+        }
+        const pairCode = data.alreadyPaired ? 'BAGLI' : data.code;
+        state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, messages: '' });
+        input.value = '';
+        saveLocalData();
+        renderAccounts(plat);
+        if (data.alreadyPaired) {
+          addLog('wa', `${val} zaten WhatsApp'a bağlı!`, 'success');
+          showToast('WhatsApp zaten bağlı!');
+        } else {
+          addLog('wa', `GERÇEK Eşleştirme Kodu (${val}): ${pairCode}`, 'success');
+          showToast(`Kod: ${pairCode} — WhatsApp'ta Bağlı Cihazlar'dan gir!`);
+        }
+      } catch (err) {
+        addLog('wa', `Bağlantı hatası: ${err.message}`, 'error');
+        showToast('Ubuntu VPS sunucusuna ulaşılamadı!', true);
+      }
+      return;
+    }
+
+    state.accounts[plat].push({ value: val, mode, pairCode: null, delaySec: DEFAULT_DELAY_SEC, messages: '' });
     input.value = '';
     saveLocalData();
     renderAccounts(plat);
-    if (plat === 'wa') addLog('wa', `Eşleştirme kodu üretildi (${val}): ${pairCode}`);
-    else addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()} - ${DEFAULT_DELAY_SEC} sn).`);
-  }
-
-  function generatePairCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 8; i++) {
-      if (i === 4) code += '-';
-      code += chars[Math.floor(Math.random() * chars.length)];
-    }
-    return code;
+    addLog(plat, `Hesap/Token eklendi (${mode.toUpperCase()} - ${DEFAULT_DELAY_SEC} sn).`);
   }
 
   function removeAccount(plat, idx) {
@@ -983,7 +1004,7 @@
     input.value = '';
     saveLocalData();
     renderTargets(plat);
-    if (plat === 'wa') addLog('wa', `Grup JID kilitlendi: "${val}" -> ${Math.floor(120363000000000 + Math.random()*99999999)}@g.us`);
+    if (plat === 'wa') addLog('wa', `Hedef grup eklendi: "${val}"`);
   }
 
   function removeTarget(plat, idx) {
@@ -1078,14 +1099,7 @@
       token: acc.value.trim(),
       mode: acc.mode,
       delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
-      messages: acc.messages
-        .split('\n')
-        .map(s => s.trim())
-        .filter(Boolean)
-        .map(line => randomEmoji
-          ? `${line} ${RANDOM_EMOJIS[Math.floor(Math.random() * RANDOM_EMOJIS.length)]}`
-          : line
-        )
+      messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
     }));
 
     if (payloadAccounts.every(a => a.messages.length === 0)) return showToast('En az 1 hesaba mesaj satırı giriniz!', true);
