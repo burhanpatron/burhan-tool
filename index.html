@@ -258,6 +258,20 @@
     color: #bbf7d0;
   }
 
+  .red-alert-banner {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1.5px solid #ef4444;
+    color: #ff4d4d;
+    font-size: 13px;
+    font-weight: 800;
+    margin: 10px 0 12px;
+    text-align: center;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 8px rgba(239, 68, 68, 0.35);
+  }
+
   .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #fff; }
   .badge.tg { background: var(--tg-bg); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4); }
   .badge.dc { background: var(--dc-bg); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
@@ -435,6 +449,7 @@
         </div>
       </div>
       <div id="tgAccWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
+      <div class="red-alert-banner">TXT HAVUZU VE CHAT İD TOKENİN İÇİNDE</div>
       <div id="tgAccountList" class="item-list"></div>
     </div>
 
@@ -485,6 +500,7 @@
         <button class="btn btn-dc" onclick="addAccount('dc')">Ekle</button>
       </div>
       <div id="dcAccWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
+      <div class="red-alert-banner">TXT HAVUZU VE CHAT İD TOKENİN İÇİNDE</div>
       <div id="dcAccountList" class="item-list"></div>
     </div>
 
@@ -530,6 +546,7 @@
         <button class="btn btn-wa" onclick="addAccount('wa')">Kod Al & Ekle</button>
       </div>
       <div id="waAccWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
+      <div class="red-alert-banner">TXT HAVUZU VE CHAT İD TOKENİN İÇİNDE</div>
       <div id="waAccountList" class="item-list"></div>
     </div>
 
