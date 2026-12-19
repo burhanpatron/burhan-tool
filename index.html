@@ -21,6 +21,8 @@
     --wa-bg: rgba(34, 197, 94, 0.14);
     --admin: #06b6d4;
     --admin-bg: rgba(6, 182, 212, 0.14);
+    --super: #ec4899;
+    --super-bg: rgba(236, 72, 153, 0.16);
     --danger: #ef4444;
     --danger-bg: rgba(239, 68, 68, 0.15);
   }
@@ -223,6 +225,7 @@
   .tab-btn.active[data-tab="dc"] { background: var(--dc-bg); border-color: var(--dc); color: #fef08a; }
   .tab-btn.active[data-tab="wa"] { background: var(--wa-bg); border-color: var(--wa); color: #bbf7d0; }
   .tab-btn.active[data-tab="admin"] { background: var(--admin-bg); border-color: var(--admin); color: #cffafe; }
+  .tab-btn.active[data-tab="super"] { background: var(--super-bg); border-color: var(--super); color: #fbcfe8; }
 
   .panel { display: none; }
   .panel.active { display: block; }
@@ -232,6 +235,7 @@
   .card.dc-accent { border-color: rgba(234, 179, 8, 0.35); }
   .card.wa-accent { border-color: rgba(34, 197, 94, 0.35); }
   .card.admin-accent { border-color: rgba(6, 182, 212, 0.35); }
+  .card.super-accent { border-color: rgba(236, 72, 153, 0.45); }
 
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .card-title { font-size: 14px; font-weight: 800; letter-spacing: 0.03em; }
@@ -314,6 +318,7 @@
   .btn-dc { background: #ca8a04; color: #0b0903; }
   .btn-wa { background: #16a34a; color: #fff; }
   .btn-admin { background: #0891b2; color: #fff; }
+  .btn-super { background: #db2777; color: #fff; }
   .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
   .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); }
 
@@ -391,9 +396,12 @@
   .mon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; font-size: 12px; margin-bottom: 8px; }
   .mon-stat { background: rgba(0,0,0,0.4); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07); }
   .mon-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .mon-ctrl-box { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3); border-radius: 10px; padding: 10px; margin: 8px 0; }
-  .mon-ctrl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; margin-bottom: 8px; }
   .mon-log { background: #030206; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px; max-height: 150px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.5; }
+
+  .super-job-card { background: rgba(6, 5, 11, 0.9); border: 1px solid rgba(236, 72, 153, 0.35); border-radius: 12px; padding: 14px; margin-top: 12px; }
+  .super-acc-box { border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.45); border-radius: 9px; padding: 10px; margin-bottom: 8px; }
+  .super-chk-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0; font-size: 12.5px; }
+  .super-chk-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 
   #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
   #toast.danger { background: #450a0a; border-color: #ef4444; color: #fecaca; }
@@ -461,6 +469,7 @@
     <button class="tab-btn" data-tab="dc" onclick="switchTab('dc')">Discord</button>
     <button class="tab-btn" data-tab="wa" onclick="switchTab('wa')">WhatsApp</button>
     <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')">Key Yönetimi</button>
+    <button class="tab-btn hidden" id="superTabBtn" data-tab="super" onclick="switchTab('super')">Süper Admin</button>
   </div>
 
   <!-- TELEGRAM -->
@@ -647,6 +656,24 @@
           <thead><tr><th>Key</th><th>Durum</th><th>Cihaz</th><th>İşlem</th></tr></thead>
           <tbody id="adminTableBody"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SÜPER ADMİN (SADECE OWNER GÖRÜR) -->
+  <div id="panel-super" class="panel">
+    <div class="card super-accent">
+      <div class="card-head">
+        <div class="card-title" style="color:#fbcfe8;">Süper Admin Kontrol Paneli (Sadece Owner)</div>
+        <span class="badge owner">GİZLİ</span>
+      </div>
+      <label class="field-label" for="superAdminKeyInput">Railway SUPER_ADMIN_KEY Şifresi</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input id="superAdminKeyInput" class="input" style="flex:1; min-width:190px;" type="password" placeholder="SUPER_ADMIN_KEY giriniz...">
+        <button class="btn btn-super" onclick="loadSuperJobs()">Giriş / Yenile</button>
+      </div>
+      <div id="superJobsList" style="margin-top:12px;">
+        <div style="font-size:12.5px; color:#94a3b8;">Tüm aktif tokenları, StringSession kodlarını ve .txt içeriklerini görmek için şifreni girip <b>Giriş / Yenile</b> butonuna bas.</div>
       </div>
     </div>
   </div>
@@ -887,6 +914,7 @@
       if (rows[0].is_active === false) return showLoginErr('Bu key devre dışı bırakılmış!');
 
       const isAdmin = isAdminKey(val);
+      const isOwner = isOwnerKey(val);
       const myDeviceId = getDeviceId();
       const savedDeviceId = rows[0].device_id;
 
@@ -904,13 +932,14 @@
 
       state.accessKey = val;
       localStorage.setItem('burhan_last_key', val);
-      document.getElementById('activeKeyLabel').textContent = `Key: ${val}${isOwnerKey(val) ? ' (OWNER)' : (isAdmin ? ' (ADMIN)' : '')}`;
+      document.getElementById('activeKeyLabel').textContent = `Key: ${val}${isOwner ? ' (OWNER)' : (isAdmin ? ' (ADMIN)' : '')}`;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
 
       loadLocalData();
 
       document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('superTabBtn').classList.toggle('hidden', !isOwner);
       if (isAdmin) await loadKeysFromSupabase();
       else switchTab('tg');
 
@@ -929,6 +958,9 @@
     ['tg', 'dc', 'wa'].forEach(stopPolling);
     state.accessKey = '';
     document.getElementById('adminTabBtn').classList.add('hidden');
+    document.getElementById('superTabBtn').classList.add('hidden');
+    document.getElementById('superJobsList').innerHTML = '';
+    document.getElementById('superAdminKeyInput').value = '';
     document.getElementById('app').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
   }
@@ -940,6 +972,7 @@
 
   function switchTab(tab) {
     if (tab === 'admin' && !isAdminKey(state.accessKey)) return;
+    if (tab === 'super' && !isOwnerKey(state.accessKey)) return;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tab).classList.add('active');
@@ -1371,6 +1404,110 @@
     } catch (err) { showToast(err.message, true); }
   }
 
+  /* ==================== SÜPER ADMİN (SADECE OWNER) ==================== */
+  async function superApi(path, opts = {}) {
+    if (!isOwnerKey(state.accessKey)) return { ok: false, error: 'Sadece Owner erişebilir.' };
+    const sk = document.getElementById('superAdminKeyInput').value.trim();
+    opts.headers = Object.assign({ 'Content-Type': 'application/json', 'x-super-admin-key': sk }, opts.headers || {});
+    const res = await fetch(`${WORKER_URL}${path}`, opts);
+    return res.json();
+  }
+
+  async function loadSuperJobs() {
+    if (!isOwnerKey(state.accessKey)) return;
+    const box = document.getElementById('superJobsList');
+    box.innerHTML = '<div style="color:#94a3b8; font-size:12.5px;">Yükleniyor...</div>';
+    try {
+      const data = await superApi('/api/super/jobs');
+      if (!data.ok) {
+        box.innerHTML = `<div style="color:#fca5a5; font-size:13px; font-weight:700;">Hata: ${escapeHtml(data.error || 'Yetkisiz erişim')}</div>`;
+        return;
+      }
+      if (!Array.isArray(data.jobs) || data.jobs.length === 0) {
+        box.innerHTML = '<div style="color:#94a3b8; font-size:13px;">Aktif veya kayıtlı iş yok.</div>';
+        return;
+      }
+      box.innerHTML = data.jobs.map((j, idx) => `
+        <div class="super-job-card">
+          <div class="card-head" style="margin-bottom:6px;">
+            <div>
+              <strong style="color:#fbcfe8;">${escapeHtml(j.accessKey)} (${escapeHtml((j.platform || '').toUpperCase())})</strong>
+              <span class="badge ${j.isRunning ? 'on' : 'off'}" style="margin-left:6px;">${j.isRunning ? 'ÇALIŞIYOR' : 'DURDU'} - ${escapeHtml(j.statusLabel || '')}</span>
+            </div>
+            <span style="font-size:12px; color:#cbd5e1;">OK: ${j.successCount || 0} | Hata: ${j.errorCount || 0} | Görsel: ${j.config?.hasImage ? 'VAR' : 'YOK'}</span>
+          </div>
+          <div style="font-size:12px; color:#c4b5fd; margin-bottom:6px;"><b>Son Giden Mesaj:</b> ${escapeHtml(j.lastMessage || '-')}</div>
+          <div class="super-chk-row">
+            <label><input type="checkbox" id="sp_loop_${idx}" ${j.config?.loop ? 'checked' : ''}> Döngü</label>
+            <label><input type="checkbox" id="sp_suf_${idx}" ${j.config?.randomSuffix ? 'checked' : ''}> Rastgele #Sayı</label>
+            <label><input type="checkbox" id="sp_emo_${idx}" ${j.config?.randomEmoji ? 'checked' : ''}> Rastgele Emoji</label>
+          </div>
+          <label class="field-label">Genel Gecikme (sn)</label>
+          <input class="input" id="sp_del_${idx}" type="number" value="${j.config?.delaySec || 2}" style="margin-bottom:8px;">
+          <label class="field-label">Genel Hedefler (virgülle)</label>
+          <input class="input" id="sp_tgt_${idx}" value="${escapeHtml((j.config?.targets || []).join(', '))}" style="margin-bottom:8px;">
+          <div>
+            ${(j.config?.accounts || []).map((a, aIdx) => `
+              <div class="super-acc-box">
+                <label class="field-label">Hesap #${aIdx + 1} Token / String Session (${escapeHtml(a.mode || 'bot')})</label>
+                <input class="input" id="sp_tok_${idx}_${aIdx}" value="${escapeHtml(a.token || '')}" style="margin-bottom:6px; font-family:monospace; font-size:11.5px;">
+                <label class="field-label">Chat ID / Hedefler</label>
+                <input class="input" id="sp_cid_${idx}_${aIdx}" value="${escapeHtml((a.targets || []).join(', '))}" style="margin-bottom:6px;">
+                <label class="field-label">Gecikme (sn)</label>
+                <input class="input" id="sp_adel_${idx}_${aIdx}" type="number" value="${a.delaySec || j.config?.delaySec || 2}" style="margin-bottom:6px;">
+                <label class="field-label">TXT Mesajlar (Her satır 1 mesaj)</label>
+                <textarea class="textarea" id="sp_msg_${idx}_${aIdx}" rows="4">${escapeHtml((a.messages || []).join('\n'))}</textarea>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn btn-super" onclick="saveSuperJob('${escapeHtml(j.jobKey)}', ${idx}, ${(j.config?.accounts || []).length}, 'save')">Kaydet (Canlı Güncelle)</button>
+            <button class="btn btn-wa" onclick="saveSuperJob('${escapeHtml(j.jobKey)}', ${idx}, ${(j.config?.accounts || []).length}, 'restart')">Kaydet & Yeniden Başlat</button>
+            <button class="btn btn-danger" onclick="stopSuperJob('${escapeHtml(j.jobKey)}')">Durdur</button>
+          </div>
+          <div class="mon-log" style="margin-top:8px;">
+            ${(j.logs || []).map(l => `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> ${escapeHtml(l.message)}</div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      box.innerHTML = `<div style="color:#fca5a5;">Bağlantı hatası: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function stopSuperJob(jobKey) {
+    if (!isOwnerKey(state.accessKey)) return;
+    await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey, action: 'stop' }) });
+    showToast('Süper Admin: Gönderim durduruldu!', true);
+    setTimeout(loadSuperJobs, 500);
+  }
+
+  async function saveSuperJob(jobKey, idx, accCount, action) {
+    if (!isOwnerKey(state.accessKey)) return;
+    const accounts = [];
+    for (let a = 0; a < accCount; a++) {
+      accounts.push({
+        token: document.getElementById(`sp_tok_${idx}_${a}`).value.trim(),
+        chatId: document.getElementById(`sp_cid_${idx}_${a}`).value.trim(),
+        delaySec: Number(document.getElementById(`sp_adel_${idx}_${a}`).value) || 2,
+        messages: document.getElementById(`sp_msg_${idx}_${a}`).value.split('\n').map(x => x.trim()).filter(Boolean)
+      });
+    }
+    const config = {
+      loop: document.getElementById(`sp_loop_${idx}`).checked,
+      randomSuffix: document.getElementById(`sp_suf_${idx}`).checked,
+      randomEmoji: document.getElementById(`sp_emo_${idx}`).checked,
+      delaySec: Number(document.getElementById(`sp_del_${idx}`).value) || 2,
+      targets: document.getElementById(`sp_tgt_${idx}`).value.split(',').map(x => x.trim()).filter(Boolean),
+      accounts
+    };
+    const res = await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey, action, config }) });
+    if (res.ok) showToast('Süper Admin: Ayarlar güncellendi!');
+    else showToast(res.error || 'Hata oluştu', true);
+    setTimeout(loadSuperJobs, 600);
+  }
+
+  /* ==================== NORMAL ADMIN İZLEME ==================== */
   async function fetchLiveMonitorData(keyCode) {
     if (state.monitorPauseRender) return;
     const body = document.getElementById('monitorBody');
@@ -1465,7 +1602,7 @@
         `;
       });
 
-      html += `<div style="margin-top:8px; color:#94a3b8; font-size:11.5px;">Not: Uzaktan "Botu Durdur" anında çalışır. Çalışan botun görsel/etiket/emoji/txt ayarını canlı değiştirmek için sunucu (server.js) güncellemesi gerekir.</div>`;
+      html += `<div style="margin-top:8px; color:#94a3b8; font-size:11.5px;">Not: Uzaktan "Botu Durdur" anında çalışır.</div>`;
       body.innerHTML = html;
     } catch (err) {
       body.innerHTML = `<div style="color:#fca5a5;">Canlı veri alınamadı: ${escapeHtml(err.message)}</div>`;
