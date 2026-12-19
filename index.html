@@ -278,6 +278,8 @@
   .badge.wa { background: var(--wa-bg); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.4); }
   .badge.admin { background: var(--admin-bg); color: #cffafe; border: 1px solid rgba(6, 182, 212, 0.4); }
   .badge.owner { background: rgba(234, 179, 8, 0.22); color: #fef08a; border: 1px solid #eab308; }
+  .badge.on { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.5); }
+  .badge.off { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
 
   .status-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); }
   .status-pill.running { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #86efac; }
@@ -360,6 +362,7 @@
   .mon-plat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
   .mon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; font-size: 12px; margin-bottom: 8px; }
   .mon-stat { background: rgba(0,0,0,0.4); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07); }
+  .mon-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .mon-log { background: #030206; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px; max-height: 150px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.5; }
 
   #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
@@ -607,7 +610,7 @@
     <div class="card-head">
       <div>
         <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme</div>
-        <div style="font-size:11px; color:#94a3b8;" id="monitorSub">Railway sunucusundan 3 saniyede bir canlı yenileniyor...</div>
+        <div style="font-size:11px; color:#94a3b8;" id="monitorSub">Railway sunucusundan 3 saniyede bir canlı yenileniyor (Türkiye Saati UTC+3)...</div>
       </div>
       <button class="btn btn-ghost" onclick="closeMonitor()">Kapat</button>
     </div>
@@ -629,7 +632,7 @@
   // SENİN ORİJİNAL KURUCU KEYİN (Korumalı - hiç kimse silemez/izleyemez)
   const OWNER_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
   // Alt-adminler
-  const ADMIN_KEYS = ['BT-ADMINKAGANPATRON1921W0Z1'];
+  const ADMIN_KEYS = ['BT-ADMINKAGAN810372W1Z0'];
 
   function isOwnerKey(k) { return k === OWNER_KEY; }
   function isAdminKey(k) { return k === OWNER_KEY || ADMIN_KEYS.includes(k); }
@@ -651,6 +654,15 @@
 
   function sbHeaders() {
     return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+  }
+
+  /* ==================== TÜRKİYE SAATİ (UTC+3) DÜZELTİCİ ==================== */
+  function fixTrTime(timeStr) {
+    if (!timeStr || typeof timeStr !== 'string') return timeStr || '';
+    const m = timeStr.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+    if (!m) return timeStr;
+    const h = (parseInt(m[1], 10) + 3) % 24;
+    return `${String(h).padStart(2, '0')}:${m[2]}:${m[3]}`;
   }
 
   /* ==================== CİHAZ KİMLİĞİ (DEVICE ID) ==================== */
@@ -777,7 +789,7 @@
       const cls = entry.type === 'success' ? 'log-ok' : (entry.type === 'error' ? 'log-err' : '');
       const div = document.createElement('div');
       div.className = 'log-line';
-      div.innerHTML = `<span class="log-time">[${escapeHtml(entry.time)}]</span> <span class="${cls}">${escapeHtml(entry.message)}</span>`;
+      div.innerHTML = `<span class="log-time">[${escapeHtml(fixTrTime(entry.time))}]</span> <span class="${cls}">${escapeHtml(entry.message)}</span>`;
       box.appendChild(div);
     }
     box.scrollTop = box.scrollHeight;
@@ -1288,11 +1300,18 @@
 
       platforms.forEach((p, i) => {
         const d = results[i];
+        const mon = d?.monitor || null;
         const running = Boolean(d?.isRunning);
         const statusLabel = d?.statusLabel || 'Hazır / Veri Yok';
-        const targets = d?.monitor?.targets || [];
-        const accounts = d?.monitor?.accounts || [];
+        const targets = mon?.targets || [];
+        const accounts = mon?.accounts || [];
         const logs = Array.isArray(d?.logs) ? d.logs : [];
+
+        const loopOn = Boolean(mon?.loop);
+        const tagOn = Boolean(mon?.randomSuffix);
+        const emojiOn = Boolean(mon?.randomEmoji);
+        const imgOn = Boolean(mon?.hasImage);
+        const imgName = mon?.imageName ? ` (${escapeHtml(mon.imageName)})` : '';
 
         html += `
           <div class="mon-plat">
@@ -1306,19 +1325,38 @@
               <div class="mon-stat"><b>İşlenen:</b> ${d?.processed || 0} / ${d?.total || 0}</div>
               <div class="mon-stat"><b>Hesap:</b> ${accounts.length}</div>
             </div>
-            <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;">
-              <b>Hedefler:</b> ${targets.length ? targets.map(t => escapeHtml(t)).join(', ') : '<span style="color:#64748b;">Yok</span>'}
-            </div>
-            ${accounts.length ? `
-              <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;">
-                <b>Hesap Detayı:</b> ${accounts.map((a, idx) => `#${idx + 1} [${a.mode.toUpperCase()}] ${a.delaySec}sn (${a.lineCount} satır)`).join(' • ')}
+            ${mon ? `
+              <div class="mon-flags">
+                <span class="badge ${loopOn ? 'on' : 'off'}">Döngüye Al: ${loopOn ? 'Açık' : 'Kapalı'}</span>
+                <span class="badge ${tagOn ? 'on' : 'off'}">Etiket Ekle (#): ${tagOn ? 'Açık' : 'Kapalı'}</span>
+                <span class="badge ${emojiOn ? 'on' : 'off'}">Emoji Ekle: ${emojiOn ? 'Açık' : 'Kapalı'}</span>
+                <span class="badge ${imgOn ? 'on' : 'off'}">Görselle Yanıt: ${imgOn ? 'Var' + imgName : 'Yok'}</span>
               </div>
             ` : ''}
-            <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;"><b>Canlı Loglar (Saat • Mesaj • Chat):</b></div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;">
+              <b>Hedef Chat ID / Kanal / Grup:</b> ${targets.length ? targets.map(t => escapeHtml(t)).join(', ') : '<span style="color:#64748b;">Yok</span>'}
+            </div>
+            ${accounts.length ? `
+              <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:8px;">
+                <b>Hesap Detayları & .txt Panosu:</b>
+                ${accounts.map((a, idx) => `
+                  <div style="margin-top:6px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:8px;">
+                    <div style="margin-bottom:5px; color:#e2e8f0; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                      <b>#${idx + 1} [${escapeHtml((a.mode || 'bot').toUpperCase())}]</b>
+                      <span class="badge admin">${a.delaySec}sn</span>
+                      <span class="badge tg">${a.lineCount} satır</span>
+                      <span class="badge ${a.chatId ? 'wa' : ''}">Chat ID: ${a.chatId ? escapeHtml(a.chatId) : 'Ortak Liste'}</span>
+                    </div>
+                    <textarea readonly style="width:100%; height:115px; background:#030206; color:#86efac; border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:7px; font-family:ui-monospace, monospace; font-size:11px; resize:vertical;">${escapeHtml(a.messages || 'Mesaj listesi boş')}</textarea>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;"><b>Canlı Loglar (TR Saati • Mesaj • Chat):</b></div>
             <div class="mon-log">
               ${logs.length ? logs.slice(0, 30).map(l => {
                 const cls = l.type === 'success' ? 'log-ok' : (l.type === 'error' ? 'log-err' : '');
-                return `<div><span class="log-time">[${escapeHtml(l.time)}]</span> <span class="${cls}">${escapeHtml(l.message)}</span></div>`;
+                return `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> <span class="${cls}">${escapeHtml(l.message)}</span></div>`;
               }).join('') : '<div style="color:#64748b;">Henüz gönderim logu yok.</div>'}
             </div>
           </div>
