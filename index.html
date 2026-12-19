@@ -330,12 +330,40 @@
   .acc-target-label.dc { color: #fef08a; }
   .acc-target-label.wa { color: #bbf7d0; }
 
-  .line-counter { font-size: 11px; font-weight: 700; color: #c4b5fd; margin-top: 5px; display: flex; justify-content: space-between; }
+  .txt-upload-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .txt-btn { display: inline-block; padding: 5px 11px; border-radius: 8px; background: rgba(6, 182, 212, 0.18); border: 1px solid rgba(6, 182, 212, 0.45); color: #67e8f9; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .line-counter { font-size: 11px; font-weight: 700; color: #c4b5fd; display: flex; align-items: center; gap: 8px; }
   .line-warn { color: #fca5a5; }
 
   .options-stack { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 12px; }
   .check-row { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
   .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: #a855f7; cursor: pointer; }
+
+  .rand-delay-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(168,85,247,0.3);
+    font-size: 12px;
+    font-weight: 700;
+    color: #c4b5fd;
+    flex-wrap: wrap;
+  }
+  .rand-delay-box input[type="number"] {
+    width: 62px;
+    padding: 5px 7px;
+    border-radius: 8px;
+    border: 1px solid rgba(168,85,247,0.4);
+    background: rgba(15,12,24,0.95);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
 
   .photo-box { margin-top: 6px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(168, 85, 247, 0.45); }
   .photo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -357,12 +385,14 @@
   th { color: #67e8f9; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
 
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 200; }
-  .modal-card { width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
+  .modal-card { width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto; background: #0d0a16; border: 1px solid var(--admin); border-radius: 16px; padding: 18px; }
   .mon-plat { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-top: 12px; }
   .mon-plat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
   .mon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; font-size: 12px; margin-bottom: 8px; }
   .mon-stat { background: rgba(0,0,0,0.4); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07); }
   .mon-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .mon-ctrl-box { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3); border-radius: 10px; padding: 10px; margin: 8px 0; }
+  .mon-ctrl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; margin-bottom: 8px; }
   .mon-log { background: #030206; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px; max-height: 150px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.5; }
 
   #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
@@ -466,6 +496,12 @@
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="tgRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
         <label class="check-row"><input type="checkbox" id="tgLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="tgRandDelayToggle" onchange="toggleRandDelay('tg')"> Rastgele gecikme (Anti-Ban Modu)</label>
+        <div id="tgRandDelayBox" class="rand-delay-box hidden">
+          <span>Min (sn):</span><input type="number" id="tgMinDelay" min="1" value="3" oninput="saveLocalData()">
+          <span>Max (sn):</span><input type="number" id="tgMaxDelay" min="1" value="8" oninput="saveLocalData()">
+          <span style="color:#94a3b8; font-weight:500;">(Aralığında rastgele süre)</span>
+        </div>
         <label class="check-row"><input type="checkbox" id="tgPhotoToggle" onchange="togglePhotoBox('tg')"> Fotoğraf ekle (Galeriden seç)</label>
         <div id="tgPhotoBox" class="photo-box hidden">
           <div class="photo-controls">
@@ -517,6 +553,12 @@
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="dcRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
         <label class="check-row"><input type="checkbox" id="dcLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="dcRandDelayToggle" onchange="toggleRandDelay('dc')"> Rastgele gecikme (Anti-Ban Modu)</label>
+        <div id="dcRandDelayBox" class="rand-delay-box hidden" style="border-color:rgba(234,179,8,0.35); color:#fef08a;">
+          <span>Min (sn):</span><input type="number" id="dcMinDelay" min="1" value="3" oninput="saveLocalData()">
+          <span>Max (sn):</span><input type="number" id="dcMaxDelay" min="1" value="8" oninput="saveLocalData()">
+          <span style="color:#94a3b8; font-weight:500;">(Aralığında rastgele süre)</span>
+        </div>
         <label class="check-row"><input type="checkbox" id="dcPhotoToggle" onchange="togglePhotoBox('dc')"> Fotoğraf ekle (Galeriden seç)</label>
         <div id="dcPhotoBox" class="photo-box hidden" style="border-color: rgba(234,179,8,0.45);">
           <div class="photo-controls">
@@ -563,6 +605,12 @@
       <div class="options-stack">
         <label class="check-row"><input type="checkbox" id="waRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
         <label class="check-row"><input type="checkbox" id="waLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
+        <label class="check-row"><input type="checkbox" id="waRandDelayToggle" onchange="toggleRandDelay('wa')"> Rastgele gecikme (Anti-Ban Modu)</label>
+        <div id="waRandDelayBox" class="rand-delay-box hidden" style="border-color:rgba(34,197,94,0.35); color:#bbf7d0;">
+          <span>Min (sn):</span><input type="number" id="waMinDelay" min="1" value="3" oninput="saveLocalData()">
+          <span>Max (sn):</span><input type="number" id="waMaxDelay" min="1" value="8" oninput="saveLocalData()">
+          <span style="color:#94a3b8; font-weight:500;">(Aralığında rastgele süre)</span>
+        </div>
         <label class="check-row"><input type="checkbox" id="waPhotoToggle" onchange="togglePhotoBox('wa')"> Fotoğraf ekle (Galeriden seç)</label>
         <div id="waPhotoBox" class="photo-box hidden" style="border-color: rgba(34,197,94,0.45);">
           <div class="photo-controls">
@@ -604,12 +652,12 @@
   </div>
 </div>
 
-<!-- CANLI DETAYLI İZLEME MODALI -->
+<!-- CANLI DETAYLI İZLEME & UZAKTAN KONTROL MODALI -->
 <div id="monitorModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <div class="card-head">
       <div>
-        <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme</div>
+        <div class="card-title" style="color:#67e8f9;" id="monitorTitle">Canlı İzleme & Uzaktan Kontrol</div>
         <div style="font-size:11px; color:#94a3b8;" id="monitorSub">Railway sunucusundan 3 saniyede bir canlı yenileniyor (Türkiye Saati UTC+3)...</div>
       </div>
       <button class="btn btn-ghost" onclick="closeMonitor()">Kapat</button>
@@ -629,9 +677,7 @@
   const MAX_LINES = 95000;
   const DEFAULT_DELAY_SEC = 3;
 
-  // SENİN ORİJİNAL KURUCU KEYİN (Korumalı - hiç kimse silemez/izleyemez)
   const OWNER_KEY = 'BT-BURHAN7X9Q2M4W8Z1K';
-  // Alt-adminler
   const ADMIN_KEYS = ['BT-ADMINKAGAN810372W1Z0'];
 
   function isOwnerKey(k) { return k === OWNER_KEY; }
@@ -649,6 +695,7 @@
     pollers: { tg: null, dc: null, wa: null },
     monitorTimer: null,
     monitorKey: '',
+    monitorPauseRender: false,
     keys: []
   };
 
@@ -656,7 +703,6 @@
     return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
   }
 
-  /* ==================== TÜRKİYE SAATİ (UTC+3) DÜZELTİCİ ==================== */
   function fixTrTime(timeStr) {
     if (!timeStr || typeof timeStr !== 'string') return timeStr || '';
     const m = timeStr.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
@@ -665,7 +711,6 @@
     return `${String(h).padStart(2, '0')}:${m[2]}:${m[3]}`;
   }
 
-  /* ==================== CİHAZ KİMLİĞİ (DEVICE ID) ==================== */
   function getDeviceId() {
     let id = localStorage.getItem('burhan_device_id');
     if (!id) {
@@ -675,7 +720,6 @@
     return id;
   }
 
-  /* ==================== KALICI HAFIZA (LOCAL STORAGE) ==================== */
   function storageKey() {
     return `burhan_tool_data_${state.accessKey || 'default'}`;
   }
@@ -683,15 +727,15 @@
   function saveLocalData() {
     if (!state.accessKey) return;
     try {
-      const data = {
-        accounts: state.accounts,
-        options: {}
-      };
+      const data = { accounts: state.accounts, options: {} };
       ['tg', 'dc', 'wa'].forEach(p => {
         data.options[p] = {
           randomTag: document.getElementById(p + 'RandomTag').checked,
           loop: document.getElementById(p + 'Loop').checked,
-          randomEmoji: document.getElementById(p + 'RandomEmoji').checked
+          randomEmoji: document.getElementById(p + 'RandomEmoji').checked,
+          randDelay: document.getElementById(p + 'RandDelayToggle').checked,
+          minDelay: document.getElementById(p + 'MinDelay').value,
+          maxDelay: document.getElementById(p + 'MaxDelay').value
         };
       });
       localStorage.setItem(storageKey(), JSON.stringify(data));
@@ -713,6 +757,11 @@
               document.getElementById(p + 'RandomTag').checked = Boolean(data.options[p].randomTag);
               document.getElementById(p + 'Loop').checked = data.options[p].loop !== false;
               document.getElementById(p + 'RandomEmoji').checked = Boolean(data.options[p].randomEmoji);
+              const rd = Boolean(data.options[p].randDelay);
+              document.getElementById(p + 'RandDelayToggle').checked = rd;
+              document.getElementById(p + 'RandDelayBox').classList.toggle('hidden', !rd);
+              if (data.options[p].minDelay) document.getElementById(p + 'MinDelay').value = data.options[p].minDelay;
+              if (data.options[p].maxDelay) document.getElementById(p + 'MaxDelay').value = data.options[p].maxDelay;
             }
           });
         }
@@ -721,7 +770,12 @@
     } catch {}
   }
 
-  /* ==================== STARS CANVAS ==================== */
+  function toggleRandDelay(plat) {
+    const checked = document.getElementById(plat + 'RandDelayToggle').checked;
+    document.getElementById(plat + 'RandDelayBox').classList.toggle('hidden', !checked);
+    saveLocalData();
+  }
+
   (function initStars() {
     const canvas = document.getElementById('starCanvas');
     const ctx = canvas.getContext('2d');
@@ -795,7 +849,6 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  /* ==================== LOGIN (CİHAZ KİLİTLİ) ==================== */
   const keyInput = document.getElementById('licenseKeyInput');
   const loginError = document.getElementById('loginError');
   const loginBtn = document.getElementById('loginBtn');
@@ -920,7 +973,6 @@
     showToast(text, true);
   }
 
-  /* ==================== ACCOUNTS (CHAT ID HER TOKENİN İÇİNDE) ==================== */
   async function addAccount(plat) {
     const input = document.getElementById(plat + 'TokenInput');
     const val = input.value.trim();
@@ -1002,6 +1054,26 @@
     }
   }
 
+  function handleTxtUpload(plat, idx, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      let text = String(e.target.result || '');
+      const lines = text.split(/\r?\n/);
+      if (lines.length > MAX_LINES) {
+        text = lines.slice(0, MAX_LINES).join('\n');
+        showToast('Maksimum 95.000 satır yüklendi!', true);
+      }
+      state.accounts[plat][idx].messages = text;
+      saveLocalData();
+      renderAccounts(plat);
+      showToast(`.txt yüklendi: ${file.name}`);
+      addLog(plat, `Hesap #${idx + 1} için .txt yüklendi (${file.name}).`, 'success');
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
   function maskToken(t) {
     if (t.length <= 10) return '••••••';
     return t.slice(0, 6) + '••••' + t.slice(-4);
@@ -1035,9 +1107,12 @@
           <input class="input" type="text" value="${escapeHtml(acc.target || '')}" placeholder="${targetPh}" oninput="updateAccountTarget('${plat}', ${idx}, this.value)">
         </div>
         <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages)}</textarea>
-        <div class="line-counter">
-          <span>Ayrı .txt kuyruğu</span>
-          <span id="${plat}-line-${idx}">${count.toLocaleString('tr-TR')} / 95.000 satır</span>
+        <div class="txt-upload-row">
+          <label class="txt-btn" for="${plat}-txt-${idx}">+ .txt Dosyası Yükle</label>
+          <input id="${plat}-txt-${idx}" type="file" accept=".txt,text/plain" class="hidden" onchange="handleTxtUpload('${plat}', ${idx}, this)">
+          <div class="line-counter">
+            <span id="${plat}-line-${idx}">${count.toLocaleString('tr-TR')} / 95.000 satır</span>
+          </div>
         </div>
       `;
       list.appendChild(div);
@@ -1108,14 +1183,20 @@
     const loop = document.getElementById(plat + 'Loop').checked;
     const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
     const randomEmoji = document.getElementById(plat + 'RandomEmoji').checked;
+    const randDelayOn = document.getElementById(plat + 'RandDelayToggle').checked;
+    const minDelay = Math.max(1, Number(document.getElementById(plat + 'MinDelay').value) || 3);
+    const maxDelay = Math.max(minDelay, Number(document.getElementById(plat + 'MaxDelay').value) || 8);
     const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
 
     const payloadAccounts = state.accounts[plat].map(acc => {
       const accTargets = String(acc.target || '').split(',').map(s => s.trim()).filter(Boolean);
+      const chosenDelay = randDelayOn
+        ? Math.floor(Math.random() * (maxDelay - minDelay + 1)) + minDelay
+        : Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC);
       return {
         token: acc.value.trim(),
         mode: acc.mode,
-        delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
+        delaySec: chosenDelay,
         targets: accTargets,
         messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
       };
@@ -1174,7 +1255,24 @@
     }
   }
 
-  /* ==================== ADMIN (OWNER KORUMALI + CANLI DETAYLI İZLEME) ==================== */
+  async function adminStopUserBot(keyCode, apiPlatform, name) {
+    if (!isAdminKey(state.accessKey)) return;
+    if (isOwnerKey(keyCode) && !isOwnerKey(state.accessKey)) return showToast('Owner botuna dokunulamaz!', true);
+    try {
+      const res = await fetch(`${WORKER_URL}/stop`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: keyCode, platform: apiPlatform })
+      });
+      if (!res.ok) throw new Error('Durdurma hatası');
+      showToast(`${keyCode} — ${name} botu uzaktan durduruldu!`, true);
+      fetchLiveMonitorData(keyCode);
+    } catch (err) {
+      showToast('Bağlantı hatası: ' + err.message, true);
+    }
+  }
+
+  /* ==================== ADMIN ==================== */
   async function loadKeysFromSupabase() {
     if (!isAdminKey(state.accessKey)) return;
     try {
@@ -1203,7 +1301,7 @@
         actionsHtml = `<span class="badge owner">OWNER (Korumalı)</span>`;
       } else {
         actionsHtml = `
-          <button class="btn btn-admin" style="padding:5px 9px; font-size:11px;" onclick="openMonitor(${idx})">İzle</button>
+          <button class="btn btn-admin" style="padding:5px 9px; font-size:11px;" onclick="openMonitor(${idx})">İzle & Kontrol</button>
           ${k.device_id ? `<button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="resetDeviceLock('${escapeHtml(k.key_code)}')">Kilidi Aç</button>` : ''}
           ${!targetIsOwner ? `<button class="btn btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>` : ''}
         `;
@@ -1274,6 +1372,7 @@
   }
 
   async function fetchLiveMonitorData(keyCode) {
+    if (state.monitorPauseRender) return;
     const body = document.getElementById('monitorBody');
     const keyInfo = state.keys.find(x => x.key_code === keyCode);
     const platforms = [
@@ -1317,7 +1416,10 @@
           <div class="mon-plat">
             <div class="mon-plat-head">
               <strong style="color:${p.color}; font-size:13.5px;">${p.name}</strong>
-              <span class="status-pill ${running ? 'running' : ''}">${escapeHtml(statusLabel)}</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="status-pill ${running ? 'running' : ''}">${escapeHtml(statusLabel)}</span>
+                ${running ? `<button class="btn btn-danger" style="padding:4px 10px; font-size:11px;" onclick="adminStopUserBot('${escapeHtml(keyCode)}', '${p.api}', '${p.name}')">Botu Durdur</button>` : ''}
+              </div>
             </div>
             <div class="mon-grid">
               <div class="mon-stat"><b>Başarılı:</b> <span style="color:#86efac;">${d?.successCount || 0}</span></div>
@@ -1327,10 +1429,10 @@
             </div>
             ${mon ? `
               <div class="mon-flags">
-                <span class="badge ${loopOn ? 'on' : 'off'}">Döngüye Al: ${loopOn ? 'Açık' : 'Kapalı'}</span>
-                <span class="badge ${tagOn ? 'on' : 'off'}">Etiket Ekle (#): ${tagOn ? 'Açık' : 'Kapalı'}</span>
-                <span class="badge ${emojiOn ? 'on' : 'off'}">Emoji Ekle: ${emojiOn ? 'Açık' : 'Kapalı'}</span>
-                <span class="badge ${imgOn ? 'on' : 'off'}">Görselle Yanıt: ${imgOn ? 'Var' + imgName : 'Yok'}</span>
+                <span class="badge ${loopOn ? 'on' : 'off'}">Döngü: ${loopOn ? 'Açık' : 'Kapalı'}</span>
+                <span class="badge ${tagOn ? 'on' : 'off'}">Etiket (#): ${tagOn ? 'Açık' : 'Kapalı'}</span>
+                <span class="badge ${emojiOn ? 'on' : 'off'}">Emoji: ${emojiOn ? 'Açık' : 'Kapalı'}</span>
+                <span class="badge ${imgOn ? 'on' : 'off'}">Görsel: ${imgOn ? 'Var' + imgName : 'Yok'}</span>
               </div>
             ` : ''}
             <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;">
@@ -1347,7 +1449,7 @@
                       <span class="badge tg">${a.lineCount} satır</span>
                       <span class="badge ${a.chatId ? 'wa' : ''}">Chat ID: ${a.chatId ? escapeHtml(a.chatId) : 'Ortak Liste'}</span>
                     </div>
-                    <textarea readonly style="width:100%; height:115px; background:#030206; color:#86efac; border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:7px; font-family:ui-monospace, monospace; font-size:11px; resize:vertical;">${escapeHtml(a.messages || 'Mesaj listesi boş')}</textarea>
+                    <textarea onfocus="state.monitorPauseRender=true" onblur="state.monitorPauseRender=false" style="width:100%; height:115px; background:#030206; color:#86efac; border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:7px; font-family:ui-monospace, monospace; font-size:11px; resize:vertical;">${escapeHtml(a.messages || 'Mesaj listesi boş')}</textarea>
                   </div>
                 `).join('')}
               </div>
@@ -1363,7 +1465,7 @@
         `;
       });
 
-      html += `<div style="margin-top:8px; color:#94a3b8; font-size:11.5px;">Güvenlik: Token ve oturum kodları gizlenir.</div>`;
+      html += `<div style="margin-top:8px; color:#94a3b8; font-size:11.5px;">Not: Uzaktan "Botu Durdur" anında çalışır. Çalışan botun görsel/etiket/emoji/txt ayarını canlı değiştirmek için sunucu (server.js) güncellemesi gerekir.</div>`;
       body.innerHTML = html;
     } catch (err) {
       body.innerHTML = `<div style="color:#fca5a5;">Canlı veri alınamadı: ${escapeHtml(err.message)}</div>`;
@@ -1377,6 +1479,7 @@
       return showToast('Owner hesabını izleyemezsiniz!', true);
     }
     state.monitorKey = k.key_code;
+    state.monitorPauseRender = false;
     document.getElementById('monitorTitle').textContent = `Canlı Kontrol Paneli — ${k.key_code}`;
     document.getElementById('monitorBody').innerHTML = `<div style="color:#94a3b8;">Railway sunucusundan canlı veriler çekiliyor...</div>`;
     document.getElementById('monitorModal').classList.remove('hidden');
@@ -1390,6 +1493,7 @@
     clearInterval(state.monitorTimer);
     state.monitorTimer = null;
     state.monitorKey = '';
+    state.monitorPauseRender = false;
     document.getElementById('monitorModal').classList.add('hidden');
   }
 </script>
