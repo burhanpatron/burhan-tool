@@ -251,16 +251,8 @@
     margin-bottom: 12px;
     text-align: center;
   }
-  .info-banner.dc {
-    background: rgba(234, 179, 8, 0.12);
-    border-color: rgba(234, 179, 8, 0.45);
-    color: #fef08a;
-  }
-  .info-banner.wa {
-    background: rgba(34, 197, 94, 0.12);
-    border-color: rgba(34, 197, 94, 0.45);
-    color: #bbf7d0;
-  }
+  .info-banner.dc { background: rgba(234, 179, 8, 0.12); border-color: rgba(234, 179, 8, 0.45); color: #fef08a; }
+  .info-banner.wa { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
 
   .red-alert-banner {
     padding: 10px 13px;
@@ -323,7 +315,7 @@
   .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); }
 
   .item-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .account-item { background: rgba(6, 5, 11, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px; }
+  .account-item { background: rgba(6, 5, 11, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 12px; }
   .account-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .account-name { font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; word-break: break-all; }
 
@@ -335,54 +327,64 @@
   .acc-target-label.dc { color: #fef08a; }
   .acc-target-label.wa { color: #bbf7d0; }
 
+  .acc-opts {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .acc-check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .acc-check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #a855f7; cursor: pointer; }
+  .acc-rand-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: #c4b5fd;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(168, 85, 247, 0.25);
+  }
+  .acc-rand-box input[type="number"] {
+    width: 54px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    background: rgba(15, 12, 24, 0.95);
+    color: #fff;
+    font-size: 11.5px;
+    text-align: center;
+    outline: none;
+  }
+  .acc-photo-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .acc-photo-thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22); }
+
   .txt-upload-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
   .txt-btn { display: inline-block; padding: 5px 11px; border-radius: 8px; background: rgba(6, 182, 212, 0.18); border: 1px solid rgba(6, 182, 212, 0.45); color: #67e8f9; font-size: 11px; font-weight: 700; cursor: pointer; }
   .line-counter { font-size: 11px; font-weight: 700; color: #c4b5fd; display: flex; align-items: center; gap: 8px; }
   .line-warn { color: #fca5a5; }
 
-  .options-stack { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 12px; }
-  .check-row { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
-  .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: #a855f7; cursor: pointer; }
-
-  .rand-delay-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(168,85,247,0.3);
-    font-size: 12px;
-    font-weight: 700;
-    color: #c4b5fd;
-    flex-wrap: wrap;
-  }
-  .rand-delay-box input[type="number"] {
-    width: 62px;
-    padding: 5px 7px;
-    border-radius: 8px;
-    border: 1px solid rgba(168,85,247,0.4);
-    background: rgba(15,12,24,0.95);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-    outline: none;
-  }
-
-  .photo-box { margin-top: 6px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(168, 85, 247, 0.45); }
-  .photo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .file-label { display: inline-block; padding: 8px 13px; border-radius: 10px; background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); color: #f3e8ff; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .file-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
-  .photo-preview { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.4); }
-  .photo-preview img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); }
-  .photo-name { font-size: 12px; color: #e2e8f0; word-break: break-all; flex: 1; }
-
-  .log-box { margin-top: 12px; background: #030206; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 12px; height: 155px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.55; color: #cbd5e1; }
+  .log-box { margin-top: 12px; background: #030206; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 12px; height: 175px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.55; color: #cbd5e1; }
   .log-line { margin-bottom: 3px; }
   .log-time { color: #7c3aed; font-weight: 700; }
   .log-ok { color: #86efac; }
   .log-err { color: #fca5a5; }
+  .log-mute { color: #ff3b3b; font-weight: 800; }
+  .log-spam { color: #38bdf8; font-weight: 800; }
 
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -395,7 +397,6 @@
   .mon-plat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
   .mon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; font-size: 12px; margin-bottom: 8px; }
   .mon-stat { background: rgba(0,0,0,0.4); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07); }
-  .mon-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .mon-log { background: #030206; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px; max-height: 150px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.5; }
 
   .super-job-card { background: rgba(6, 5, 11, 0.9); border: 1px solid rgba(236, 72, 153, 0.35); border-radius: 12px; padding: 14px; margin-top: 12px; }
@@ -476,7 +477,7 @@
   <div id="panel-tg" class="panel active">
     <div class="card tg-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları, Chat ID, Ayrı Süreler & .txt Kuyrukları</div>
+        <div class="card-title" style="color:#e9d5ff;">Telegram Hesapları, Chat ID, Özel Ayarlar & .txt Kuyrukları</div>
         <span class="badge tg" id="tgCountBadge">0 / 30 Hesap</span>
       </div>
       <div class="mode-switch">
@@ -491,38 +492,16 @@
         </div>
       </div>
       <div id="tgAccWarn" class="limit-warning hidden">HOP BİRADER ! TELEGRAM CAMİASI İLE VS ENMİ VAR ?</div>
-      <div class="red-alert-banner">TXT HAVUZU VE CHAT İD TOKENİN İÇİNDE</div>
+      <div class="red-alert-banner">TXT, CHAT İD VE TÜM AYARLAR HER TOKENİN KENDİ İÇİNDE</div>
       <div id="tgAccountList" class="item-list"></div>
     </div>
 
     <div class="card tg-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#e9d5ff;">Gönderim Ayarları & Kontrol Paneli</div>
+        <div class="card-title" style="color:#e9d5ff;">Kontrol Paneli</div>
         <span class="status-pill" id="tgStatusPill">Hazır</span>
       </div>
-      <div class="info-banner">Chat ID yeri her tokenin kendi içindedir.</div>
-
-      <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="tgRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="tgLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
-        <label class="check-row"><input type="checkbox" id="tgRandDelayToggle" onchange="toggleRandDelay('tg')"> Rastgele gecikme (Anti-Ban Modu)</label>
-        <div id="tgRandDelayBox" class="rand-delay-box hidden">
-          <span>Min (sn):</span><input type="number" id="tgMinDelay" min="1" value="3" oninput="saveLocalData()">
-          <span>Max (sn):</span><input type="number" id="tgMaxDelay" min="1" value="8" oninput="saveLocalData()">
-          <span style="color:#94a3b8; font-weight:500;">(Aralığında rastgele süre)</span>
-        </div>
-        <label class="check-row"><input type="checkbox" id="tgPhotoToggle" onchange="togglePhotoBox('tg')"> Fotoğraf ekle (Galeriden seç)</label>
-        <div id="tgPhotoBox" class="photo-box hidden">
-          <div class="photo-controls">
-            <label class="file-label" for="tgPhotoInput">Galeriden Fotoğraf Seç</label>
-            <input id="tgPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('tg', this)">
-          </div>
-          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
-          <div id="tgPhotoPreview" class="photo-preview hidden"></div>
-        </div>
-        <label class="check-row"><input type="checkbox" id="tgRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
-      </div>
-
+      <div class="info-banner">Tüm gönderim ayarları yukarıda her tokenin kendi kutusundadır.</div>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn btn-tg" onclick="startBot('tg')">Gönderimi Başlat</button>
         <button class="btn btn-danger" onclick="stopBot('tg')">Durdur</button>
@@ -535,7 +514,7 @@
   <div id="panel-dc" class="panel">
     <div class="card dc-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#fef08a;">Discord Tokenler, Kanal ID, Ayrı Süreler & .txt Kuyrukları</div>
+        <div class="card-title" style="color:#fef08a;">Discord Tokenler, Kanal ID, Özel Ayarlar & .txt Kuyrukları</div>
         <span class="badge dc" id="dcCountBadge">0 / 30 Token</span>
       </div>
       <div class="mode-switch">
@@ -548,38 +527,16 @@
         <button class="btn btn-dc" onclick="addAccount('dc')">Ekle</button>
       </div>
       <div id="dcAccWarn" class="limit-warning hidden">HOP BİRADER ! DİSCORD CAMİASI İLE VS ENMİ VAR ?</div>
-      <div class="red-alert-banner">TXT HAVUZU VE CHAT İD TOKENİN İÇİNDE</div>
+      <div class="red-alert-banner">TXT, KANAL İD VE TÜM AYARLAR HER TOKENİN KENDİ İÇİNDE</div>
       <div id="dcAccountList" class="item-list"></div>
     </div>
 
     <div class="card dc-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#fef08a;">Gönderim Ayarları & Kontrol Paneli</div>
+        <div class="card-title" style="color:#fef08a;">Kontrol Paneli</div>
         <span class="status-pill" id="dcStatusPill">Hazır</span>
       </div>
-      <div class="info-banner dc">Kanal ID / Chat ID yeri her tokenin kendi içindedir.</div>
-
-      <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="dcRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="dcLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
-        <label class="check-row"><input type="checkbox" id="dcRandDelayToggle" onchange="toggleRandDelay('dc')"> Rastgele gecikme (Anti-Ban Modu)</label>
-        <div id="dcRandDelayBox" class="rand-delay-box hidden" style="border-color:rgba(234,179,8,0.35); color:#fef08a;">
-          <span>Min (sn):</span><input type="number" id="dcMinDelay" min="1" value="3" oninput="saveLocalData()">
-          <span>Max (sn):</span><input type="number" id="dcMaxDelay" min="1" value="8" oninput="saveLocalData()">
-          <span style="color:#94a3b8; font-weight:500;">(Aralığında rastgele süre)</span>
-        </div>
-        <label class="check-row"><input type="checkbox" id="dcPhotoToggle" onchange="togglePhotoBox('dc')"> Fotoğraf ekle (Galeriden seç)</label>
-        <div id="dcPhotoBox" class="photo-box hidden" style="border-color: rgba(234,179,8,0.45);">
-          <div class="photo-controls">
-            <label class="file-label" style="background:rgba(234,179,8,0.2); border-color:rgba(234,179,8,0.5); color:#fef08a;" for="dcPhotoInput">Galeriden Fotoğraf Seç</label>
-            <input id="dcPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('dc', this)">
-          </div>
-          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
-          <div id="dcPhotoPreview" class="photo-preview hidden"></div>
-        </div>
-        <label class="check-row"><input type="checkbox" id="dcRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
-      </div>
-
+      <div class="info-banner dc">Tüm gönderim ayarları yukarıda her tokenin kendi kutusundadır.</div>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn btn-dc" onclick="startBot('dc')">Gönderimi Başlat</button>
         <button class="btn btn-danger" onclick="stopBot('dc')">Durdur</button>
@@ -592,7 +549,7 @@
   <div id="panel-wa" class="panel">
     <div class="card wa-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme, Grup İsmi, Ayrı Süreler & Hesaplar</div>
+        <div class="card-title" style="color:#bbf7d0;">WhatsApp Eşleştirme, Grup İsmi, Özel Ayarlar & Hesaplar</div>
         <span class="badge wa" id="waCountBadge">0 / 30 Hesap</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -600,38 +557,16 @@
         <button class="btn btn-wa" onclick="addAccount('wa')">Kod Al & Ekle</button>
       </div>
       <div id="waAccWarn" class="limit-warning hidden">HOP BİRADER ! WHATSAPP CAMİASI İLE VS ENMİ VAR ?</div>
-      <div class="red-alert-banner">TXT HAVUZU VE CHAT İD TOKENİN İÇİNDE</div>
+      <div class="red-alert-banner">TXT, GRUP İSMİ VE TÜM AYARLAR HER HESABIN KENDİ İÇİNDE</div>
       <div id="waAccountList" class="item-list"></div>
     </div>
 
     <div class="card wa-accent">
       <div class="card-head">
-        <div class="card-title" style="color:#bbf7d0;">Gönderim Ayarları & Kontrol Paneli</div>
+        <div class="card-title" style="color:#bbf7d0;">Kontrol Paneli</div>
         <span class="status-pill" id="waStatusPill">Hazır</span>
       </div>
-      <div class="info-banner wa">Grup ismi / Chat ID yeri her hesabın kendi içindedir.</div>
-
-      <div class="options-stack">
-        <label class="check-row"><input type="checkbox" id="waRandomTag" onchange="saveLocalData()"> Rastgele #etiket ekle</label>
-        <label class="check-row"><input type="checkbox" id="waLoop" checked onchange="saveLocalData()"> Döngü (Liste bitince başa sar)</label>
-        <label class="check-row"><input type="checkbox" id="waRandDelayToggle" onchange="toggleRandDelay('wa')"> Rastgele gecikme (Anti-Ban Modu)</label>
-        <div id="waRandDelayBox" class="rand-delay-box hidden" style="border-color:rgba(34,197,94,0.35); color:#bbf7d0;">
-          <span>Min (sn):</span><input type="number" id="waMinDelay" min="1" value="3" oninput="saveLocalData()">
-          <span>Max (sn):</span><input type="number" id="waMaxDelay" min="1" value="8" oninput="saveLocalData()">
-          <span style="color:#94a3b8; font-weight:500;">(Aralığında rastgele süre)</span>
-        </div>
-        <label class="check-row"><input type="checkbox" id="waPhotoToggle" onchange="togglePhotoBox('wa')"> Fotoğraf ekle (Galeriden seç)</label>
-        <div id="waPhotoBox" class="photo-box hidden" style="border-color: rgba(34,197,94,0.45);">
-          <div class="photo-controls">
-            <label class="file-label" style="background:rgba(34,197,94,0.2); border-color:rgba(34,197,94,0.5); color:#bbf7d0;" for="waPhotoInput">Galeriden Fotoğraf Seç</label>
-            <input id="waPhotoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.tiff,.tif,.ico" class="hidden" onchange="handlePhotoSelect('wa', this)">
-          </div>
-          <div class="file-hint">Tüm görsel formatları desteklenir (.png, .jpg, .jpeg, .webp, .gif, .heic, .avif, .bmp, .svg, .tiff vb.)</div>
-          <div id="waPhotoPreview" class="photo-preview hidden"></div>
-        </div>
-        <label class="check-row"><input type="checkbox" id="waRandomEmoji" onchange="saveLocalData()"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
-      </div>
-
+      <div class="info-banner wa">Tüm gönderim ayarları yukarıda her hesabın kendi kutusundadır.</div>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn btn-wa" onclick="startBot('wa')">Gönderimi Başlat</button>
         <button class="btn btn-danger" onclick="stopBot('wa')">Durdur</button>
@@ -718,7 +653,6 @@
     tgMode: 'bot',
     dcMode: 'bot',
     accounts: { tg: [], dc: [], wa: [] },
-    photos: { tg: null, dc: null, wa: null },
     pollers: { tg: null, dc: null, wa: null },
     monitorTimer: null,
     monitorKey: '',
@@ -738,6 +672,14 @@
     return `${String(h).padStart(2, '0')}:${m[2]}:${m[3]}`;
   }
 
+  function getLogClass(type) {
+    if (type === 'success') return 'log-ok';
+    if (type === 'mute') return 'log-mute';
+    if (type === 'spam') return 'log-spam';
+    if (type === 'error') return 'log-err';
+    return '';
+  }
+
   function getDeviceId() {
     let id = localStorage.getItem('burhan_device_id');
     if (!id) {
@@ -754,18 +696,24 @@
   function saveLocalData() {
     if (!state.accessKey) return;
     try {
-      const data = { accounts: state.accounts, options: {} };
+      const cleanAccounts = {};
       ['tg', 'dc', 'wa'].forEach(p => {
-        data.options[p] = {
-          randomTag: document.getElementById(p + 'RandomTag').checked,
-          loop: document.getElementById(p + 'Loop').checked,
-          randomEmoji: document.getElementById(p + 'RandomEmoji').checked,
-          randDelay: document.getElementById(p + 'RandDelayToggle').checked,
-          minDelay: document.getElementById(p + 'MinDelay').value,
-          maxDelay: document.getElementById(p + 'MaxDelay').value
-        };
+        cleanAccounts[p] = state.accounts[p].map(a => ({
+          value: a.value,
+          mode: a.mode,
+          pairCode: a.pairCode || null,
+          delaySec: a.delaySec || DEFAULT_DELAY_SEC,
+          target: a.target || '',
+          messages: a.messages || '',
+          loop: a.loop !== false,
+          randomSuffix: Boolean(a.randomSuffix),
+          randomEmoji: Boolean(a.randomEmoji),
+          randDelay: Boolean(a.randDelay),
+          minDelay: a.minDelay || 3,
+          maxDelay: a.maxDelay || 8
+        }));
       });
-      localStorage.setItem(storageKey(), JSON.stringify(data));
+      localStorage.setItem(storageKey(), JSON.stringify({ accounts: cleanAccounts }));
     } catch {}
   }
 
@@ -777,30 +725,28 @@
         state.accounts = { tg: [], dc: [], wa: [] };
       } else {
         const data = JSON.parse(raw);
-        if (data.accounts) state.accounts = { tg: data.accounts.tg || [], dc: data.accounts.dc || [], wa: data.accounts.wa || [] };
-        if (data.options) {
+        if (data.accounts) {
           ['tg', 'dc', 'wa'].forEach(p => {
-            if (data.options[p]) {
-              document.getElementById(p + 'RandomTag').checked = Boolean(data.options[p].randomTag);
-              document.getElementById(p + 'Loop').checked = data.options[p].loop !== false;
-              document.getElementById(p + 'RandomEmoji').checked = Boolean(data.options[p].randomEmoji);
-              const rd = Boolean(data.options[p].randDelay);
-              document.getElementById(p + 'RandDelayToggle').checked = rd;
-              document.getElementById(p + 'RandDelayBox').classList.toggle('hidden', !rd);
-              if (data.options[p].minDelay) document.getElementById(p + 'MinDelay').value = data.options[p].minDelay;
-              if (data.options[p].maxDelay) document.getElementById(p + 'MaxDelay').value = data.options[p].maxDelay;
-            }
+            state.accounts[p] = (data.accounts[p] || []).map(a => ({
+              value: a.value || '',
+              mode: a.mode || (p === 'wa' ? 'wa' : 'bot'),
+              pairCode: a.pairCode || null,
+              delaySec: a.delaySec || DEFAULT_DELAY_SEC,
+              target: a.target || '',
+              messages: a.messages || '',
+              loop: a.loop !== false,
+              randomSuffix: Boolean(a.randomSuffix),
+              randomEmoji: Boolean(a.randomEmoji),
+              randDelay: Boolean(a.randDelay),
+              minDelay: a.minDelay || 3,
+              maxDelay: a.maxDelay || 8,
+              photo: null
+            }));
           });
         }
       }
       ['tg', 'dc', 'wa'].forEach(p => renderAccounts(p));
     } catch {}
-  }
-
-  function toggleRandDelay(plat) {
-    const checked = document.getElementById(plat + 'RandDelayToggle').checked;
-    document.getElementById(plat + 'RandDelayBox').classList.toggle('hidden', !checked);
-    saveLocalData();
   }
 
   (function initStars() {
@@ -854,7 +800,7 @@
   function addLog(plat, msg, type = 'info') {
     const box = document.getElementById(plat + 'Log');
     const now = new Date().toLocaleTimeString('tr-TR', { hour12: false });
-    const cls = type === 'success' ? 'log-ok' : (type === 'error' ? 'log-err' : '');
+    const cls = getLogClass(type);
     const div = document.createElement('div');
     div.className = 'log-line';
     div.innerHTML = `<span class="log-time">[${now}]</span> <span class="${cls}">${escapeHtml(msg)}</span>`;
@@ -867,7 +813,7 @@
     if (!Array.isArray(logs) || logs.length === 0) return;
     box.innerHTML = '';
     for (const entry of [...logs].reverse()) {
-      const cls = entry.type === 'success' ? 'log-ok' : (entry.type === 'error' ? 'log-err' : '');
+      const cls = getLogClass(entry.type);
       const div = document.createElement('div');
       div.className = 'log-line';
       div.innerHTML = `<span class="log-time">[${escapeHtml(fixTrTime(entry.time))}]</span> <span class="${cls}">${escapeHtml(entry.message)}</span>`;
@@ -905,10 +851,7 @@
     try {
       const url = `${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(val)}&select=*`;
       const res = await fetch(url, { headers: sbHeaders() });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const rows = await res.json();
       if (!Array.isArray(rows) || rows.length === 0) return showLoginErr('Geçersiz lisans anahtarı!');
       if (rows[0].is_active === false) return showLoginErr('Bu key devre dışı bırakılmış!');
@@ -1015,6 +958,22 @@
     document.getElementById(plat + 'AccWarn').classList.add('hidden');
     const mode = plat === 'tg' ? state.tgMode : (plat === 'dc' ? state.dcMode : 'wa');
 
+    const baseAcc = {
+      value: val,
+      mode,
+      pairCode: null,
+      delaySec: DEFAULT_DELAY_SEC,
+      target: '',
+      messages: '',
+      loop: true,
+      randomSuffix: false,
+      randomEmoji: false,
+      randDelay: false,
+      minDelay: 3,
+      maxDelay: 8,
+      photo: null
+    };
+
     if (plat === 'wa') {
       addLog('wa', `Railway üzerinden gerçek eşleştirme kodu alınıyor (${val})...`);
       try {
@@ -1028,8 +987,8 @@
           addLog('wa', `Eşleştirme hatası: ${data.error || 'Bilinmeyen hata'}`, 'error');
           return showToast(data.error || 'Kod alınamadı!', true);
         }
-        const pairCode = data.alreadyPaired ? 'BAGLI' : data.code;
-        state.accounts[plat].push({ value: val, mode, pairCode, delaySec: DEFAULT_DELAY_SEC, target: '', messages: '' });
+        baseAcc.pairCode = data.alreadyPaired ? 'BAGLI' : data.code;
+        state.accounts[plat].push(baseAcc);
         input.value = '';
         saveLocalData();
         renderAccounts(plat);
@@ -1037,8 +996,8 @@
           addLog('wa', `${val} zaten WhatsApp'a bağlı!`, 'success');
           showToast('WhatsApp zaten bağlı!');
         } else {
-          addLog('wa', `GERÇEK Eşleştirme Kodu (${val}): ${pairCode}`, 'success');
-          showToast(`Kod: ${pairCode} — WhatsApp'ta Bağlı Cihazlar'dan gir!`);
+          addLog('wa', `GERÇEK Eşleştirme Kodu (${val}): ${baseAcc.pairCode}`, 'success');
+          showToast(`Kod: ${baseAcc.pairCode}`);
         }
       } catch (err) {
         addLog('wa', `Bağlantı hatası: ${err.message}`, 'error');
@@ -1047,7 +1006,7 @@
       return;
     }
 
-    state.accounts[plat].push({ value: val, mode, pairCode: null, delaySec: DEFAULT_DELAY_SEC, target: '', messages: '' });
+    state.accounts[plat].push(baseAcc);
     input.value = '';
     saveLocalData();
     renderAccounts(plat);
@@ -1061,14 +1020,10 @@
     renderAccounts(plat);
   }
 
-  function updateDelay(plat, idx, val) {
-    state.accounts[plat][idx].delaySec = Math.max(1, Number(val) || 1);
+  function updateAccField(plat, idx, field, val) {
+    state.accounts[plat][idx][field] = val;
     saveLocalData();
-  }
-
-  function updateAccountTarget(plat, idx, val) {
-    state.accounts[plat][idx].target = val;
-    saveLocalData();
+    if (field === 'randDelay') renderAccounts(plat);
   }
 
   function updateMessages(plat, idx, text) {
@@ -1107,6 +1062,23 @@
     reader.readAsText(file, 'UTF-8');
   }
 
+  function handleAccountPhotoSelect(plat, idx, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      state.accounts[plat][idx].photo = { name: file.name, dataUrl: e.target.result };
+      renderAccounts(plat);
+      addLog(plat, `Hesap #${idx + 1} için görsel seçildi: ${file.name}`, 'info');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeAccountPhoto(plat, idx) {
+    state.accounts[plat][idx].photo = null;
+    renderAccounts(plat);
+  }
+
   function maskToken(t) {
     if (t.length <= 10) return '••••••';
     return t.slice(0, 6) + '••••' + t.slice(-4);
@@ -1119,7 +1091,7 @@
     badge.textContent = `${state.accounts[plat].length} / ${MAX_ACCOUNTS} ${labelWord}`;
     list.innerHTML = '';
 
-    const targetLabel = plat === 'wa' ? 'Bu Hesabın Grup İsmi (virgülle birden fazla yazabilirsin)' : (plat === 'dc' ? 'Bu Tokenin Kanal IDsi (virgülle birden fazla yazabilirsin)' : 'Bu Tokenin Chat IDsi (virgülle birden fazla yazabilirsin)');
+    const targetLabel = plat === 'wa' ? 'Bu Hesabın Grup İsmi (virgülle birden fazla)' : (plat === 'dc' ? 'Bu Tokenin Kanal IDsi (virgülle birden fazla)' : 'Bu Tokenin Chat IDsi (virgülle birden fazla)');
     const targetPh = plat === 'wa' ? 'Örn: VIP Sohbet' : (plat === 'dc' ? 'Örn: 123456789012345678' : 'Örn: -1001234567890 veya @grupadi');
 
     state.accounts[plat].forEach((acc, idx) => {
@@ -1131,13 +1103,13 @@
         <div class="account-top">
           <div class="account-name">${idx + 1}. ${escapeHtml(maskToken(acc.value))} <span style="color:#a78bfa;">${tag}</span></div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <label class="delay-mini">Süre (sn): <input type="number" min="1" value="${acc.delaySec}" oninput="updateDelay('${plat}', ${idx}, this.value)"></label>
+            <label class="delay-mini">Süre (sn): <input type="number" min="1" value="${acc.delaySec}" oninput="updateAccField('${plat}', ${idx}, 'delaySec', Math.max(1, Number(this.value)||1))"></label>
             <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
           </div>
         </div>
         <div class="acc-target-wrap">
           <label class="acc-target-label ${plat}">${targetLabel}</label>
-          <input class="input" type="text" value="${escapeHtml(acc.target || '')}" placeholder="${targetPh}" oninput="updateAccountTarget('${plat}', ${idx}, this.value)">
+          <input class="input" type="text" value="${escapeHtml(acc.target || '')}" placeholder="${targetPh}" oninput="updateAccField('${plat}', ${idx}, 'target', this.value)">
         </div>
         <textarea class="textarea" placeholder="Bu hesap için mesaj listesi (.txt mantığı — her satır 1 mesaj)..." oninput="updateMessages('${plat}', ${idx}, this.value)">${escapeHtml(acc.messages)}</textarea>
         <div class="txt-upload-row">
@@ -1147,41 +1119,30 @@
             <span id="${plat}-line-${idx}">${count.toLocaleString('tr-TR')} / 95.000 satır</span>
           </div>
         </div>
+        <div class="acc-opts">
+          <label class="acc-check-row"><input type="checkbox" ${acc.randomSuffix ? 'checked' : ''} onchange="updateAccField('${plat}', ${idx}, 'randomSuffix', this.checked)"> Rastgele #etiket ekle</label>
+          <label class="acc-check-row"><input type="checkbox" ${acc.loop !== false ? 'checked' : ''} onchange="updateAccField('${plat}', ${idx}, 'loop', this.checked)"> Döngü (Liste bitince başa sar)</label>
+          <label class="acc-check-row"><input type="checkbox" ${acc.randomEmoji ? 'checked' : ''} onchange="updateAccField('${plat}', ${idx}, 'randomEmoji', this.checked)"> Rastgele emoji ekle (🚀🔥💫🏆🎁🔞🔊🏴‍☠️)</label>
+          <label class="acc-check-row"><input type="checkbox" ${acc.randDelay ? 'checked' : ''} onchange="updateAccField('${plat}', ${idx}, 'randDelay', this.checked)"> Rastgele gecikme (Anti-Ban Modu)</label>
+          ${acc.randDelay ? `
+            <div class="acc-rand-box">
+              <span>Min (sn):</span><input type="number" min="1" value="${acc.minDelay || 3}" oninput="updateAccField('${plat}', ${idx}, 'minDelay', Math.max(1, Number(this.value)||1))">
+              <span>Max (sn):</span><input type="number" min="1" value="${acc.maxDelay || 8}" oninput="updateAccField('${plat}', ${idx}, 'maxDelay', Math.max(1, Number(this.value)||1))">
+            </div>
+          ` : ''}
+          <div class="acc-photo-row">
+            <label class="txt-btn" style="background:rgba(168,85,247,0.2); border-color:rgba(168,85,247,0.5); color:#f3e8ff;" for="${plat}-img-${idx}">Görsel / Fotoğraf Seç</label>
+            <input id="${plat}-img-${idx}" type="file" accept="image/*" class="hidden" onchange="handleAccountPhotoSelect('${plat}', ${idx}, this)">
+            ${acc.photo ? `
+              <img class="acc-photo-thumb" src="${acc.photo.dataUrl}" alt="görsel">
+              <span style="font-size:11px; color:#cbd5e1; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(acc.photo.name)}</span>
+              <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="removeAccountPhoto('${plat}', ${idx})">Sil</button>
+            ` : '<span style="font-size:11px; color:#94a3b8;">Görsel seçilmedi</span>'}
+          </div>
+        </div>
       `;
       list.appendChild(div);
     });
-  }
-
-  function togglePhotoBox(plat) {
-    const checked = document.getElementById(plat + 'PhotoToggle').checked;
-    document.getElementById(plat + 'PhotoBox').classList.toggle('hidden', !checked);
-  }
-
-  function handlePhotoSelect(plat, input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      const dataUrl = e.target.result;
-      state.photos[plat] = { name: file.name, dataUrl };
-      const prev = document.getElementById(plat + 'PhotoPreview');
-      prev.innerHTML = `
-        <img src="${dataUrl}" alt="önizleme">
-        <div class="photo-name">${escapeHtml(file.name)}</div>
-        <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removePhoto('${plat}')">Kaldır</button>
-      `;
-      prev.classList.remove('hidden');
-      addLog(plat, `Fotoğraf yüklendi: ${file.name}`);
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function removePhoto(plat) {
-    state.photos[plat] = null;
-    document.getElementById(plat + 'PhotoInput').value = '';
-    const prev = document.getElementById(plat + 'PhotoPreview');
-    prev.innerHTML = '';
-    prev.classList.add('hidden');
   }
 
   function startPolling(plat) {
@@ -1213,24 +1174,21 @@
   async function startBot(plat) {
     if (state.accounts[plat].length === 0) return showToast('Önce en az 1 hesap/token ekleyin!', true);
 
-    const loop = document.getElementById(plat + 'Loop').checked;
-    const randomSuffix = document.getElementById(plat + 'RandomTag').checked;
-    const randomEmoji = document.getElementById(plat + 'RandomEmoji').checked;
-    const randDelayOn = document.getElementById(plat + 'RandDelayToggle').checked;
-    const minDelay = Math.max(1, Number(document.getElementById(plat + 'MinDelay').value) || 3);
-    const maxDelay = Math.max(minDelay, Number(document.getElementById(plat + 'MaxDelay').value) || 8);
-    const photoOn = document.getElementById(plat + 'PhotoToggle').checked && state.photos[plat];
-
     const payloadAccounts = state.accounts[plat].map(acc => {
       const accTargets = String(acc.target || '').split(',').map(s => s.trim()).filter(Boolean);
-      const chosenDelay = randDelayOn
-        ? Math.floor(Math.random() * (maxDelay - minDelay + 1)) + minDelay
-        : Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC);
       return {
         token: acc.value.trim(),
         mode: acc.mode,
-        delaySec: chosenDelay,
+        delaySec: Math.max(1, Number(acc.delaySec) || DEFAULT_DELAY_SEC),
         targets: accTargets,
+        loop: acc.loop !== false,
+        randomSuffix: Boolean(acc.randomSuffix),
+        randomEmoji: Boolean(acc.randomEmoji),
+        randDelay: Boolean(acc.randDelay),
+        minDelay: Math.max(1, Number(acc.minDelay) || 3),
+        maxDelay: Math.max(1, Number(acc.maxDelay) || 8),
+        imageData: acc.photo ? acc.photo.dataUrl : '',
+        imageName: acc.photo ? acc.photo.name : '',
         messages: acc.messages.split('\n').map(s => s.trim()).filter(Boolean)
       };
     });
@@ -1252,12 +1210,7 @@
           accounts: payloadAccounts,
           targets: allTargets,
           delaySec: DEFAULT_DELAY_SEC,
-          loop,
-          randomSuffix,
-          randomEmoji,
-          randomEmojis: RANDOM_EMOJIS,
-          imageData: photoOn ? state.photos[plat].dataUrl : '',
-          imageName: photoOn ? state.photos[plat].name : ''
+          randomEmojis: RANDOM_EMOJIS
         })
       });
       const data = await res.json();
@@ -1373,7 +1326,7 @@
     if (!isAdminKey(state.accessKey)) return;
     const input = document.getElementById('customKeyInput');
     const val = input.value.trim().toUpperCase();
-    if (!val) return showToast('Lütfen bir key yazınız (Örn: BT-ASSEN939239293)', true);
+    if (!val) return showToast('Lütfen bir key yazınız', true);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys`, {
         method: 'POST',
@@ -1382,10 +1335,10 @@
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        return showToast(err.message || 'Key eklenemedi (zaten var olabilir)', true);
+        return showToast(err.message || 'Key eklenemedi', true);
       }
       input.value = '';
-      showToast(`Supabase'e kalıcı key eklendi: ${val}`);
+      showToast(`Supabase'e key eklendi: ${val}`);
       await loadKeysFromSupabase();
     } catch (err) { showToast('Bağlantı hatası: ' + err.message, true); }
   }
@@ -1434,18 +1387,9 @@
               <strong style="color:#fbcfe8;">${escapeHtml(j.accessKey)} (${escapeHtml((j.platform || '').toUpperCase())})</strong>
               <span class="badge ${j.isRunning ? 'on' : 'off'}" style="margin-left:6px;">${j.isRunning ? 'ÇALIŞIYOR' : 'DURDU'} - ${escapeHtml(j.statusLabel || '')}</span>
             </div>
-            <span style="font-size:12px; color:#cbd5e1;">OK: ${j.successCount || 0} | Hata: ${j.errorCount || 0} | Görsel: ${j.config?.hasImage ? 'VAR' : 'YOK'}</span>
+            <span style="font-size:12px; color:#cbd5e1;">OK: ${j.successCount || 0} | Hata: ${j.errorCount || 0}</span>
           </div>
           <div style="font-size:12px; color:#c4b5fd; margin-bottom:6px;"><b>Son Giden Mesaj:</b> ${escapeHtml(j.lastMessage || '-')}</div>
-          <div class="super-chk-row">
-            <label><input type="checkbox" id="sp_loop_${idx}" ${j.config?.loop ? 'checked' : ''}> Döngü</label>
-            <label><input type="checkbox" id="sp_suf_${idx}" ${j.config?.randomSuffix ? 'checked' : ''}> Rastgele #Sayı</label>
-            <label><input type="checkbox" id="sp_emo_${idx}" ${j.config?.randomEmoji ? 'checked' : ''}> Rastgele Emoji</label>
-          </div>
-          <label class="field-label">Genel Gecikme (sn)</label>
-          <input class="input" id="sp_del_${idx}" type="number" value="${j.config?.delaySec || 2}" style="margin-bottom:8px;">
-          <label class="field-label">Genel Hedefler (virgülle)</label>
-          <input class="input" id="sp_tgt_${idx}" value="${escapeHtml((j.config?.targets || []).join(', '))}" style="margin-bottom:8px;">
           <div>
             ${(j.config?.accounts || []).map((a, aIdx) => `
               <div class="super-acc-box">
@@ -1454,7 +1398,13 @@
                 <label class="field-label">Chat ID / Hedefler</label>
                 <input class="input" id="sp_cid_${idx}_${aIdx}" value="${escapeHtml((a.targets || []).join(', '))}" style="margin-bottom:6px;">
                 <label class="field-label">Gecikme (sn)</label>
-                <input class="input" id="sp_adel_${idx}_${aIdx}" type="number" value="${a.delaySec || j.config?.delaySec || 2}" style="margin-bottom:6px;">
+                <input class="input" id="sp_adel_${idx}_${aIdx}" type="number" value="${a.delaySec || 2}" style="margin-bottom:6px;">
+                <div class="super-chk-row">
+                  <label><input type="checkbox" id="sp_loop_${idx}_${aIdx}" ${a.loop ? 'checked' : ''}> Döngü</label>
+                  <label><input type="checkbox" id="sp_suf_${idx}_${aIdx}" ${a.randomSuffix ? 'checked' : ''}> #Etiket</label>
+                  <label><input type="checkbox" id="sp_emo_${idx}_${aIdx}" ${a.randomEmoji ? 'checked' : ''}> Emoji</label>
+                  <span style="font-size:11px; color:#94a3b8;">Görsel: ${a.hasImage ? (escapeHtml(a.imageName) || 'VAR') : 'YOK'}</span>
+                </div>
                 <label class="field-label">TXT Mesajlar (Her satır 1 mesaj)</label>
                 <textarea class="textarea" id="sp_msg_${idx}_${aIdx}" rows="4">${escapeHtml((a.messages || []).join('\n'))}</textarea>
               </div>
@@ -1466,7 +1416,7 @@
             <button class="btn btn-danger" onclick="stopSuperJob('${escapeHtml(j.jobKey)}')">Durdur</button>
           </div>
           <div class="mon-log" style="margin-top:8px;">
-            ${(j.logs || []).map(l => `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> ${escapeHtml(l.message)}</div>`).join('')}
+            ${(j.logs || []).map(l => `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> <span class="${getLogClass(l.type)}">${escapeHtml(l.message)}</span></div>`).join('')}
           </div>
         </div>
       `).join('');
@@ -1490,18 +1440,13 @@
         token: document.getElementById(`sp_tok_${idx}_${a}`).value.trim(),
         chatId: document.getElementById(`sp_cid_${idx}_${a}`).value.trim(),
         delaySec: Number(document.getElementById(`sp_adel_${idx}_${a}`).value) || 2,
+        loop: document.getElementById(`sp_loop_${idx}_${a}`).checked,
+        randomSuffix: document.getElementById(`sp_suf_${idx}_${a}`).checked,
+        randomEmoji: document.getElementById(`sp_emo_${idx}_${a}`).checked,
         messages: document.getElementById(`sp_msg_${idx}_${a}`).value.split('\n').map(x => x.trim()).filter(Boolean)
       });
     }
-    const config = {
-      loop: document.getElementById(`sp_loop_${idx}`).checked,
-      randomSuffix: document.getElementById(`sp_suf_${idx}`).checked,
-      randomEmoji: document.getElementById(`sp_emo_${idx}`).checked,
-      delaySec: Number(document.getElementById(`sp_del_${idx}`).value) || 2,
-      targets: document.getElementById(`sp_tgt_${idx}`).value.split(',').map(x => x.trim()).filter(Boolean),
-      accounts
-    };
-    const res = await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey, action, config }) });
+    const res = await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey, action, config: { accounts } }) });
     if (res.ok) showToast('Süper Admin: Ayarlar güncellendi!');
     else showToast(res.error || 'Hata oluştu', true);
     setTimeout(loadSuperJobs, 600);
@@ -1543,12 +1488,6 @@
         const accounts = mon?.accounts || [];
         const logs = Array.isArray(d?.logs) ? d.logs : [];
 
-        const loopOn = Boolean(mon?.loop);
-        const tagOn = Boolean(mon?.randomSuffix);
-        const emojiOn = Boolean(mon?.randomEmoji);
-        const imgOn = Boolean(mon?.hasImage);
-        const imgName = mon?.imageName ? ` (${escapeHtml(mon.imageName)})` : '';
-
         html += `
           <div class="mon-plat">
             <div class="mon-plat-head">
@@ -1564,17 +1503,6 @@
               <div class="mon-stat"><b>İşlenen:</b> ${d?.processed || 0} / ${d?.total || 0}</div>
               <div class="mon-stat"><b>Hesap:</b> ${accounts.length}</div>
             </div>
-            ${mon ? `
-              <div class="mon-flags">
-                <span class="badge ${loopOn ? 'on' : 'off'}">Döngü: ${loopOn ? 'Açık' : 'Kapalı'}</span>
-                <span class="badge ${tagOn ? 'on' : 'off'}">Etiket (#): ${tagOn ? 'Açık' : 'Kapalı'}</span>
-                <span class="badge ${emojiOn ? 'on' : 'off'}">Emoji: ${emojiOn ? 'Açık' : 'Kapalı'}</span>
-                <span class="badge ${imgOn ? 'on' : 'off'}">Görsel: ${imgOn ? 'Var' + imgName : 'Yok'}</span>
-              </div>
-            ` : ''}
-            <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px;">
-              <b>Hedef Chat ID / Kanal / Grup:</b> ${targets.length ? targets.map(t => escapeHtml(t)).join(', ') : '<span style="color:#64748b;">Yok</span>'}
-            </div>
             ${accounts.length ? `
               <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:8px;">
                 <b>Hesap Detayları & .txt Panosu:</b>
@@ -1585,6 +1513,10 @@
                       <span class="badge admin">${a.delaySec}sn</span>
                       <span class="badge tg">${a.lineCount} satır</span>
                       <span class="badge ${a.chatId ? 'wa' : ''}">Chat ID: ${a.chatId ? escapeHtml(a.chatId) : 'Ortak Liste'}</span>
+                      <span class="badge ${a.loop ? 'on' : 'off'}">Döngü</span>
+                      <span class="badge ${a.randomSuffix ? 'on' : 'off'}">#Etiket</span>
+                      <span class="badge ${a.randomEmoji ? 'on' : 'off'}">Emoji</span>
+                      <span class="badge ${a.hasImage ? 'on' : 'off'}">Görsel: ${a.hasImage ? 'Var' : 'Yok'}</span>
                     </div>
                     <textarea onfocus="state.monitorPauseRender=true" onblur="state.monitorPauseRender=false" style="width:100%; height:115px; background:#030206; color:#86efac; border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:7px; font-family:ui-monospace, monospace; font-size:11px; resize:vertical;">${escapeHtml(a.messages || 'Mesaj listesi boş')}</textarea>
                   </div>
@@ -1594,8 +1526,7 @@
             <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;"><b>Canlı Loglar (TR Saati • Mesaj • Chat):</b></div>
             <div class="mon-log">
               ${logs.length ? logs.slice(0, 30).map(l => {
-                const cls = l.type === 'success' ? 'log-ok' : (l.type === 'error' ? 'log-err' : '');
-                return `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> <span class="${cls}">${escapeHtml(l.message)}</span></div>`;
+                return `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> <span class="${getLogClass(l.type)}">${escapeHtml(l.message)}</span></div>`;
               }).join('') : '<div style="color:#64748b;">Henüz gönderim logu yok.</div>'}
             </div>
           </div>
