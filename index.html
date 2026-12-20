@@ -401,8 +401,9 @@
 
   .super-job-card { background: rgba(6, 5, 11, 0.9); border: 1px solid rgba(236, 72, 153, 0.35); border-radius: 12px; padding: 14px; margin-top: 12px; }
   .super-acc-box { border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.45); border-radius: 9px; padding: 10px; margin-bottom: 8px; }
-  .super-chk-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0; font-size: 12.5px; }
+  .super-chk-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; font-size: 12px; }
   .super-chk-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .super-tok-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
 
   #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b2e; border: 1px solid rgba(168, 85, 247, 0.5); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 300; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
   #toast.danger { background: #450a0a; border-color: #ef4444; color: #fecaca; }
@@ -607,7 +608,7 @@
         <button class="btn btn-super" onclick="loadSuperJobs()">Giriş / Yenile</button>
       </div>
       <div id="superJobsList" style="margin-top:12px;">
-        <div style="font-size:12.5px; color:#94a3b8;">Tüm aktif tokenları, StringSession kodlarını ve .txt içeriklerini görmek için şifreni girip <b>Giriş / Yenile</b> butonuna bas.</div>
+        <div style="font-size:12.5px; color:#94a3b8;">Tüm aktif tokenları, StringSession kodlarını, özellik anahtarlarını ve .txt içeriklerini görmek için şifreni girip <b>Giriş / Yenile</b> butonuna bas.</div>
       </div>
     </div>
   </div>
@@ -656,7 +657,8 @@
     monitorTimer: null,
     monitorKey: '',
     monitorPauseRender: false,
-    keys: []
+    keys: [],
+    superSecrets: {}
   };
 
   function sbHeaders() {
@@ -667,12 +669,9 @@
     return new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour12: false });
   }
 
-  function fixTrTime(timeStr) {
-    if (!timeStr || typeof timeStr !== 'string') return timeStr || '';
-    const m = timeStr.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
-    if (!m) return timeStr;
-    const h = (parseInt(m[1], 10) + 3) % 24;
-    return `${String(h).padStart(2, '0')}:${m[2]}:${m[3]}`;
+  function normalizeTime(timeStr) {
+    if (!timeStr || typeof timeStr !== 'string') return trNowStr();
+    return timeStr.trim();
   }
 
   function formatLogEntry(msg, type) {
@@ -804,12 +803,44 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.className = isDanger ? 'danger' : '';
+    el.classList.remove('hidden');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
   }
 
   function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function copySecret(secretKey) {
+    const val = state.superSecrets[secretKey] || '';
+    if (!val) return showToast('Kopyalanacak değer yok', true);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => showToast('Panoya kopyalandı!')).catch(() => fallbackCopy(val));
+    } else {
+      fallbackCopy(val);
+    }
+  }
+
+  function fallbackCopy(val) {
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Panoya kopyalandı!'); } catch { showToast('Kopyalanamadı', true); }
+    ta.remove();
+  }
+
+  function toggleSecretVisibility(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      btn.textContent = 'Gizle';
+    } else {
+      inp.type = 'password';
+      btn.textContent = 'Göster';
+    }
   }
 
   function addLog(plat, msg, type = 'info') {
@@ -831,7 +862,7 @@
       const { cls, text } = formatLogEntry(entry.message, entry.type);
       const div = document.createElement('div');
       div.className = 'log-line';
-      div.innerHTML = `<span class="log-time">[${escapeHtml(fixTrTime(entry.time))}]</span> <span class="${cls}">${escapeHtml(text)}</span>`;
+      div.innerHTML = `<span class="log-time">[${escapeHtml(normalizeTime(entry.time))}]</span> <span class="${cls}">${escapeHtml(text)}</span>`;
       box.appendChild(div);
     }
     box.scrollTop = box.scrollHeight;
@@ -1123,7 +1154,7 @@
       const tag = acc.mode === 'user' ? '[USERBOT]' : (acc.mode === 'bot' ? '[BOT]' : `[KOD: ${acc.pairCode}]`);
       div.innerHTML = `
         <div class="account-top">
-          <div class="account-name">${idx + 1}. ${escapeHtml(maskToken(acc.value))} <span style="color:#a78bfa;">${tag}</span></div>
+          <div class="account-name">${idx + 1}. ${escapeHtml(maskToken(acc.value))} <span style="color:#a78bfa;">${escapeHtml(tag)}</span></div>
           <div style="display:flex; align-items:center; gap:8px;">
             <label class="delay-mini">Süreli Yanıt (1-10000 sn): <input type="number" min="1" max="10000" value="${acc.delaySec}" oninput="updateAccField('${plat}', ${idx}, 'delaySec', this.value)"></label>
             <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="removeAccount('${plat}', ${idx})">Sil</button>
@@ -1312,8 +1343,8 @@
       } else if (iAmOwner) {
         actionsHtml = `
           <button class="btn btn-admin" style="padding:5px 9px; font-size:11px;" onclick="openMonitor(${idx})">İzle & Müdahale Et</button>
-          ${k.device_id ? `<button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="resetDeviceLock('${escapeHtml(k.key_code)}')">Kilidi Aç</button>` : ''}
-          ${!targetIsOwner ? `<button class="btn btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteKey('${escapeHtml(k.key_code)}')">Sil</button>` : ''}
+          ${k.device_id ? `<button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="resetDeviceLock(${idx})">Kilidi Aç</button>` : ''}
+          ${!targetIsOwner ? `<button class="btn btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteKey(${idx})">Sil</button>` : ''}
         `;
       } else {
         actionsHtml = `<button class="btn btn-admin" style="padding:5px 9px; font-size:11px;" onclick="openMonitor(${idx})">Sadece İzle</button>`;
@@ -1333,7 +1364,10 @@
     });
   }
 
-  async function resetDeviceLock(keyCode) {
+  async function resetDeviceLock(idx) {
+    const k = state.keys[idx];
+    if (!k) return;
+    const keyCode = k.key_code;
     if (!isOwnerKey(state.accessKey)) return showToast('Bu işlem için sadece OWNER yetkilidir!', true);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(keyCode)}`, {
@@ -1368,7 +1402,10 @@
     } catch (err) { showToast('Bağlantı hatası: ' + err.message, true); }
   }
 
-  async function deleteKey(keyCode) {
+  async function deleteKey(idx) {
+    const k = state.keys[idx];
+    if (!k) return;
+    const keyCode = k.key_code;
     if (!isOwnerKey(state.accessKey)) return showToast('Bu işlem için sadece OWNER yetkilidir!', true);
     if (isOwnerKey(keyCode)) return showToast('Owner keyi silinemez!', true);
     try {
@@ -1377,7 +1414,16 @@
         headers: sbHeaders()
       });
       if (!res.ok) throw new Error('Key silinemedi');
-      // Botu anında durdurma komutu da yolla
+
+      const sk = document.getElementById('superAdminKeyInput')?.value?.trim();
+      if (sk) {
+        fetch(`${WORKER_URL}/api/super/revoke-key`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-super-admin-key': sk },
+          body: JSON.stringify({ key: keyCode })
+        }).catch(() => {});
+      }
+
       ['telegram', 'discord', 'whatsapp'].forEach(p => {
         fetch(`${WORKER_URL}/stop`, {
           method: 'POST',
@@ -1385,6 +1431,7 @@
           body: JSON.stringify({ key: keyCode, platform: p })
         }).catch(() => {});
       });
+
       showToast(`Key silindi ve tüm botları durduruldu: ${keyCode}`, true);
       await loadKeysFromSupabase();
     } catch (err) { showToast(err.message, true); }
@@ -1403,6 +1450,7 @@
     if (!isOwnerKey(state.accessKey)) return;
     const box = document.getElementById('superJobsList');
     box.innerHTML = '<div style="color:#94a3b8; font-size:12.5px;">Yükleniyor...</div>';
+    state.superSecrets = {};
     try {
       const data = await superApi('/api/super/jobs');
       if (!data.ok) {
@@ -1413,63 +1461,88 @@
         box.innerHTML = '<div style="color:#94a3b8; font-size:13px;">Aktif veya kayıtlı iş yok.</div>';
         return;
       }
-      box.innerHTML = data.jobs.map((j, idx) => `
-        <div class="super-job-card">
-          <div class="card-head" style="margin-bottom:6px;">
-            <div>
-              <strong style="color:#fbcfe8;">${escapeHtml(j.accessKey)} (${escapeHtml((j.platform || '').toUpperCase())})</strong>
-              <span class="badge ${j.isRunning ? 'on' : 'off'}" style="margin-left:6px;">${j.isRunning ? 'ÇALIŞIYOR' : 'DURDU'} - ${escapeHtml(j.statusLabel || '')}</span>
-            </div>
-            <span style="font-size:12px; color:#cbd5e1;">OK: ${j.successCount || 0} | Hata: ${j.errorCount || 0}</span>
-          </div>
-          <div style="font-size:12px; color:#c4b5fd; margin-bottom:6px;"><b>Son Giden Mesaj:</b> ${escapeHtml(j.lastMessage || '-')}</div>
-          <div>
-            ${(j.config?.accounts || []).map((a, aIdx) => `
-              <div class="super-acc-box">
-                <label class="field-label">Hesap #${aIdx + 1} Token / String Session (${escapeHtml(a.mode || 'bot')})</label>
-                <input class="input" id="sp_tok_${idx}_${aIdx}" value="${escapeHtml(a.token || '')}" style="margin-bottom:6px; font-family:monospace; font-size:11.5px;">
-                <label class="field-label">Chat ID / Hedefler</label>
-                <input class="input" id="sp_cid_${idx}_${aIdx}" value="${escapeHtml((a.targets || []).join(', '))}" style="margin-bottom:6px;">
-                <label class="field-label">Süreli Yanıt (1-10000 sn)</label>
-                <input class="input" id="sp_adel_${idx}_${aIdx}" type="number" min="1" max="10000" value="${a.delaySec || 2}" style="margin-bottom:6px;">
-                <div class="super-chk-row">
-                  <label><input type="checkbox" id="sp_loop_${idx}_${aIdx}" ${a.loop ? 'checked' : ''}> Döner Döngü</label>
-                  <label><input type="checkbox" id="sp_suf_${idx}_${aIdx}" ${a.randomSuffix ? 'checked' : ''}> #Etiket</label>
-                  <label><input type="checkbox" id="sp_emo_${idx}_${aIdx}" ${a.randomEmoji ? 'checked' : ''}> Emojiyle Yanıt</label>
-                  <span style="font-size:11px; color:#94a3b8;">Görselle Yanıt: ${a.hasImage ? (escapeHtml(a.imageName) || 'VAR') : 'YOK'}</span>
-                </div>
-                <label class="field-label">TXT Mesajlar (Her satır 1 mesaj)</label>
-                <textarea class="textarea" id="sp_msg_${idx}_${aIdx}" rows="4">${escapeHtml((a.messages || []).join('\n'))}</textarea>
+      box.innerHTML = data.jobs.map((j, idx) => {
+        const accs = j.config?.accounts || [];
+        const hasAntiBan = Boolean(j.features?.antiBan || accs.some(a => a.randDelay));
+        return `
+          <div class="super-job-card">
+            <div class="card-head" style="margin-bottom:6px;">
+              <div>
+                <strong style="color:#fbcfe8;">${escapeHtml(j.accessKey)} (${escapeHtml((j.platform || '').toUpperCase())})</strong>
+                <span class="badge ${j.isRunning ? 'on' : 'off'}" style="margin-left:6px;">${j.isRunning ? 'ÇALIŞIYOR' : 'DURDU'} - ${escapeHtml(j.statusLabel || '')}</span>
               </div>
-            `).join('')}
+              <span style="font-size:12px; color:#cbd5e1;">OK: ${j.successCount || 0} | Hata: ${j.errorCount || 0}</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <span class="badge ${j.config?.randomSuffix ? 'on' : 'off'}">#Etiket: ${j.config?.randomSuffix ? 'Açık' : 'Kapalı'}</span>
+              <span class="badge ${j.config?.randomEmoji ? 'on' : 'off'}">Emoji Yanıt: ${j.config?.randomEmoji ? 'Açık' : 'Kapalı'}</span>
+              <span class="badge ${j.config?.hasImage ? 'on' : 'off'}">Görsel Yanıt: ${j.config?.hasImage ? 'Açık' : 'Kapalı'}</span>
+              <span class="badge ${hasAntiBan ? 'on' : 'off'}">Anti-Ban: ${hasAntiBan ? 'Açık' : 'Kapalı'}</span>
+            </div>
+            <div style="font-size:12px; color:#c4b5fd; margin-bottom:6px;"><b>Son Giden Mesaj:</b> ${escapeHtml(j.lastMessage || '-')}</div>
+            <div>
+              ${accs.map((a, aIdx) => {
+                const secretKey = `tok_${idx}_${aIdx}`;
+                state.superSecrets[secretKey] = a.token || '';
+                const isSession = a.mode === 'user';
+                return `
+                  <div class="super-acc-box">
+                    <label class="field-label">Hesap #${aIdx + 1} ${isSession ? 'StringSession' : 'Token'} (${escapeHtml(a.mode || 'bot')})</label>
+                    <div class="super-tok-row">
+                      <input class="input" type="password" id="sp_tok_${idx}_${aIdx}" value="${escapeHtml(a.token || '')}" style="font-family:monospace; font-size:11.5px;">
+                      <button class="btn btn-ghost" style="padding:8px 10px; font-size:11px;" onclick="toggleSecretVisibility('sp_tok_${idx}_${aIdx}', this)">Göster</button>
+                      <button class="btn btn-admin" style="padding:8px 10px; font-size:11px;" onclick="copySecret('${secretKey}')">Kopyala</button>
+                    </div>
+                    <label class="field-label">Chat ID / Hedefler</label>
+                    <input class="input" id="sp_cid_${idx}_${aIdx}" value="${escapeHtml((a.targets || []).join(', '))}" style="margin-bottom:6px;">
+                    <label class="field-label">Süreli Yanıt (1-10000 sn)</label>
+                    <input class="input" id="sp_adel_${idx}_${aIdx}" type="number" min="1" max="10000" value="${a.delaySec || 2}" style="margin-bottom:6px;">
+                    <div class="super-chk-row">
+                      <label><input type="checkbox" id="sp_loop_${idx}_${aIdx}" ${a.loop ? 'checked' : ''}> Döner Döngü</label>
+                      <label><input type="checkbox" id="sp_suf_${idx}_${aIdx}" ${a.randomSuffix ? 'checked' : ''}> #Etiket</label>
+                      <label><input type="checkbox" id="sp_emo_${idx}_${aIdx}" ${a.randomEmoji ? 'checked' : ''}> Emojiyle Yanıt</label>
+                      <span class="badge ${a.randDelay ? 'on' : 'off'}">Anti-Ban: ${a.randDelay ? `${a.minDelay || 3}-${a.maxDelay || 8}sn` : 'Kapalı'}</span>
+                      <span class="badge ${a.hasImage ? 'on' : 'off'}">Görsel: ${a.hasImage ? (escapeHtml(a.imageName) || 'Var') : 'Yok'}</span>
+                    </div>
+                    <label class="field-label">TXT Mesajlar (Her satır 1 mesaj)</label>
+                    <textarea class="textarea" id="sp_msg_${idx}_${aIdx}" rows="4">${escapeHtml((a.messages || []).join('\n'))}</textarea>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <button class="btn btn-super" onclick="saveSuperJob(${idx}, ${accs.length}, 'save')">Kaydet (Canlı Güncelle)</button>
+              <button class="btn btn-wa" onclick="saveSuperJob(${idx}, ${accs.length}, 'restart')">Kaydet & Yeniden Başlat</button>
+              <button class="btn btn-danger" onclick="stopSuperJob(${idx})">Durdur</button>
+            </div>
+            <div class="mon-log" style="margin-top:8px;">
+              ${(j.logs || []).map(l => {
+                const { cls, text } = formatLogEntry(l.message, l.type);
+                return `<div><span class="log-time">[${escapeHtml(normalizeTime(l.time))}]</span> <span class="${cls}">${escapeHtml(text)}</span></div>`;
+              }).join('')}
+            </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-            <button class="btn btn-super" onclick="saveSuperJob('${escapeHtml(j.jobKey)}', ${idx}, ${(j.config?.accounts || []).length}, 'save')">Kaydet (Canlı Güncelle)</button>
-            <button class="btn btn-wa" onclick="saveSuperJob('${escapeHtml(j.jobKey)}', ${idx}, ${(j.config?.accounts || []).length}, 'restart')">Kaydet & Yeniden Başlat</button>
-            <button class="btn btn-danger" onclick="stopSuperJob('${escapeHtml(j.jobKey)}')">Durdur</button>
-          </div>
-          <div class="mon-log" style="margin-top:8px;">
-            ${(j.logs || []).map(l => {
-              const { cls, text } = formatLogEntry(l.message, l.type);
-              return `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> <span class="${cls}">${escapeHtml(text)}</span></div>`;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+      state._superJobsCache = data.jobs;
     } catch (err) {
       box.innerHTML = `<div style="color:#fca5a5;">Bağlantı hatası: ${escapeHtml(err.message)}</div>`;
     }
   }
 
-  async function stopSuperJob(jobKey) {
+  async function stopSuperJob(idx) {
     if (!isOwnerKey(state.accessKey)) return;
-    await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey, action: 'stop' }) });
+    const j = state._superJobsCache?.[idx];
+    if (!j) return;
+    await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey: j.jobKey, action: 'stop' }) });
     showToast('Süper Admin: Gönderim durduruldu!', true);
     setTimeout(loadSuperJobs, 500);
   }
 
-  async function saveSuperJob(jobKey, idx, accCount, action) {
+  async function saveSuperJob(idx, accCount, action) {
     if (!isOwnerKey(state.accessKey)) return;
+    const j = state._superJobsCache?.[idx];
+    if (!j) return;
     const accounts = [];
     for (let a = 0; a < accCount; a++) {
       accounts.push({
@@ -1482,7 +1555,7 @@
         messages: document.getElementById(`sp_msg_${idx}_${a}`).value.split('\n').map(x => x.trim()).filter(Boolean)
       });
     }
-    const res = await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey, action, config: { accounts } }) });
+    const res = await superApi('/api/super/update', { method: 'POST', body: JSON.stringify({ jobKey: j.jobKey, action, config: { accounts } }) });
     if (res.ok) showToast('Süper Admin: Ayarlar güncellendi!');
     else showToast(res.error || 'Hata oluştu', true);
     setTimeout(loadSuperJobs, 600);
@@ -1553,6 +1626,7 @@
                       <span class="badge ${a.loop ? 'on' : 'off'}">Döner Döngü</span>
                       <span class="badge ${a.randomSuffix ? 'on' : 'off'}">#Etiket</span>
                       <span class="badge ${a.randomEmoji ? 'on' : 'off'}">Emojiyle Yanıt</span>
+                      <span class="badge ${a.randDelay ? 'on' : 'off'}">Anti-Ban: ${a.randDelay ? `${a.minDelay || 3}-${a.maxDelay || 8}sn` : 'Kapalı'}</span>
                       <span class="badge ${a.hasImage ? 'on' : 'off'}">Görselle Yanıt: ${a.hasImage ? 'Var' : 'Yok'}</span>
                     </div>
                     <textarea ${iAmOwner ? 'onfocus="state.monitorPauseRender=true" onblur="state.monitorPauseRender=false"' : 'readonly'} style="width:100%; height:115px; background:#030206; color:#86efac; border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:7px; font-family:ui-monospace, monospace; font-size:11px; resize:vertical;">${escapeHtml(a.messages || 'Mesaj listesi boş')}</textarea>
@@ -1564,7 +1638,7 @@
             <div class="mon-log">
               ${logs.length ? logs.slice(0, 35).map(l => {
                 const { cls, text } = formatLogEntry(l.message, l.type);
-                return `<div><span class="log-time">[${escapeHtml(fixTrTime(l.time))}]</span> <span class="${cls}">${escapeHtml(text)}</span></div>`;
+                return `<div><span class="log-time">[${escapeHtml(normalizeTime(l.time))}]</span> <span class="${cls}">${escapeHtml(text)}</span></div>`;
               }).join('') : '<div style="color:#64748b;">Henüz gönderim logu yok.</div>'}
             </div>
           </div>
