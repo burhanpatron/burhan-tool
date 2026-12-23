@@ -654,6 +654,8 @@
     dcMode: 'bot',
     accounts: { tg: [], dc: [], wa: [] },
     pollers: { tg: null, dc: null, wa: null },
+    lastLogSig: { tg: '', dc: '', wa: '' },
+    lastAlertMsg: { tg: '', dc: '', wa: '' },
     monitorTimer: null,
     monitorKey: '',
     monitorPauseRender: false,
@@ -857,15 +859,24 @@
   function renderServerLogs(plat, logs) {
     const box = document.getElementById(plat + 'Log');
     if (!Array.isArray(logs) || logs.length === 0) return;
-    box.innerHTML = '';
-    for (const entry of [...logs].reverse()) {
+
+    const ordered = [...logs].reverse();
+    const sig = ordered.length + '|' + (ordered[ordered.length - 1]?.time || '') + '|' + (ordered[ordered.length - 1]?.message || '');
+    if (state.lastLogSig[plat] === sig) return;
+    state.lastLogSig[plat] = sig;
+
+    const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 40;
+    const frag = document.createDocumentFragment();
+    for (const entry of ordered) {
       const { cls, text } = formatLogEntry(entry.message, entry.type);
       const div = document.createElement('div');
       div.className = 'log-line';
       div.innerHTML = `<span class="log-time">[${escapeHtml(normalizeTime(entry.time))}]</span> <span class="${cls}">${escapeHtml(text)}</span>`;
-      box.appendChild(div);
+      frag.appendChild(div);
     }
-    box.scrollTop = box.scrollHeight;
+    box.innerHTML = '';
+    box.appendChild(frag);
+    if (nearBottom || box.scrollTop === 0) box.scrollTop = box.scrollHeight;
   }
 
   const keyInput = document.getElementById('licenseKeyInput');
@@ -948,7 +959,11 @@
   function handleLogout() {
     saveLocalData();
     closeMonitor();
-    ['tg', 'dc', 'wa'].forEach(stopPolling);
+    ['tg', 'dc', 'wa'].forEach(p => {
+      stopPolling(p);
+      state.lastLogSig[p] = '';
+      state.lastAlertMsg[p] = '';
+    });
     state.accessKey = '';
     document.getElementById('adminTabBtn').classList.add('hidden');
     document.getElementById('superTabBtn').classList.add('hidden');
@@ -1118,6 +1133,10 @@
   function handleAccountPhotoSelect(plat, idx, input) {
     const file = input.files && input.files[0];
     if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      showToast('Görsel 4MB altında olmalı!', true);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = function (e) {
       state.accounts[plat][idx].photo = { name: file.name, dataUrl: e.target.result };
@@ -1220,7 +1239,10 @@
         pill.classList.toggle('running', Boolean(data.isRunning));
       }
       if (Array.isArray(data.logs) && data.logs.length > 0) renderServerLogs(plat, data.logs);
-      if (data.alert && data.alert.message) showToast(data.alert.message, true);
+      if (data.alert && data.alert.message && data.alert.message !== state.lastAlertMsg[plat]) {
+        state.lastAlertMsg[plat] = data.alert.message;
+        showToast(data.alert.message, true);
+      }
     } catch {}
   }
 
